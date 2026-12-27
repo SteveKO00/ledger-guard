@@ -20,3 +20,9 @@ Test denials using SQLSTATE 42501 to distinguish revoked privileges from malform
 Do not infer host failover or PITR from a same-cluster database switch.
 Measure final drain in addition to admission throughput.
 Queue age can rise even with few pending rows when a lease survives a pause.
+Correlate via a generated attempt ID, never a client-controlled metric label.
+Do not aggregate K3s runs with different bundled components.
+
+Use actual Git revisions in rollback tests. Verify the live marker and
+Synced SHA. Record failures separately from successful timings. A passing
+comparison measures this fixture only and cannot establish production SLOs.

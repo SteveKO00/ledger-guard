@@ -1,23 +1,21 @@
-# Phase 5 · #26 quarantine · 2026-12-27
+# Phase 8 · #8 · report and portfolio
 
-#18 #20 #5 closed. #22 push 52095086352 passed. #23 PR #24 828cb57
-passed run 52095185213 and merged to dev bfe8153. Check #23 push evidence.
-feature/26-quarantine from bfe8153. See #26 for PR, SHA and latest CI.
-PASS go vet ./..., make demo test chaos drill delivery and source security.
-TestAWSWorker includes reverse-order review, duplicate conflict, failed
-ACK and dead-row recovery. Migration 003 requires stopped consumers.
-No pending branch edits at publication. Local Docker unavailable.
-Next git fetch origin dev, git status -sb, make aws-test. Verify #27 rotation.
-#15 f8125ee needs fresh base. #7 draft #25 d56c632 is isolated. #9 reviewed.
+Reference dev 1a6fed0 after #6 PR #15 at 2cbe562, CI 52141000234 PASS.
+Verify push 52141601486 via #6. #18 #20 #5 #23 #26 #27 closed. See
+ROADMAP.md and linked GitHub issues for the verified merge history.
+#7 closed as an isolated experiment. Draft #25 d56c632 passed 52095287653.
+Never merge its consumer. #9 remains open with scope and acceptance gaps.
 
-## #27 admission and trace verification
-feature/27-admission on bfe8153 plus #28 9dd4182. PASS go vet ./...,
-make demo test chaos drill and source security. Recheck #28 merge before
-opening a PR. Run make test and verify rotation during wallet lock wait.
+feature/8-portfolio from the integrated Phase 6 tree. See #8 for the exact
+report SHA, PR, CI and eventual dev verification. No uncommitted or unpushed
+changes expected on this branch after publication. Keep the monolith per
+ADR 006. K3s timing uses a reduced profile. Argo used loopback Git.
+PASS make walkthrough on a clean candidate checkout in 21.733 seconds,
+including demo, replay, role checks, rollback, emulator and restore.
+Local make verify BLOCKED at Docker after tests, reconciliation and source
+scans passed. Require both hosted jobs. No release or tag made here.
 
-## Phase 8 · #8 report preparation
-feature/8-portfolio from bfe8153 with #26 and #27 candidate trees.
-PASS make walkthrough on Linux with PostgreSQL and local emulator, 21.733s
-command time. See docs/PORTFOLIO.md and ADR 006. No pending report edits
-at publication. Keep separate until #15, #28 and #27 are verified on dev.
-No main or tag changes. Inspect #15 run 52096127821 for revised clusters.
+Next git status -sb, git fetch origin dev, git ls-files -u, inspect #8
+and its linked Actions runs, then make verify and make walkthrough on
+Linux with Docker and pinned tools. Verify the exact dev push after merge.
+Record final SHA and evidence on #8 rather than editing a SHA into itself.

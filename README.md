@@ -4,7 +4,7 @@ A synthetic VND ledger that tests what happens when writes race, clients retry a
 
 [Five-minute walkthrough](docs/PORTFOLIO.md) · [Recovery measurements](docs/OPERATIONS.md) · [Monolith vs service](docs/adr/006-reconciliation.md)
 
-Synthetic VND transfers for a local lab. Use dev or a reviewed feature
+Use dev or a reviewed feature
 branch in Codespaces. Keep forwarded ports private. On Linux install Go
 1.26.12, PostgreSQL 15+ server and client, make, Python 3, OpenSSL and GCC.
 Run as a regular user.
@@ -40,3 +40,21 @@ See the [threat model](docs/THREAT_MODEL.md) and [runbook](docs/RUNBOOK.md).
 Run `make drill` for an isolated backup and restore, `make load` for the
 hot-wallet workload and `make observability` for Linux Docker monitoring.
 Read [operations](docs/OPERATIONS.md) for private access and measurements.
+
+Terraform and GitOps drills require a disposable Linux Docker host. Read
+[ADR 005](docs/adr/005-gitops.md) before running either profile.
+
+## Reproduce the evidence
+
+|Question|Command|What to inspect|
+|---|---|---|
+|Can a retry debit twice?| `make chaos CASE=duplicate` |One result and nineteen replays.|
+|Can interrupted delivery catch up?| `make delivery` |Pending depth and oldest age per target, final drain and projection lag.|
+|Does monitoring see the failure?| `make observe-test` |Scrape on 9091 and alert firing and clearing.|
+|When can clients write after restore?| `make drill` |SQL, readiness and fresh write timings.|
+|Can I reproduce the demonstration?| `make walkthrough` |See the [timed script](docs/PORTFOLIO.md).|
+
+Use the [isolated comparison branch](https://github.com/SteveKO00/ledger-guard/pull/25)
+only for the service experiment. Never run the experimental consumer against
+the current ledger. The [business backlog](https://github.com/SteveKO00/ledger-guard/issues/9)
+lists missing workflows.

@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ledger-marker
+data:
+  version: "2"
+  mode: lab

@@ -15,3 +15,8 @@ Use a non-login posting owner and generate success evidence atomically (#20, ADR
 Measure recovery through the first new committed posting after replay.
 Separate fixed delivery loops keep slow sends outside probe scheduling.
 A reviewed receipt must map to the immutable source, never a supplied body.
+Recheck the same credential digest after lock acquisition.
+Keep Argo CD operations limited to the marker namespace.
+
+#7 and #8 · Retain the modular monolith. Both local and hosted paired runs
+favored in-process settlement. ADR 006 lists conditions for a new trial.
