@@ -1,1 +1,3 @@
-Verify #5 including the Docker observation smoke test. Continue #6 isolated Terraform and cluster comparison. Keep #7 on its own branch.
+Check latest dev, #5 closure and #6 CI on the exact head. Resolve failures
+before merge. Keep #7 on feature/7-microservices-lab with separate process
+and storage. #8 is a separate findings PR. Review remaining #9 workflows.

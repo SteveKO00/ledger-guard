@@ -43,3 +43,8 @@ observability:
 	@bash scripts/observe.sh
 observe-test:
 	@bash scripts/observe.sh test
+.PHONY: infra-test gitops-test
+infra-test:
+	@scripts/aws.sh bash scripts/infra.sh
+gitops-test:
+	@bash scripts/cluster.sh

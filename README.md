@@ -37,3 +37,6 @@ See the [threat model](docs/THREAT_MODEL.md) and [runbook](docs/RUNBOOK.md).
 Run `make drill` for an isolated backup and restore, `make load` for the
 hot-wallet workload and `make observability` for Linux Docker monitoring.
 Read [operations](docs/OPERATIONS.md) for private access and measurements.
+
+Terraform and GitOps drills require a disposable Linux Docker host. Read
+[ADR 004](docs/adr/004-gitops.md) before running either profile.
