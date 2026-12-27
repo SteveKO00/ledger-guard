@@ -5,14 +5,19 @@ Days are relative to kickoff. Review [#16](https://github.com/SteveKO00/ledger-g
 assessed `dev` at `af8c93a`. Passing a milestone does not retire later findings.
 Require a verified PR to `dev` and issue-specific evidence before closing work.
 
-## Next work in priority order
+## Implementation after #16
 
-1. **P0-A · #18 policy configuration.** PR #19 merged 812df92. Retain startup regression tests for overflow and ambiguous strict mode. Reject invalid configuration before binding. Preserve the 201, 403 and strict 503 cases.
-2. **P0-B · #20 posting integrity.** PR #21 merged 12bebcf. Prevent standalone balance changes and opening entries by runtime roles. Prove atomic evidence, ordered locking, replay and zero drift on real PostgreSQL.
-3. **P1 · operational evidence.** #5 and #23 closed. #26 merged via #28. Verify #27. Measure worker drain against sustained ingress, bind redrive to rejection evidence, narrow permissions and verify live alerts. Recheck #6 before choosing a cluster. Keep #7 isolated.
-4. **P2 · follow-up.** Align contracts, streamline the demo and revisit dependencies only when justified. See the [review and acceptance tests](docs/architecture-review.md).
+|Finding|Evidence|
+|---|---|
+|Policy startup|#18 · #19 at 812df92. TestStartup fails closed on overflow and ambiguous strict values.|
+|Posting integrity|#20 · #21 at 12bebcf. [ADR 004](docs/adr/004-posting.md) and TestPostingPrivileges cover permissions and atomicity.|
+|Recovery|#5 · #22 at a8ca387. [Operations](docs/OPERATIONS.md) records the client-visible recovery and lost freeze.|
+|Delivery capacity|#23 · #24 at bfe8153. [ADR 003](docs/adr/003-delivery.md) records throughput and lease tails.|
+|Quarantine|#26 · #28 at c36b8d8. TestAWSWorker covers reversed DLQ order, conflicts and lost ACK.|
+|Credential rotation|#27 · #29 at d7f5cdb. TestRotationWhileWaiting rechecks access before replay.|
 
-P0-A and P0-B are new findings from the review. Track them separately. These labels are independent of phase numbers.
+Keep contract alignment, stronger ingress controls and externally trusted
+provenance as follow-ups. See the [portfolio](docs/PORTFOLIO.md) for a demo.
 
 ## Phase gates
 
@@ -23,10 +28,10 @@ P0-A and P0-B are new findings from the review. Track them separately. These lab
 |2|M2 P0|6–10|#2 closed · [#11](https://github.com/SteveKO00/ledger-guard/pull/11) · `42313e8`|Preserve concurrency, authorization, reversal, audit and reconciliation while addressing P0-A/B.|
 |3|M3 P0|11–13|#3 closed · [#12](https://github.com/SteveKO00/ledger-guard/pull/12) · `006c714`|Retain SQS, S3, DLQ and recovery tests. Extend redrive evidence under P1.|
 |4|M3 P0|14–15|#4 closed · [#13](https://github.com/SteveKO00/ledger-guard/pull/13) · `931de41`|Repeat chaos, security, threat review and policy checks on changed boundaries.|
-|5|M4 P1|16–21|#5 PR #22 merged a8ca387 · [#14](https://github.com/SteveKO00/ledger-guard/pull/14) merged · `af8c93a`|See docs/OPERATIONS.md. Verify hosted alert transitions and link a timed drill, observed data loss, service recovery, load percentiles, CPU/RSS, role isolation, telemetry and residual risks.|
-|6|M5 P1|22–26|#6 open · [#15](https://github.com/SteveKO00/ledger-guard/pull/15) blocked|Terraform lifecycle passed in CI. Check warm K3s restart evidence in GitOps ADR. Repeat Kind/K3s cold and warm trials with CPU/RAM and stability. Verify Argo CD sync, policy denial, rollback, provenance and Flux trade-off.|
-|7|M6 P1|27–29|#7 open · unpublished experiment|Keep `feature/7-microservices-lab` separate. Prove a read-only SQS contract, independent process and store, comparable load, lag, errors, resources and recovery. Preserve verified lab evidence.|
-|8|M6 P1|30|#8 open · report pending|Use a separate report PR to `dev`. Decide from matched results. Finish README, diagrams, ADR, five-minute demo and operating checklist before branding. No release to `main`.|
+|5|M4 P1|16–21|#5 closed, #14 and #22 merged|Repeat recovery and alert checks after schema or dashboard changes.|
+|6|M5 P1|22–26|[Infrastructure #15](https://github.com/SteveKO00/ledger-guard/pull/15)|See [GitOps ADR](docs/adr/005-gitops.md) and #6 for exact run evidence.|
+|7|M6 P1|27–29|[Lab #25](https://github.com/SteveKO00/ledger-guard/pull/25) at d56c632, CI 52095287653 passed|Keep branch isolated. [ADR 006](docs/adr/006-reconciliation.md) records the architecture decision.|
+|8|M6 P1|30|#8 report and demo|Verify report PR and dev jobs. Keep branding and deployment claims limited to the local lab.|
 
 ## Business scope and deferrals
 

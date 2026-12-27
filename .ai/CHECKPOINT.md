@@ -1,21 +1,21 @@
-# Phase 5 · admission #27 · 2026-12-27
+# Phase 8 · #8 · report and portfolio
 
-#18 #20 #5 #23 closed. #24 push 52095701266 PASS. #26 PR #28 head
-9dd4182 passed 52095845021, merged to dev c36b8d8. Verify push via #26.
-feature/27-admission incorporates c36b8d8. Check #27 for SHA, PR and CI.
-PASS go vet ./..., make demo test chaos drill, source security. Verified
-rotation during lock wait, opposite directions, same-window competition,
-trace reference and canonical replay. No pending branch edits at publication.
-Local Docker unavailable. Next git fetch origin dev, git status -sb, make test.
-Reconcile #15 b74f7df with this tree. #7 evidence #25 d56c632 PASS run
-52095287653, keep separate. #8 draft 23936fa, walkthrough passed. #9 reviewed.
+Reference dev 1a6fed0 after #6 PR #15 at 2cbe562, CI 52141000234 PASS.
+Verify push 52141601486 via #6. #18 #20 #5 #23 #26 #27 closed. See
+ROADMAP.md and linked GitHub issues for the verified merge history.
+#7 closed as an isolated experiment. Draft #25 d56c632 passed 52095287653.
+Never merge its consumer. #9 remains open with scope and acceptance gaps.
 
-## Phase 6 · #6 PR #15
-feature/6-local-infra incorporates #29 at 729cf1f. Require #29 to land
-first. See #15 for exact head, jobs and merge. Previous run on b74f7df
-is 52096127821. Local bash -n and terraform fmt -check PASS. Docker is
-unavailable locally. Run make infra-test gitops-test on Linux Docker.
-No pending edits on this branch at publication. See GitOps ADR for rollback.
+feature/8-portfolio from the integrated Phase 6 tree. See #8 for the exact
+report SHA, PR, CI and eventual dev verification. No uncommitted or unpushed
+changes expected on this branch after publication. Keep the monolith per
+ADR 006. K3s timing uses a reduced profile. Argo used loopback Git.
+PASS make walkthrough on a clean candidate checkout in 21.733 seconds,
+including demo, replay, role checks, rollback, emulator and restore.
+Local make verify BLOCKED at Docker after tests, reconciliation and source
+scans passed. Require both hosted jobs. No release or tag made here.
 
-#29 merged d7f5cdb, push job 161088818267 PASS. #15 b74f7df failed Argo
-comparison. Verify the loopback Git trial on the new PR head before merge.
+Next git status -sb, git fetch origin dev, git ls-files -u, inspect #8
+and its linked Actions runs, then make verify and make walkthrough on
+Linux with Docker and pinned tools. Verify the exact dev push after merge.
+Record final SHA and evidence on #8 rather than editing a SHA into itself.

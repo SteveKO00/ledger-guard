@@ -22,7 +22,7 @@ transfer once. Keep the original rows. Verify drift and replay before restart.
 Inspect lg_backlog, lg_oldest_seconds, lg_dead, lg_pending_retries and health.
 Check the local CA and endpoints, then bucket and queue existence. Stop the
 worker before modifying dead items. Repair the destination, review each event
-ID and retry a bounded set. Restore only reviewed replacements for rejected
+ID and retry a bounded set. Replay only the reviewed, source-linked outbox payload for rejected
 events. Confirm zero outstanding rows, one projection per transfer, matching
 S3 keys and zero drift. Strict mode remains unavailable while either probe is
 negative or stale. Keep read access during recovery. Exercise make aws-test.

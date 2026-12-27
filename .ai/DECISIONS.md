@@ -17,3 +17,6 @@ Separate fixed delivery loops keep slow sends outside probe scheduling.
 A reviewed receipt must map to the immutable source, never a supplied body.
 Recheck the same credential digest after lock acquisition.
 Keep Argo CD operations limited to the marker namespace.
+
+#7 and #8 · Retain the modular monolith. Both local and hosted paired runs
+favored in-process settlement. ADR 006 lists conditions for a new trial.

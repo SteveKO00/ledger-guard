@@ -1,4 +1,4 @@
-# ADR 004 · Local infrastructure experiment
+# ADR 005 · Local infrastructure experiment
 
 Use a temporary local Terraform backend and the checksum-locked AWS
 provider. Provision a queue against an isolated emulator instance, check
@@ -8,7 +8,7 @@ non-routable outbound proxy except for the loopback endpoint. Never use
 personal credentials or remote state. Use make infra-test after make emulator.
 
 Use make gitops-test only on a dedicated Linux Docker host with kubectl and
-a public, pushed lab commit. The script creates its own kubeconfig and
+a reviewed marker checkout. The script creates its own kubeconfig and
 named clusters. It measures elapsed startup including image downloads and
 samples container CPU, RAM and API readiness three times per engine.
 These single-node observations are directional. Do not choose a default
@@ -18,7 +18,7 @@ Argo CD is the lab controller because its Application status exposes sync
 and health for the exercise. Flux separates sources and reconcilers and
 would fit a CLI-first workflow with finer controller selection. Running
 both adds no evidence here. Apply only a non-sensitive marker ConfigMap
-from the pushed revision. Change its mode, verify self-healing and remove
+from the local Git fixture. Change its mode, verify self-healing and remove
 only the generated clusters. A production rollback should revert desired
 state by PR. This drill verifies reconciliation, not a live wallet rollout.
 Use a fresh cluster if sync fails. No remote kubeconfig is accepted.
@@ -51,3 +51,22 @@ Pod Security denial. Argo returned ComparisonError with no reason captured.
 Isolate reconciliation from external connectivity by serving two synthetic
 marker commits on the disposable repo-server loopback. Check the candidate
 and baseline SHAs separately. This does not test upstream repository access.
+
+## Verified profile · PR #15
+
+[Run 52141000234](https://github.com/SteveKO00/ledger-guard/actions/runs/52141000234/job/161229697901)
+tested 2cbe562. Terraform applied a local queue, returned no drift on
+the next plan and destroyed the queue. Three consecutive API probes
+succeeded in each trial. Measurements include startup and probe time.
+
+|Engine|First / warm seconds|CPU range across six samples|Container memory MiB|
+|---|---:|---:|---:|
+|Kind|49 / 39|7.44–284.83%|507.5–512.7|
+|K3s with optional components disabled|22 / 17|7.66–59.28%|242.9–308.8|
+
+CPU can span multiple cores. First-run image caches were uncontrolled.
+Keep Kind for the controller drill because this is where the restricted
+namespace, sync, self-healing and Git rollback were exercised. K3s is a
+lighter candidate for this reduced profile. Earlier restarts remain
+unexplained. The marker fixture proved rollback from version 2 to 1.
+External GitHub reachability from the controller remains unverified.
