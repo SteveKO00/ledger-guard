@@ -1,12 +1,11 @@
-# Phase 5 · #5 · 2026-12-27
+# Phase 5 · delivery #23 · 2026-12-27
 
-feature/5-recovery-evidence from dev 12bebcf (#20 PR #21 head 16c6267,
-PR CI 52094092928 PASS, verify push via #20). #18 PR #19 merged at
-812df92, push 52093980701 PASS and issue closed. See #5 for current
-head, PR and hosted CI. No other changes pending on this branch at publication.
-PASS go vet ./..., make demo test drill load, bash scripts/security.sh source.
-SQL 0.222 s, fresh write 0.522 s, one freeze absent. See docs/OPERATIONS.md.
-Local Docker BLOCKED. Require live hosted alert check before merging.
-Next git fetch origin dev, git status -sb, git ls-files -u, make observe-test.
-Resolve #15 memory conflicts using current dev notes, preserve #6 diagnostics.
-Keep #7 c50d1d180d0a85c18fef28addc38b94b0790fc63 isolated. #8 and #9 open.
+#18 and #20 closed. #21 push 52094500925 passed. #5 PR #22 b412d86
+passed 52094598834 and merged at a8ca387. Check the push run on #5.
+feature/23-delivery based on a8ca387. See #23 for published head, PR and
+CI. No uncommitted work on this branch at publication. PASS go vet ./...,
+make demo test chaos reconcile delivery and bash scripts/security.sh source.
+250 posts, 500 sent, 250 projections, drift zero. See ADR 003. Local Docker
+blocked. Recheck git status -sb, git fetch origin dev and make delivery.
+Next bind poison-event redrive to source, recheck #15 and isolated #7.
+#9 scope review on issue. Keep monolith. See #8 for final evidence.

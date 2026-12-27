@@ -29,3 +29,21 @@ This is an admission policy, not a distributed commit. Default mode keeps
 posting while PostgreSQL persists audit and outbox. Check backlog, oldest
 age and dead rows after recovery. Stop the worker before rollback and retain
 pending events. Restart the matching binary to drain them.
+
+## #23 · bounded delivery
+
+Use separate fixed loops for probes, reports, S3, SQS and the consumer.
+Each delivery loop processes at most ten sequential calls per tick and
+stops on empty or error. Claim one at a time to preserve lease duration.
+Each call has a 10 s deadline below the 15 s lease. A cancelled call can
+leave an unacknowledged message or lease until timeout. Retry by event ID.
+For rollback stop the new worker, wait for leases and restart the previous
+binary. Monitor lag and reduce ingress if drain cannot match traffic.
+
+Run make delivery on a clean emulator. One 250-post, 10 s local race-enabled
+trial at 25/s with a one-second worker pause measured ingress 25.08/s,
+settled 24.45/s per target including final drain, projection p95 1.077 s
+from transfer transaction start, final drain 257 ms. Pending S3/SQS
+4/4 before pause, 29/29 at restart (oldest 1.16 s), 4/4 one second
+later and zero after drain. 500 sent rows, 250 projections, zero drift.
+This synthetic burst exercises backpressure recovery, not sustained SLOs.

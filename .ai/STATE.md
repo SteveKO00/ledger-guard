@@ -1,1 +1,1 @@
-Both P0 fixes merged. Phase 5 recovery evidence under verification.
+Phase 5 #23 delivery verification after #22. P0s closed.

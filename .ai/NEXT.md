@@ -1,1 +1,1 @@
-Verify #5 then delivery capacity and redrive. Inspect #15 CI. Keep #7 separate before #8.
+Prioritize reviewed redrive, then identity and admission checks. Check #15 and #7 evidence.
