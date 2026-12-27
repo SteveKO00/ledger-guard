@@ -33,3 +33,21 @@ or 1. Empty values are errors. Only --lab-defaults (make serve/aws)
 fills missing fields from policy.Default. Audit policy_version includes a
 digest of the effective numeric settings and strict mode. On rollback
 stop the process and verify all four settings before using a prior binary.
+
+## Admission and identity (#27)
+
+Only new authorized writes (transfers or reversals, including business
+denials and strict failures) increment the per-client fixed minute counter.
+Over-budget attempts also increment it. Reads, pre-auth rejects, conflicts
+and replays bypass it. A boundary can admit two windows in quick succession.
+Keep loopback isolation. Require a separate ingress limiter before sharing.
+Recheck the submitted credential digest after locking wallets and before
+reading replay state. Changes committed after this check can still race
+an in-flight command. Rotate with writers stopped for a hard cutoff.
+
+The server supplies X-Request-ID. A new decision uses that UUID for audit
+and its compact form for the trace. A replay has a fresh attempt ID but
+does not rewrite the initial decision. Role secrets live under separate
+private subdirectories. The single OS user can still access all of them.
+On rollback stop writers, restore the matching credential layout and
+binary, rotate credentials and repeat authorization tests before restart.

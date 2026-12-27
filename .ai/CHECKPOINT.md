@@ -1,11 +1,16 @@
-# Phase 5 · delivery #23 · 2026-12-27
+# Phase 5 · #26 quarantine · 2026-12-27
 
-#18 and #20 closed. #21 push 52094500925 passed. #5 PR #22 b412d86
-passed 52094598834 and merged at a8ca387. Check the push run on #5.
-feature/23-delivery based on a8ca387. See #23 for published head, PR and
-CI. No uncommitted work on this branch at publication. PASS go vet ./...,
-make demo test chaos reconcile delivery and bash scripts/security.sh source.
-250 posts, 500 sent, 250 projections, drift zero. See ADR 003. Local Docker
-blocked. Recheck git status -sb, git fetch origin dev and make delivery.
-Next bind poison-event redrive to source, recheck #15 and isolated #7.
-#9 scope review on issue. Keep monolith. See #8 for final evidence.
+#18 #20 #5 closed. #22 push 52095086352 passed. #23 PR #24 828cb57
+passed run 52095185213 and merged to dev bfe8153. Check #23 push evidence.
+feature/26-quarantine from bfe8153. See #26 for PR, SHA and latest CI.
+PASS go vet ./..., make demo test chaos drill delivery and source security.
+TestAWSWorker includes reverse-order review, duplicate conflict, failed
+ACK and dead-row recovery. Migration 003 requires stopped consumers.
+No pending branch edits at publication. Local Docker unavailable.
+Next git fetch origin dev, git status -sb, make aws-test. Verify #27 rotation.
+#15 f8125ee needs fresh base. #7 draft #25 d56c632 is isolated. #9 reviewed.
+
+## #27 admission and trace verification
+feature/27-admission on bfe8153 plus #28 9dd4182. PASS go vet ./...,
+make demo test chaos drill and source security. Recheck #28 merge before
+opening a PR. Run make test and verify rotation during wallet lock wait.

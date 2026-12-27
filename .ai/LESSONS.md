@@ -19,3 +19,4 @@ Reserve both ports in the startup regression to distinguish policy failure from 
 Test denials using SQLSTATE 42501 to distinguish revoked privileges from malformed SQL.
 Do not infer host failover or PITR from a same-cluster database switch.
 Measure final drain in addition to admission throughput.
+Queue age can rise even with few pending rows when a lease survives a pause.
