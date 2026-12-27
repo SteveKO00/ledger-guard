@@ -35,12 +35,12 @@ func Open(user string) (*sql.DB, error) {
 	if user != "lg_owner" && user != "lg_worker" && user != "lg_api" {
 		return nil, errors.New("invalid role")
 	}
-	root, err := os.OpenRoot(dir)
+	root, err := os.OpenRoot(dir + "/" + user)
 	if err != nil {
 		return nil, err
 	}
 	defer root.Close()
-	pwd, err := root.ReadFile(user)
+	pwd, err := root.ReadFile("password")
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +81,7 @@ func (s *Store) Lookup(ctx context.Context, actor, id string) (r ledger.Request,
 	err = s.DB.QueryRowContext(ctx, "SELECT source,destination,amount,currency FROM transfers t JOIN accounts a ON t.source=a.id JOIN clients c ON c.id=a.owner_id WHERE t.id=$1 AND a.owner_id=$2 AND c.active", id, actor).Scan(&r.Source, &r.Destination, &r.Amount, &r.Currency)
 	return
 }
-func (s *Store) Apply(ctx context.Context, actor, key string, r ledger.Request, original string) (Reply, error) {
+func (s *Store) Apply(ctx context.Context, actor, credentialDigest, key string, r ledger.Request, original string) (Reply, error) {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return Reply{}, err
@@ -137,7 +137,7 @@ func (s *Store) Apply(ctx context.Context, actor, key string, r ledger.Request, 
 		return Reply{}, err
 	}
 	var active bool
-	if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM clients WHERE id=$1 AND active AND role IN ('operator','admin'))", actor).Scan(&active); err != nil {
+	if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM clients WHERE id=$1 AND key_digest=$2 AND active AND role IN ('operator','admin'))", actor, credentialDigest).Scan(&active); err != nil {
 		return Reply{}, err
 	}
 	if !active || len(balances) != 2 || !allowed {
@@ -199,7 +199,7 @@ func (s *Store) Apply(ctx context.Context, actor, key string, r ledger.Request, 
 		rep.Status = 201
 		id := ledger.ID()
 		rep.Result.ID = id
-		if _, err = tx.ExecContext(ctx, "SELECT post_transfer($1,$2,$3,$4,NULLIF($5,'')::uuid,$6,$7,$8,$9,$10)", id, r.Source, r.Destination, r.Amount, original, actor, digest, fingerprint, s.Policy.AuditID(), ledger.ID()); err != nil {
+		if _, err = tx.ExecContext(ctx, "SELECT post_transfer($1,$2,$3,$4,NULLIF($5,'')::uuid,$6,$7,$8,$9,$10)", id, r.Source, r.Destination, r.Amount, original, actor, digest, fingerprint, s.Policy.AuditID(), audit.RequestID(ctx)); err != nil {
 			var cause *pq.Error
 			if errors.As(err, &cause) && cause.Code == "LG001" {
 				s.AuditFailures.Add(1)

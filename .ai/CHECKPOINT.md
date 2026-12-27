@@ -1,11 +1,11 @@
-# Phase 5 · #26 quarantine · 2026-12-27
+# Phase 5 · admission #27 · 2026-12-27
 
-#18 #20 #5 closed. #22 push 52095086352 passed. #23 PR #24 828cb57
-passed run 52095185213 and merged to dev bfe8153. Check #23 push evidence.
-feature/26-quarantine from bfe8153. See #26 for PR, SHA and latest CI.
-PASS go vet ./..., make demo test chaos drill delivery and source security.
-TestAWSWorker includes reverse-order review, duplicate conflict, failed
-ACK and dead-row recovery. Migration 003 requires stopped consumers.
-No pending branch edits at publication. Local Docker unavailable.
-Next git fetch origin dev, git status -sb, make aws-test. Verify #27 rotation.
-#15 f8125ee needs fresh base. #7 draft #25 d56c632 is isolated. #9 reviewed.
+#18 #20 #5 #23 closed. #24 push 52095701266 PASS. #26 PR #28 head
+9dd4182 passed 52095845021, merged to dev c36b8d8. Verify push via #26.
+feature/27-admission incorporates c36b8d8. Check #27 for SHA, PR and CI.
+PASS go vet ./..., make demo test chaos drill, source security. Verified
+rotation during lock wait, opposite directions, same-window competition,
+trace reference and canonical replay. No pending branch edits at publication.
+Local Docker unavailable. Next git fetch origin dev, git status -sb, make test.
+Reconcile #15 b74f7df with this tree. #7 evidence #25 d56c632 PASS run
+52095287653, keep separate. #8 draft 23936fa, walkthrough passed. #9 reviewed.
