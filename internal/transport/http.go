@@ -1,0 +1,161 @@
+package transport
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/SteveKO00/ledger-guard/internal/adapters"
+	"github.com/SteveKO00/ledger-guard/internal/ledger"
+	"io"
+	"net/http"
+	"strings"
+	"sync/atomic"
+	"time"
+)
+
+type Server struct {
+	Store                                        *adapters.Store
+	posted, denied, replay, failed, total, nanos atomic.Int64
+	buckets                                      [4]atomic.Int64
+}
+
+func (s *Server) Mux() http.Handler {
+	m := http.NewServeMux()
+	m.HandleFunc("POST /v1/transfers", s.api)
+	m.HandleFunc("POST /v1/transfers/{id}/reverse", s.api)
+	m.HandleFunc("GET /v1/transfers/{id}", s.api)
+	return m
+}
+func (s *Server) Internal() http.Handler {
+	m := http.NewServeMux()
+	m.HandleFunc("GET /live", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
+	m.HandleFunc("GET /ready", func(w http.ResponseWriter, r *http.Request) {
+		ctx, c := context.WithTimeout(r.Context(), time.Second)
+		defer c()
+		if !s.Store.Policy.Valid() || s.Store.DB.PingContext(ctx) != nil {
+			w.WriteHeader(503)
+			return
+		}
+		w.WriteHeader(200)
+	})
+	m.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
+		for k, v := range map[string]int64{"posted_total": s.posted.Load(), "denied_total": s.denied.Load(), "replay_total": s.replay.Load(), "unavailable_total": s.failed.Load(), "audit_failures_total": s.Store.AuditFailures.Load()} {
+			fmt.Fprintf(w, "lg_%s %d\n", k, v)
+		}
+		fmt.Fprintln(w, "# TYPE lg_seconds histogram")
+		for i, n := range []string{"0.01", "0.05", "0.25", "+Inf"} {
+			fmt.Fprintf(w, "lg_seconds_bucket{le=%q} %d\n", n, s.buckets[i].Load())
+		}
+		fmt.Fprintf(w, "lg_seconds_count %d\nlg_seconds_sum %f\n", s.total.Load(), float64(s.nanos.Load())/1e9)
+		var count, retry, dead int64
+		var age float64
+		if s.Store.DB.QueryRowContext(r.Context(), "SELECT count(*) FILTER(WHERE sent_at IS NULL),coalesce(sum(greatest(attempts-1,0)),0),count(*) FILTER(WHERE dead),coalesce(extract(epoch FROM now()-min(created_at) FILTER(WHERE sent_at IS NULL)),0) FROM outbox").Scan(&count, &retry, &dead, &age) == nil {
+			fmt.Fprintf(w, "lg_backlog %d\nlg_oldest_seconds %f\nlg_retry_total %d\nlg_dead %d\n", count, age, retry, dead)
+		}
+	})
+	return m
+}
+func (s *Server) api(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	defer func() {
+		d := time.Since(start)
+		s.total.Add(1)
+		s.nanos.Add(int64(d))
+		for i, v := range []time.Duration{10 * time.Millisecond, 50 * time.Millisecond, 250 * time.Millisecond, time.Hour} {
+			if d <= v {
+				s.buckets[i].Add(1)
+			}
+		}
+	}()
+	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+	defer cancel()
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	send := func(status int, v any) {
+		if status == 503 {
+			s.failed.Add(1)
+		} else if status >= 400 {
+			s.denied.Add(1)
+		}
+		w.WriteHeader(status)
+		_ = json.NewEncoder(w).Encode(v)
+	}
+	fail := func() { send(503, ledger.Result{Code: "UNAVAILABLE"}) }
+	actor, role, err := s.Store.Authenticate(ctx, r.Header.Get("X-API-Key"))
+	reject := func(n int, reason string) {
+		if s.Store.Reject(ctx, actor, r.Method, reason) != nil {
+			fail()
+			return
+		}
+		send(n, ledger.Result{Code: reason})
+	}
+	if errors.Is(err, sql.ErrNoRows) || len(r.Header.Values("X-API-Key")) != 1 {
+		reject(401, "UNAUTHORIZED")
+		return
+	}
+	if err != nil {
+		fail()
+		return
+	}
+	id := r.PathValue("id")
+	if id != "" && !ledger.ValidID(id) {
+		reject(400, "INVALID_REQUEST")
+		return
+	}
+	if r.Method == http.MethodGet {
+		t, e := s.Store.Lookup(ctx, actor, id)
+		if errors.Is(e, sql.ErrNoRows) {
+			reject(403, "FORBIDDEN")
+			return
+		}
+		if e != nil {
+			fail()
+			return
+		}
+		send(200, t)
+		return
+	}
+	if role == "auditor" {
+		reject(403, "FORBIDDEN")
+		return
+	}
+	key := r.Header.Get("Idempotency-Key")
+	if len(r.Header.Values("Idempotency-Key")) != 1 || len(key) > 128 || strings.TrimSpace(key) == "" {
+		reject(400, "INVALID_KEY")
+		return
+	}
+	b, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 4096))
+	if e != nil {
+		reject(400, "INVALID_REQUEST")
+		return
+	}
+	var t ledger.Request
+	if id == "" {
+		t, e = ledger.Parse(b)
+		if e != nil {
+			reject(400, "INVALID_REQUEST")
+			return
+		}
+	} else if len(b) > 0 {
+		reject(400, "INVALID_REQUEST")
+		return
+	}
+	reply, e := s.Store.Apply(ctx, actor, key, t, id)
+	if e != nil {
+		fail()
+		return
+	}
+	if reply.Replay {
+		s.replay.Add(1)
+		w.Header().Set("Idempotent-Replay", "true")
+	} else if reply.Status == 201 {
+		s.posted.Add(1)
+	}
+	if reply.Status == 429 {
+		w.Header().Set("Retry-After", fmt.Sprint(60-time.Now().UTC().Second()))
+	}
+	send(reply.Status, reply.Result)
+}
