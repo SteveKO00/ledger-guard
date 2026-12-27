@@ -1,0 +1,11 @@
+groups:
+  - name: ledger
+    rules:
+      - alert: LedgerAuditFailure
+        expr: increase(lg_audit_failures_total[2m]) > 0
+      - alert: LedgerDeliveryStalled
+        expr: lg_oldest_seconds > 60 or lg_dead > 0
+        for: 30s
+      - alert: LedgerUnavailable
+        expr: up{job="ledger"} == 0 or absent(lg_backlog)
+        for: 30s

@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledger Guard · Operations</title>
+<style>
+body{margin:auto;padding:6vh 6vw;max-width:880px;background:#f6f7f3;color:#142d30;font:16px system-ui}header{font-weight:700;color:#00735f;letter-spacing:.13em}h1{font-size:clamp(2rem,6vw,3.4rem);letter-spacing:-.05em;margin:36px 0 8px}p{color:#425956}form{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0}input,button{font:inherit;border:1px solid #b1c4bc;padding:14px;border-radius:8px}input{flex:1;min-width:150px}button{background:#0a5a50;color:white;font-weight:600;cursor:pointer}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:16px}dl div{background:white;border:1px solid #ccd9d3;border-radius:12px;padding:22px}dd{font-size:2.8rem;font-weight:600;margin:6px 0}output{font-size:.9rem}
+</style><header>LEDGER GUARD / LAB</header><h1>Operations</h1>
+<p>Read-only counts from the current PostgreSQL lab. Admin or auditor access required.</p>
+<form><input aria-label="Lab API key" type="password" required autocomplete="off" placeholder="Lab API key"><button>Check status</button></form>
+<output role="status">Waiting for credentials</output><dl></dl>
+<script>
+const form=document.querySelector('form'), field=document.querySelector('input'), msg=document.querySelector('output'), list=document.querySelector('dl');
+form.onsubmit=async e=>{
+ e.preventDefault();list.replaceChildren();msg.textContent='Checking…';
+ const key=field.value;field.value='';
+ try{
+  const r=await fetch('/v1/admin/summary',{headers:{'X-API-Key':key},cache:'no-store',redirect:'error'});
+  if(!r.ok){msg.textContent=r.status===503?'Database unavailable':'Access denied';return}
+  const data=await r.json();
+  for(const [key,label] of [['transfers','Posted transfers'],['backlog','Pending deliveries'],['drift','Wallet mismatches']]){
+    const cell=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=label;dd.textContent=String(data[key]);cell.append(dt,dd);list.append(cell)
+  }
+  msg.textContent='Checked at '+new Date().toLocaleTimeString();
+ }catch{msg.textContent='Service unavailable'}
+};
+</script></html>

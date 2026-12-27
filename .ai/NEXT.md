@@ -1,2 +1,1 @@
-Verify #4 image gate, source scan and CI. Next #5 restore, telemetry and load.
-Check closed issue evidence and PR merge SHAs before resuming.
+Verify #5 including the Docker observation smoke test. Continue #6 isolated Terraform and cluster comparison. Keep #7 on its own branch.

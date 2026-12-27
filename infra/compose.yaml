@@ -1,0 +1,36 @@
+name: ledger-guard-observe
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+    network_mode: host
+    command: ["--web.listen-address=127.0.0.1:9090","--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/tmp/prometheus"]
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/rules.yml:/etc/prometheus/ledger-rules.yml:ro
+  loki:
+    image: grafana/loki:3.5.7@sha256:0eaee7bf39cc83aaef46914fb58f287d4f4c4be6ec96b86c2ed55719a75e49c8
+    network_mode: host
+    command: ["-config.file=/etc/loki/ledger.yml"]
+    volumes: ["./observability/loki.yml:/etc/loki/ledger.yml:ro"]
+  otel:
+    image: otel/opentelemetry-collector:0.143.0@sha256:e94651f4a264e36b6009fae118b45c034a93b7ea5fe7f6b29f9d4a0196d19541
+    network_mode: host
+    command: ["--config=/etc/otelcol/ledger.yml"]
+    volumes: ["./observability/otel.yml:/etc/otelcol/ledger.yml:ro"]
+  grafana:
+    image: grafana/grafana:12.3.0@sha256:70d9599b186ce287be0d2c5ba9a78acb2e86c1a68c9c41449454d0fc3eeb84e8
+    network_mode: host
+    environment:
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SECURITY_ADMIN_PASSWORD: ${LG_GRAFANA_PASSWORD:-}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - ./observability/sources.yaml:/etc/grafana/provisioning/datasources/ledger.yaml:ro
+      - ./observability/provider.yaml:/etc/grafana/provisioning/dashboards/ledger.yaml:ro
+      - ./observability/ledger.json:/var/lib/grafana/dashboards/ledger.json:ro

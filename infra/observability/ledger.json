@@ -1,0 +1,134 @@
+{
+  "uid": "ledger-health",
+  "title": "Ledger Guard \u00b7 Health",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Posted per second",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ledger-prom"
+      },
+      "targets": [
+        {
+          "expr": "rate(lg_posted_total[1m])",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Denied per second",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ledger-prom"
+      },
+      "targets": [
+        {
+          "expr": "rate(lg_denied_total[1m])",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 0
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Pending deliveries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ledger-prom"
+      },
+      "targets": [
+        {
+          "expr": "lg_backlog",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 8
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Oldest pending (s)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ledger-prom"
+      },
+      "targets": [
+        {
+          "expr": "lg_oldest_seconds",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 8
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "p95 latency (s)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ledger-prom"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95,rate(lg_seconds_bucket[5m]))",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 16
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Audit failures",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ledger-prom"
+      },
+      "targets": [
+        {
+          "expr": "increase(lg_audit_failures_total[5m])",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 16
+      }
+    }
+  ]
+}

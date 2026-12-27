@@ -23,6 +23,8 @@ type Server struct {
 
 func (s *Server) Mux() http.Handler {
 	m := http.NewServeMux()
+	m.HandleFunc("GET /admin", s.dashboard)
+	m.HandleFunc("GET /v1/admin/summary", s.summary)
 	m.HandleFunc("POST /v1/transfers", s.api)
 	m.HandleFunc("POST /v1/transfers/{id}/reverse", s.api)
 	m.HandleFunc("GET /v1/transfers/{id}", s.api)
@@ -75,6 +77,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	send := func(status int, v any) {
+		observe(start, status)
 		if status == 503 {
 			s.failed.Add(1)
 		} else if status >= 400 {

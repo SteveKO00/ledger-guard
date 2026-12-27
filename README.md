@@ -33,3 +33,7 @@ See [design](ARCHITECTURE.md) and [roadmap](ROADMAP.md).
   Ctrl-C. `make down` stops the optional Compose profile without deleting data.
 
 See the [threat model](docs/THREAT_MODEL.md) and [runbook](docs/RUNBOOK.md).
+
+Run `make drill` for an isolated backup and restore, `make load` for the
+hot-wallet workload and `make observability` for Linux Docker monitoring.
+Read [operations](docs/OPERATIONS.md) for private access and measurements.

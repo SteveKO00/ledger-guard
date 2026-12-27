@@ -35,10 +35,14 @@ func main() {
 			_, e = tx.Exec("INSERT INTO entries(batch,account_id,delta) VALUES($1,$2,$3::bigint),($1,NULL,-$3::bigint)", ledger.ID(), id, bal)
 			require(e)
 		}
+		auditor := ledger.Secret()
+		_, e = tx.Exec("INSERT INTO clients VALUES($1,$2,'auditor',true)", ledger.ID(), ledger.Digest(auditor))
+		require(e)
 		require(tx.Commit())
 		root, e := os.OpenRoot(os.Getenv("LG_SOCKET"))
 		require(e)
 		defer root.Close()
+		require(root.WriteFile("auditor.key", []byte(auditor), 0600))
 		require(root.WriteFile("client.env", []byte(fmt.Sprintf("LG_KEY=%s\nA=%s\nB=%s\n", key, a, b)), 0600))
 		fmt.Println("Synthetic pair seeded. Private fixture in $LG_SOCKET/client.env")
 	case "reconcile":
