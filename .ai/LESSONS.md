@@ -26,3 +26,4 @@ Do not aggregate K3s runs with different bundled components.
 Use actual Git revisions in rollback tests. Verify the live marker and
 Synced SHA. Record failures separately from successful timings. A passing
 comparison measures this fixture only and cannot establish production SLOs.
+Resolve a cursor under the same ownership filter as the page.

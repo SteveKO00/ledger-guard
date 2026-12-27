@@ -11,6 +11,7 @@ import (
 	"github.com/SteveKO00/ledger-guard/internal/ledger"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -27,6 +28,7 @@ func (s *Server) Mux() http.Handler {
 	m := http.NewServeMux()
 	m.HandleFunc("GET /admin", s.dashboard)
 	m.HandleFunc("GET /v1/admin/summary", s.summary)
+	m.HandleFunc("GET /v1/transfers", s.api)
 	m.HandleFunc("POST /v1/transfers", s.api)
 	m.HandleFunc("POST /v1/transfers/{id}/reverse", s.api)
 	m.HandleFunc("GET /v1/transfers/{id}", s.api)
@@ -129,6 +131,25 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := r.PathValue("id")
+	if r.Method == http.MethodGet && id == "" {
+		query, err := url.ParseQuery(r.URL.RawQuery)
+		cursor := query.Get("cursor")
+		if err != nil || (len(query) != 0 && (len(query) != 1 || len(query["cursor"]) != 1 || !ledger.ValidID(cursor))) {
+			reject(400, "INVALID_REQUEST")
+			return
+		}
+		page, err := s.Store.History(ctx, actor, ledger.Digest(r.Header.Get("X-API-Key")), cursor)
+		if errors.Is(err, sql.ErrNoRows) {
+			reject(403, "FORBIDDEN")
+			return
+		}
+		if err != nil {
+			fail()
+			return
+		}
+		send(200, page)
+		return
+	}
 	if id != "" && !ledger.ValidID(id) {
 		reject(400, "INVALID_REQUEST")
 		return

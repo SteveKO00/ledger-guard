@@ -20,3 +20,4 @@ Keep Argo CD operations limited to the marker namespace.
 
 #7 and #8 · Retain the modular monolith. Both local and hosted paired runs
 favored in-process settlement. ADR 006 lists conditions for a new trial.
+Use a scoped keyset cursor and mandatory read audit for history.

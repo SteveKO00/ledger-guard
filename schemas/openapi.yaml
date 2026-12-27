@@ -3,6 +3,16 @@ info: {title: Ledger Guard, version: 1.0.0}
 security: [{clientKey: []}]
 paths:
   /v1/transfers:
+    get:
+      summary: List up to 20 transfers owned by the current source owner, newest first
+      parameters:
+        - {in: query, name: cursor, schema: {type: string, format: uuid}}
+      responses:
+        "200": {description: Items in descending creation time and UUID order with optional next_cursor}
+        "400": {description: Invalid query}
+        "401": {description: Invalid credentials}
+        "403": {description: Operator or admin required}
+        "503": {description: Database or mandatory audit unavailable}
     post:
       parameters:
         - {$ref: '#/components/parameters/key'}
