@@ -1,1 +1,1 @@
-Prioritize reviewed redrive, then identity and admission checks. Check #15 and #7 evidence.
+Verify #26 and #27, refresh #15, preserve #25 as isolated lab. Finish #8.

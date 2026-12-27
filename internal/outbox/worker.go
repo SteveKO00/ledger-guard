@@ -125,13 +125,17 @@ func (w *Worker) Ack(ctx context.Context, q string, m localaws.Message) error {
 	_, e := w.Client.Queue(ctx, "DeleteMessage", localaws.Args{"QueueUrl": q, "ReceiptHandle": m.ReceiptHandle})
 	return e
 }
+
+var ErrConflict = errors.New("event identity conflict")
+
 func Project(ctx context.Context, db *sql.DB, e Event) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
-	res, err := tx.ExecContext(ctx, "INSERT INTO inbox(consumer,event_id) VALUES('reconcile-v1',$1) ON CONFLICT DO NOTHING", e.ID)
+	digest := ledger.Digest(fmt.Sprintf("%s/%s/%d", e.ID, e.Transfer, e.Amount))
+	res, err := tx.ExecContext(ctx, "INSERT INTO inbox(consumer,event_id,content_digest) VALUES('reconcile-v1',$1,$2) ON CONFLICT DO NOTHING", e.ID, digest)
 	if err != nil {
 		return err
 	}
@@ -139,44 +143,90 @@ func Project(ctx context.Context, db *sql.DB, e Event) error {
 	if err != nil {
 		return err
 	}
-	if n == 1 {
-		if _, err = tx.ExecContext(ctx, "INSERT INTO projection(transfer_id,amount) VALUES($1,$2)", e.Transfer, e.Amount); err != nil {
+	if n == 0 {
+		var matches bool
+		if err = tx.QueryRowContext(ctx, "SELECT coalesce(content_digest=$2,false) FROM inbox WHERE consumer='reconcile-v1' AND event_id=$1", e.ID, digest).Scan(&matches); err != nil {
 			return err
+		}
+		if !matches {
+			return ErrConflict
+		}
+	} else {
+		res, err = tx.ExecContext(ctx, "INSERT INTO projection(transfer_id,amount) VALUES($1,$2) ON CONFLICT DO NOTHING", e.Transfer, e.Amount)
+		if err != nil {
+			return err
+		}
+		n, err = res.RowsAffected()
+		if err != nil {
+			return err
+		}
+		if n != 1 {
+			return ErrConflict
 		}
 	}
 	return tx.Commit()
 }
+
+type rejection struct {
+	Digest string `json:"digest"`
+	Reason string `json:"reason"`
+}
+
 func (w *Worker) Consume(ctx context.Context) error {
-	m, e := w.Receive(ctx, w.Queue)
-	if e != nil {
-		return e
+	m, err := w.Receive(ctx, w.Queue)
+	if err != nil {
+		return err
 	}
-	event, e := Decode([]byte(m.Body))
-	if e != nil {
-		// Never forward untrusted bodies. Keep only a digest for reviewed recovery.
-		b, _ := json.Marshal(map[string]string{"reason": "INVALID_EVENT", "digest": ledger.Digest(m.Body)})
-		if e = w.Send(ctx, w.DLQ, b); e != nil {
-			return e
+	event, err := Decode([]byte(m.Body))
+	reason := "INVALID_EVENT"
+	if err == nil {
+		err = Project(ctx, w.DB, event)
+		if err == nil {
+			return w.Ack(ctx, w.Queue, m)
 		}
-	} else if e = Project(ctx, w.DB, event); e != nil {
-		return e
+		if !errors.Is(err, ErrConflict) {
+			return err
+		}
+		reason = "CONFLICT"
+	}
+	// Recover references only from parseable envelopes. Never forward the raw body.
+	var ref struct {
+		ID       string `json:"event_id"`
+		Transfer string `json:"transfer_id"`
+	}
+	if json.Unmarshal([]byte(m.Body), &ref) != nil || !ledger.ValidID(ref.ID) || !ledger.ValidID(ref.Transfer) {
+		ref.ID = ""
+		ref.Transfer = ""
+	}
+	r := rejection{ledger.Digest(m.Body), reason}
+	if _, err = w.DB.ExecContext(ctx, "INSERT INTO quarantine(digest,source_event,source_transfer,reason) VALUES($1,NULLIF($2,'')::uuid,NULLIF($3,'')::uuid,$4) ON CONFLICT DO NOTHING", r.Digest, ref.ID, ref.Transfer, reason); err != nil {
+		return err
+	}
+	body, _ := json.Marshal(r)
+	if err = w.Send(ctx, w.DLQ, body); err != nil {
+		return err
 	}
 	return w.Ack(ctx, w.Queue, m)
 }
-func (w *Worker) Redrive(ctx context.Context, reviewed []byte) error {
-	if _, e := Decode(reviewed); e != nil {
-		return e
+
+// Redrive uses the reviewed receipt, not the next message in the queue.
+// The only replacement is the corresponding original outbox payload.
+func (w *Worker) Redrive(ctx context.Context, m localaws.Message, approvedDigest string) error {
+	var r rejection
+	if json.Unmarshal([]byte(m.Body), &r) != nil || len(approvedDigest) != 64 || r.Digest != approvedDigest || m.ReceiptHandle == "" {
+		return errors.New("unreviewed rejection")
 	}
-	m, e := w.Receive(ctx, w.DLQ)
-	if e != nil {
-		return e
+	var source []byte
+	if err := w.DB.QueryRowContext(ctx, `SELECT o.payload FROM quarantine q JOIN outbox o
+ ON o.target='sqs' AND o.event_id=q.source_event AND o.payload->>'transfer_id'=q.source_transfer::text
+ WHERE q.digest=$1 AND q.reason=$2 AND o.payload->>'event_id'=o.event_id::text`, approvedDigest, r.Reason).Scan(&source); err != nil {
+		return err
 	}
-	var rejection struct{ Digest, Reason string }
-	if json.Unmarshal([]byte(m.Body), &rejection) != nil || rejection.Reason != "INVALID_EVENT" || len(rejection.Digest) != 64 {
-		return errors.New("unknown rejection")
+	if _, err := Decode(source); err != nil {
+		return err
 	}
-	if e = w.Send(ctx, w.Queue, reviewed); e != nil {
-		return e
+	if err := w.Send(ctx, w.Queue, source); err != nil {
+		return err
 	}
 	return w.Ack(ctx, w.DLQ, m)
 }
