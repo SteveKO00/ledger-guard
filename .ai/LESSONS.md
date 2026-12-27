@@ -18,3 +18,4 @@ both taint analysis and actual emulator behavior after filesystem changes.
 Reserve both ports in the startup regression to distinguish policy failure from bind failure (#18).
 Test denials using SQLSTATE 42501 to distinguish revoked privileges from malformed SQL.
 Do not infer host failover or PITR from a same-cluster database switch.
+Service process startup is included in drain time.

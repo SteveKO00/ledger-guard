@@ -10,3 +10,10 @@ Local Docker BLOCKED. Require live hosted alert check before merging.
 Next git fetch origin dev, git status -sb, git ls-files -u, make observe-test.
 Resolve #15 memory conflicts using current dev notes, preserve #6 diagnostics.
 Keep #7 c50d1d180d0a85c18fef28addc38b94b0790fc63 isolated. #8 and #9 open.
+
+## Phase 7 · isolated #7
+Recovered c50d1d180d0a85c18fef28addc38b94b0790fc63 against #22 a8ca387.
+feature/7-microservices-lab. See #7 for published SHA, draft PR and CI.
+PASS make lab and two make compare trials. No uncommitted lab work at
+publication. Check git status -sb, git fetch origin dev, make compare.
+Keep this branch isolated. Never merge service code into dev. Report via #8.

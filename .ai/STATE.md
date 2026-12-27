@@ -1,1 +1,1 @@
-Both P0 fixes merged. Phase 5 recovery evidence under verification.
+Isolated lab #7. Default remains Go monolith. P0s closed.

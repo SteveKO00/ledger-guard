@@ -25,7 +25,7 @@ P0-A and P0-B are new findings from the review. Track them separately. These lab
 |4|M3 P0|14–15|#4 closed · [#13](https://github.com/SteveKO00/ledger-guard/pull/13) · `931de41`|Repeat chaos, security, threat review and policy checks on changed boundaries.|
 |5|M4 P1|16–21|#5 open · [#14](https://github.com/SteveKO00/ledger-guard/pull/14) merged · `af8c93a`|See docs/OPERATIONS.md. Verify hosted alert transitions and link a timed drill, observed data loss, service recovery, load percentiles, CPU/RSS, role isolation, telemetry and residual risks.|
 |6|M5 P1|22–26|#6 open · [#15](https://github.com/SteveKO00/ledger-guard/pull/15) blocked|Terraform lifecycle passed in CI. Diagnose K3s API reset. Repeat Kind/K3s cold and warm trials with CPU/RAM and stability. Verify Argo CD sync, policy denial, rollback, provenance and Flux trade-off.|
-|7|M6 P1|27–29|#7 open · unpublished experiment|Keep `feature/7-microservices-lab` separate. Prove a read-only SQS contract, independent process and store, comparable load, lag, errors, resources and recovery. Preserve verified lab evidence.|
+|7|M6 P1|27–29|#7 open · recovered experiment, see #7|Keep `feature/7-microservices-lab` separate. Prove a read-only SQS contract, independent process and store, comparable load, lag, errors, resources and recovery. Preserve verified lab evidence.|
 |8|M6 P1|30|#8 open · report pending|Use a separate report PR to `dev`. Decide from matched results. Finish README, diagrams, ADR, five-minute demo and operating checklist before branding. No release to `main`.|
 
 ## Business scope and deferrals

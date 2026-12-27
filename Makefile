@@ -44,3 +44,7 @@ observability:
 	@bash scripts/observe.sh
 observe-test:
 	@bash scripts/observe.sh test
+.PHONY: compare lab
+compare: bootstrap
+	@scripts/aws.sh scripts/pg.sh bash scripts/compare.sh
+lab: compare

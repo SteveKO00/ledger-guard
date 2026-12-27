@@ -26,3 +26,4 @@ jobs:
       - run: make emulator && make chaos && make reconcile
       - run: make tools && make security
       - run: make drill && make load && make observe-test
+      - run: make compare
