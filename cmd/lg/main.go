@@ -1,0 +1,54 @@
+package main
+
+import (
+	"fmt"
+	"github.com/SteveKO00/ledger-guard/internal/adapters"
+	"github.com/SteveKO00/ledger-guard/internal/ledger"
+	"log"
+	"os"
+)
+
+func require(err error) {
+	if err != nil {
+		log.Fatal("lab operation failed")
+	}
+}
+func main() {
+	if len(os.Args) != 2 {
+		log.Fatal("usage: lg seed | reconcile")
+	}
+	switch os.Args[1] {
+	case "seed":
+		db, e := adapters.Open("lg_owner")
+		require(e)
+		defer db.Close()
+		tx, e := db.Begin()
+		require(e)
+		defer tx.Rollback()
+		actor, key := ledger.ID(), ledger.Secret()
+		_, e = tx.Exec("INSERT INTO clients VALUES($1,$2,'operator',true)", actor, ledger.Digest(key))
+		require(e)
+		a, b := ledger.ID(), ledger.ID()
+		for id, bal := range map[string]int64{a: 1000000, b: 100000} {
+			_, e = tx.Exec("INSERT INTO accounts(id,owner_id,balance) VALUES($1,$2,$3)", id, actor, bal)
+			require(e)
+			_, e = tx.Exec("INSERT INTO entries(batch,account_id,delta) VALUES($1,$2,$3::bigint),($1,NULL,-$3::bigint)", ledger.ID(), id, bal)
+			require(e)
+		}
+		require(tx.Commit())
+		require(os.WriteFile(os.Getenv("LG_SOCKET")+"/client.env", []byte(fmt.Sprintf("LG_KEY=%s\nA=%s\nB=%s\n", key, a, b)), 0600))
+		fmt.Println("Synthetic pair seeded. Private fixture in $LG_SOCKET/client.env")
+	case "reconcile":
+		db, e := adapters.Open("lg_worker")
+		require(e)
+		defer db.Close()
+		var n int
+		require(db.QueryRow("SELECT count(*) FROM drift").Scan(&n))
+		fmt.Printf("drift=%d\n", n)
+		if n != 0 {
+			os.Exit(1)
+		}
+	default:
+		log.Fatal("unknown operation")
+	}
+}

@@ -1,2 +1,1 @@
-Verify #1 checks and diff. Run make test and make demo in a fresh checkout.
-Continue #2 contention, guardrail and audit failure tests. See ROADMAP.md.
+Next: verify #2 CI and merge gates. Start #3 with an isolated emulator and real S3/SQS round trips.
