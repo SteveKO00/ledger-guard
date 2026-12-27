@@ -27,4 +27,6 @@ for user in lg_api lg_worker; do
  printf "CREATE ROLE %s LOGIN PASSWORD '%s';\n" "$user" "$(cat "$LG_SOCKET/$user")" | psql -Xq -v ON_ERROR_STOP=1
 done
 psql -Xq -v ON_ERROR_STOP=1 -f migrations/001.sql
+if [[ ${1:-} == rehearse ]]; then bash scripts/rehearse.sh; exit; fi
+psql -Xq -v ON_ERROR_STOP=1 -f migrations/002.sql
 "$@"

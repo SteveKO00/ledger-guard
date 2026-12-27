@@ -9,7 +9,7 @@ import (
 	"github.com/SteveKO00/ledger-guard/internal/audit"
 	"github.com/SteveKO00/ledger-guard/internal/ledger"
 	"github.com/SteveKO00/ledger-guard/internal/policy"
-	_ "github.com/lib/pq"
+	"github.com/lib/pq"
 	"os"
 	"strconv"
 	"strings"
@@ -112,7 +112,7 @@ func (s *Store) Apply(ctx context.Context, actor, key string, r ledger.Request, 
 	if _, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtextextended($1,0))", actor+op+digest); err != nil {
 		return Reply{}, err
 	}
-	rows, err := tx.QueryContext(ctx, "SELECT id,owner_id,balance,frozen FROM accounts WHERE id IN ($1,$2) ORDER BY id FOR UPDATE", r.Source, r.Destination)
+	rows, err := tx.QueryContext(ctx, "SELECT id,owner_id,balance,frozen FROM lock_wallets($1,$2)", r.Source, r.Destination)
 	if err != nil {
 		return Reply{}, err
 	}
@@ -194,28 +194,21 @@ func (s *Store) Apply(ctx context.Context, actor, key string, r ledger.Request, 
 	}
 	rep.Status = 403
 	rep.Result.Code = code
-	outcome := "DENIED"
+
 	if code == "POSTED" {
 		rep.Status = 201
-		outcome = code
 		id := ledger.ID()
 		rep.Result.ID = id
-		if _, err = tx.ExecContext(ctx, "INSERT INTO transfers(id,source,destination,amount,currency,reversal_of) VALUES($1,$2,$3,$4,'VND',NULLIF($5,'')::uuid)", id, r.Source, r.Destination, r.Amount, original); err != nil {
+		if _, err = tx.ExecContext(ctx, "SELECT post_transfer($1,$2,$3,$4,NULLIF($5,'')::uuid,$6,$7,$8,$9,$10)", id, r.Source, r.Destination, r.Amount, original, actor, digest, fingerprint, s.Policy.AuditID(), ledger.ID()); err != nil {
+			var cause *pq.Error
+			if errors.As(err, &cause) && cause.Code == "LG001" {
+				s.AuditFailures.Add(1)
+			}
 			return Reply{}, err
 		}
-		if _, err = tx.ExecContext(ctx, "UPDATE accounts SET balance=balance+CASE WHEN id=$1 THEN -$3::bigint ELSE $3::bigint END WHERE id IN ($1,$2)", r.Source, r.Destination, r.Amount); err != nil {
-			return Reply{}, err
-		}
-		if _, err = tx.ExecContext(ctx, "INSERT INTO entries(batch,transfer_id,account_id,delta) VALUES($1,$1,$2,-$4::bigint),($1,$1,$3,$4::bigint)", id, r.Source, r.Destination, r.Amount); err != nil {
-			return Reply{}, err
-		}
-		event := ledger.ID()
-		b, _ := json.Marshal(map[string]any{"schema_version": 1, "event_id": event, "transfer_id": id, "amount_vnd": r.Amount, "kind": "TransferPosted"})
-		if _, err = tx.ExecContext(ctx, "INSERT INTO outbox(event_id,target,kind,payload) VALUES($1,'sqs','TransferPosted',$2)", event, string(b)); err != nil {
-			return Reply{}, err
-		}
+		return rep, tx.Commit()
 	}
-	if err = s.record(ctx, tx, actor, op, outcome, code, rep.Result.ID); err != nil {
+	if err = s.record(ctx, tx, actor, op, "DENIED", code, rep.Result.ID); err != nil {
 		return Reply{}, err
 	}
 	data, _ = json.Marshal(rep.Result)

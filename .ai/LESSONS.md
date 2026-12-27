@@ -16,3 +16,4 @@ both taint analysis and actual emulator behavior after filesystem changes.
 - A green CI run on a PR head says nothing about a later merge commit.
   Verify the push run separately and preserve unpublished work at handoff.
 Reserve both ports in the startup regression to distinguish policy failure from bind failure (#18).
+Test denials using SQLSTATE 42501 to distinguish revoked privileges from malformed SQL.

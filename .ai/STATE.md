@@ -1,1 +1,1 @@
-Review #16 merged in #17. #18 startup fix under verification. See CHECKPOINT.md.
+#18 merged in #19. #20 under verification. See CHECKPOINT.md.
