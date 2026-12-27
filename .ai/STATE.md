@@ -1,3 +1,3 @@
-Architecture 1. #3 merged by PR #12 at 006c714d36a06ddd4f3ce9fc2e839a925c40b171.
-#4 feature/4-security based on that dev commit. make test, make aws-test and
-bash scripts/security.sh source passed. See BLOCKERS.md for container checks.
+Architecture 1. #4 reached dev in PR #13 at 931de4145af049be0962d56ba0266bbff7ae247b.
+#5 feature/5-operations uses this base. make test, make chaos, make drill,
+make load and source security checks passed locally. See docs/OPERATIONS.md.

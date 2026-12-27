@@ -33,3 +33,13 @@ verify: demo test chaos reconcile security
 down:
 	@if command -v docker >/dev/null && test -f infra/compose.yaml; then docker compose -f infra/compose.yaml down; fi
 	@echo "Foreground labs stop with Ctrl-C. No volumes deleted."
+.PHONY: load drill
+load: bootstrap
+	@scripts/pg.sh env LG_LOAD=1 go test -count=1 -v -timeout=90s ./tests -run '^TestLoad$$'
+drill: bootstrap
+	@scripts/pg.sh bash -ec 'go test -count=1 ./tests -run "^TestDemo$$"; python3 scripts/drill.py'
+.PHONY: observability observe-test
+observability:
+	@bash scripts/observe.sh
+observe-test:
+	@bash scripts/observe.sh test
