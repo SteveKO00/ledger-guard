@@ -11,7 +11,7 @@ test: bootstrap
 chaos: bootstrap
 	@scripts/pg.sh python3 scripts/chaos.py
 reconcile: bootstrap
-	@scripts/pg.sh bash -ec 'go run ./cmd/lg seed && go run ./cmd/lg reconcile'
+	@scripts/pg.sh bash -ec 'go run ./cmd/lg seed && go run ./cmd/lg reconcile && go run ./cmd/lg close-day'
 serve: bootstrap
 	@scripts/pg.sh bash -ec 'go run ./cmd/lg seed; echo "Fixture directory $$LG_SOCKET"; unset PGPASSWORD; go run ./cmd/api --lab-defaults'
 .PHONY: aws-test

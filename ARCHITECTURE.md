@@ -51,3 +51,15 @@ does not rewrite the initial decision. Role secrets live under separate
 private subdirectories. The single OS user can still access all of them.
 On rollback stop writers, restore the matching credential layout and
 binary, rotate credentials and repeat authorization tests before restart.
+
+## Owner history (#31)
+
+GET /v1/transfers returns items and an optional next_cursor. Supply it as
+?cursor=<uuid> to continue after the last row. Order by creation time then
+UUID descending, 20 rows per page. Each request has its own consistent
+snapshot. Unknown or foreign cursors return an empty array. Reversals are
+separate postings. Operator and admin only see transfers whose source they
+currently own. A successful read writes an audit and S3 outbox event before
+returning data. Reads remain outside the POST budget. Benchmark the query
+and size the audit backlog before shared deployment. Revert the route and
+retain evidence for rollback.

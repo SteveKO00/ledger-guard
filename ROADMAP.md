@@ -42,3 +42,5 @@ reversals, reconciliation and key-based roles. A fixture or a database column
 alone does not complete a user workflow. Carry gaps into the next milestone.
 Defer Kafka, alternate stores, sagas, CQRS, event sourcing, mesh, SIEM, Vault
 and ML until P0/P1 gates pass and a measured need exists.
+First #9 implementation slice: #31 audited, paginated source-owner history.
+Second #9 slice: #33 closed-day evidence. See [ADR 007](docs/adr/007-day-checks.md).
