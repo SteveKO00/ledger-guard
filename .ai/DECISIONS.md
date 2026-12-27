@@ -15,3 +15,4 @@ Use a non-login posting owner and generate success evidence atomically (#20, ADR
 Measure recovery through the first new committed posting after replay.
 Separate fixed delivery loops keep slow sends outside probe scheduling.
 A reviewed receipt must map to the immutable source, never a supplied body.
+Recheck the same credential digest after lock acquisition.

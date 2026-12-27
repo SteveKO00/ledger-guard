@@ -1,2 +1,1 @@
-Use GitHub for latest #15 CI. Local Docker unavailable.
-Reconcile #15 with dev before merge. Never merge lab #25.
+K3s restarted on f8125ee. Check b74f7df on #15. Docker unavailable locally.
