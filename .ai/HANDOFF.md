@@ -24,7 +24,7 @@ and use a clean worktree. Compare the current branch with its own upstream.
 Never reset, overwrite an unpublished commit or force-push. Sync a clean
 `dev` with `git merge --ff-only origin/dev` after switching to it.
 
-## #18 implementation checklist (see CHECKPOINT.md for current progress)
+## Historical #18 and #20 checklist (see CHECKPOINT.md for current progress)
 
 1. Look for an existing issue covering **P0-A** from #16. If absent, create one with the review's acceptance and rollback criteria. Start `feature/<actual-issue>-policy-config` from fresh `origin/dev`. Leave #15 and #7 alone.
 2. Read `cmd/api/main.go`, `internal/policy/policy.go`, `scripts/profile.sh`, the Makefile and `tests/integrity_test.go`. Start with failing table and process tests. Launch the built binary on a disposable PostgreSQL fixture. The normal launch wrappers supply their own numeric values.
@@ -64,3 +64,4 @@ Do not import lab code into `dev`. Compare any newer remote work first.
 For #6 use `make infra-test && make gitops-test` on its own branch. For #7
 use `make lab && make compare` on its own branch. Neither is a prerequisite
 for the first policy fix.
+For #20 run scripts/pg.sh rehearse and follow docs/adr/004-posting.md before migration.

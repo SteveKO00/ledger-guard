@@ -11,3 +11,4 @@ until a matched service experiment supports a different choice.
   recovery and resources. Keep experiment code off dev. See the
   [review](../docs/architecture-review.md) and [current checkpoint](CHECKPOINT.md).
 Use explicit demo defaults for absent fields only. Reject unknown strict syntax (#18).
+Use a non-login posting owner and generate success evidence atomically (#20, ADR 004).

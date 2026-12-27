@@ -5,6 +5,7 @@ bootstrap:
 demo: bootstrap
 	@scripts/pg.sh go test -count=1 -timeout 45s -v ./tests -run '^TestDemo$$'
 test: bootstrap
+	@scripts/pg.sh rehearse
 	@scripts/pg.sh go test -race -count=1 -timeout 120s ./...
 .PHONY: chaos reconcile serve
 chaos: bootstrap

@@ -1,1 +1,1 @@
-Verify #18, then P0-B, #5, #6, isolated #7 and report #8. Revisit #9.
+Verify #20, then #5 client recovery, delivery and redrive, #6 infrastructure, isolated #7, #8 report and #9 backlog.
