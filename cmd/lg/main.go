@@ -36,7 +36,10 @@ func main() {
 			require(e)
 		}
 		require(tx.Commit())
-		require(os.WriteFile(os.Getenv("LG_SOCKET")+"/client.env", []byte(fmt.Sprintf("LG_KEY=%s\nA=%s\nB=%s\n", key, a, b)), 0600))
+		root, e := os.OpenRoot(os.Getenv("LG_SOCKET"))
+		require(e)
+		defer root.Close()
+		require(root.WriteFile("client.env", []byte(fmt.Sprintf("LG_KEY=%s\nA=%s\nB=%s\n", key, a, b)), 0600))
 		fmt.Println("Synthetic pair seeded. Private fixture in $LG_SOCKET/client.env")
 	case "reconcile":
 		db, e := adapters.Open("lg_worker")

@@ -23,5 +23,5 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y postgresql postgresql-client
       - run: test -z "$(gofmt -l .)" && go vet ./...
       - run: make demo && make test
-      - run: make chaos && make reconcile
-      - run: make emulator && make aws-test
+      - run: make emulator && make chaos && make reconcile
+      - run: make tools && make security

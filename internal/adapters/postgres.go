@@ -32,7 +32,15 @@ func Open(user string) (*sql.DB, error) {
 	if len(dir) == 0 || dir[0] != '/' {
 		return nil, errors.New("missing local socket")
 	}
-	pwd, err := os.ReadFile(dir + "/" + user)
+	if user != "lg_owner" && user != "lg_worker" && user != "lg_api" {
+		return nil, errors.New("invalid role")
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	pwd, err := root.ReadFile(user)
 	if err != nil {
 		return nil, err
 	}

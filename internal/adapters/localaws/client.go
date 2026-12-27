@@ -40,7 +40,12 @@ func New() (*Client, error) {
 	if !strings.HasSuffix(path, "/.aws/emulator/9297/emulator_credentials") {
 		return nil, errors.New("isolated credentials required")
 	}
-	data, e := os.ReadFile(path)
+	root, e := os.OpenRoot(strings.TrimSuffix(path, "/emulator_credentials"))
+	if e != nil {
+		return nil, errors.New("invalid emulator root")
+	}
+	defer root.Close()
+	data, e := root.ReadFile("emulator_credentials")
 	if e != nil {
 		return nil, errors.New("credentials unavailable")
 	}
@@ -57,7 +62,7 @@ func New() (*Client, error) {
 	if !cred.HasKeys() {
 		return nil, errors.New("credentials missing")
 	}
-	ca, e := os.ReadFile(os.Getenv("AWS_CA_BUNDLE"))
+	ca, e := root.ReadFile("ca.pem")
 	pool := x509.NewCertPool()
 	if e != nil || !pool.AppendCertsFromPEM(ca) {
 		return nil, errors.New("emulator CA unavailable")

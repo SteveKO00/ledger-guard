@@ -14,6 +14,10 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--uid" {
+		fmt.Println(os.Geteuid())
+		return
+	}
 	db, e := adapters.Open("lg_api")
 	if e != nil {
 		log.Fatal("local configuration unavailable")
