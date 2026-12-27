@@ -1,2 +1,12 @@
 Architecture 1. See docs/adr/001-ledger.md. Keep the monolith as default
 until a matched service experiment supports a different choice.
+
+## Review #16 · 2026-12-27
+
+- Keep architecture 1, Go, PostgreSQL, the transactional outbox and SQS.
+  No new store, queue or service is justified by the current load evidence.
+- Prioritize strict configuration parsing and a database-enforced posting
+  boundary. These are proposed corrections, with no change to runtime behavior.
+- Revisit topology after matched measurements of end-to-end delivery,
+  recovery and resources. Keep experiment code off dev. See the
+  [review](../docs/architecture-review.md) and [current checkpoint](CHECKPOINT.md).
