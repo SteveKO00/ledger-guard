@@ -15,9 +15,20 @@ func require(err error) {
 }
 func main() {
 	if len(os.Args) != 2 {
-		log.Fatal("usage: lg seed | reconcile")
+		log.Fatal("usage: lg seed | reconcile | close-day")
 	}
 	switch os.Args[1] {
+	case "close-day":
+		db, e := adapters.Open("lg_worker")
+		require(e)
+		defer db.Close()
+		var id, day string
+		var ok bool
+		require(db.QueryRow("SELECT id,business_day::text,passed FROM check_day((statement_timestamp() AT TIME ZONE 'UTC')::date-1)").Scan(&id, &day, &ok))
+		fmt.Printf("day=%s evidence=%s passed=%t\n", day, id, ok)
+		if !ok {
+			os.Exit(2)
+		}
 	case "seed":
 		db, e := adapters.Open("lg_owner")
 		require(e)
