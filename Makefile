@@ -22,3 +22,14 @@ emulator:
 	@bash scripts/emulator.sh
 aws: bootstrap
 	@scripts/aws.sh scripts/pg.sh bash scripts/profile.sh
+.PHONY: security verify tools down
+tools:
+	@bash scripts/tools.sh .lab/bin
+security:
+	@bash scripts/security.sh
+verify: demo test chaos reconcile security
+	@go vet ./...
+	@test -z "$$(gofmt -l cmd internal tests migrations)"
+down:
+	@if command -v docker >/dev/null && test -f infra/compose.yaml; then docker compose -f infra/compose.yaml down; fi
+	@echo "Foreground labs stop with Ctrl-C. No volumes deleted."
