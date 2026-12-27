@@ -111,7 +111,7 @@ func (f *fixture) expect(t testing.TB, n int64, q string, args ...any) {
 		t.Fatalf("query %s: got %d want %d", q, got, n)
 	}
 }
-func (f *fixture) verify(t testing.TB, denied int64) {
+func (f *fixture) verify(t testing.TB, denied int64, extra ...int64) {
 	t.Helper()
 	f.expect(t, 800000, "SELECT balance FROM accounts WHERE id=$1", f.a)
 	f.expect(t, 300000, "SELECT balance FROM accounts WHERE id=$1", f.b)
@@ -120,7 +120,11 @@ func (f *fixture) verify(t testing.TB, denied int64) {
 	ref := ledger.Digest(f.actor)[:24]
 	f.expect(t, 1, "SELECT count(*) FROM audit_events WHERE payload->>'actor_ref'=$1 AND payload->>'outcome'='POSTED'", ref)
 	f.expect(t, denied, "SELECT count(*) FROM audit_events WHERE payload->>'actor_ref'=$1 AND payload->>'outcome'='DENIED' AND payload->>'reason_code'='LIMIT_EXCEEDED'", ref)
-	f.expect(t, 1+denied, "SELECT count(*) FROM outbox WHERE kind='AuditRecorded' AND payload->>'actor_ref'=$1", ref)
+	total := 1 + denied
+	for _, count := range extra {
+		total += count
+	}
+	f.expect(t, total, "SELECT count(*) FROM outbox WHERE kind='AuditRecorded' AND payload->>'actor_ref'=$1", ref)
 	f.expect(t, 1, "SELECT count(*) FROM outbox o JOIN transfers t ON o.payload->>'transfer_id'=t.id::text WHERE source=$1 AND kind='TransferPosted'", f.a)
 	f.expect(t, 0, "SELECT count(*) FROM drift WHERE id IN ($1,$2)", f.a, f.b)
 }
