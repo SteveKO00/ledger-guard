@@ -1,1 +1,1 @@
-Phase 8 code merged. #9 active via #31. #8 tag pending.
+#31 merged via #32. #33 under verification. Keep #9 open.

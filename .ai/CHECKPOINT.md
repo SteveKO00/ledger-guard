@@ -1,9 +1,10 @@
-# Wallet workflows · #9 / #31
+# Wallet workflows · #9 / #33
 
-Phase 8 report #30 merged at c06a7e8. Push run 52142364681 PASS. #8
-remains open for the missing tag. #6 and #7 closed. Lab #25 stays isolated.
-feature/31-transfer-history from c06a7e8. See #31 for exact PR, SHA and CI.
-History is source-owner scoped and requires durable audit. No pending edits
-on publication. Local Go compiler, Docker and Postgres unavailable. Use
-both Actions jobs. Next git fetch origin dev, git status -sb, make demo test
-chaos and check TestTransferHistory before closure.
+#31 PR #32 c1e6a2d passed 52147175087 and merged at fae806e.
+Check #31 for verified push evidence. #8 awaits a tag on c06a7e8.
+feature/33-day-close integrates dev fae806e. Check #33 for exact head, PR
+and CI. Migration 004 and close-day cover yesterday UTC, not scheduled.
+Local git diff --check PASS. Local Go, Docker and PostgreSQL BLOCKED.
+No pending branch edits on publication. Require both hosted jobs.
+Next git status -sb, git fetch origin dev, make demo test chaos reconcile.
+Read ADR 007 before restore. Follow #9 with maker-checker for freeze.

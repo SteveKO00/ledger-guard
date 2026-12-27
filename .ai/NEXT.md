@@ -1,1 +1,1 @@
-Verify #31, then prioritize daily reconciliation, maker-checker and freeze.
+Verify #33, then define maker-checker separation before enabling freeze.

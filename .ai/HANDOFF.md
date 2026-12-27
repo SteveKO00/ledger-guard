@@ -38,3 +38,4 @@ Use a fresh checkout of feature/7-microservices-lab. Verify the head against
 #25 and run make lab and make compare there only. Its schema predates
 quarantine. Keep the experiment off dev. ADR 006 contains the comparison.
 Check #31 for owner-scoped history. Keep #9 open for remaining workflows.
+Run make reconcile and TestDayCheck. Preserve all failed observations.

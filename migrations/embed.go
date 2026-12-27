@@ -10,3 +10,6 @@ var Posting string
 
 //go:embed 003.sql
 var Quarantine string
+
+//go:embed 004.sql
+var DayChecks string
