@@ -47,3 +47,6 @@ observe-test:
 .PHONY: delivery
 delivery: bootstrap
 	@scripts/aws.sh scripts/pg.sh env LG_DELIVERY=1 go test -race -count=1 -timeout=60s -v ./tests -run '^TestSustained$$'
+.PHONY: walkthrough
+walkthrough:
+	@bash scripts/walkthrough.sh

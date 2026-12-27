@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/SteveKO00/ledger-guard/internal/adapters"
+	"github.com/SteveKO00/ledger-guard/internal/audit"
 	"github.com/SteveKO00/ledger-guard/internal/ledger"
 	"io"
 	"net/http"
@@ -80,6 +81,9 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 	}()
 	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
 	defer cancel()
+	ctx = audit.WithRequest(ctx)
+	ref := audit.RequestID(ctx)
+	w.Header().Set("X-Request-ID", ref)
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	op := 0
@@ -98,7 +102,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 			outcome = 1
 		}
 		s.attempts[op][outcome].Add(1)
-		observe(start, status)
+		observe(start, status, ref)
 		if status == 503 {
 			s.failed.Add(1)
 		} else if outcome == 1 {
@@ -167,7 +171,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 		reject(400, "INVALID_REQUEST")
 		return
 	}
-	reply, e := s.Store.Apply(ctx, actor, key, t, id)
+	reply, e := s.Store.Apply(ctx, actor, ledger.Digest(r.Header.Get("X-API-Key")), key, t, id)
 	if e != nil {
 		fail()
 		return

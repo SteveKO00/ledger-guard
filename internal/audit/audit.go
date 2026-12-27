@@ -8,6 +8,18 @@ import (
 	"time"
 )
 
+type requestKey struct{}
+
+func WithRequest(ctx context.Context) context.Context {
+	return context.WithValue(ctx, requestKey{}, ledger.ID())
+}
+func RequestID(ctx context.Context) string {
+	if id, ok := ctx.Value(requestKey{}).(string); ok {
+		return id
+	}
+	return ledger.ID()
+}
+
 type Event struct {
 	Version  int       `json:"schema_version"`
 	ID       string    `json:"event_id"`
@@ -22,7 +34,7 @@ type Event struct {
 }
 
 func Record(ctx context.Context, tx *sql.Tx, actor, action, outcome, reason, transfer, policyID string) error {
-	e := Event{1, ledger.ID(), time.Now().UTC(), ledger.ID(), ledger.Digest(actor)[:24], action, outcome, reason, policyID, transfer}
+	e := Event{1, ledger.ID(), time.Now().UTC(), RequestID(ctx), ledger.Digest(actor)[:24], action, outcome, reason, policyID, transfer}
 	b, err := json.Marshal(e)
 	if err != nil {
 		return err

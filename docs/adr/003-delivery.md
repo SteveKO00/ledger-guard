@@ -47,3 +47,28 @@ from transfer transaction start, final drain 257 ms. Pending S3/SQS
 4/4 before pause, 29/29 at restart (oldest 1.16 s), 4/4 one second
 later and zero after drain. 500 sent rows, 250 projections, zero drift.
 This synthetic burst exercises backpressure recovery, not sustained SLOs.
+
+## #26 · reviewed redrive
+
+Stop consumers and apply migration 003 after 002. Verify inbox digests
+against retained SQS outbox evidence. Legacy rows without evidence remain
+unknown. Investigate before replaying. A matching inbox ID must match
+the canonical transfer and amount too. A new ID colliding with an existing
+projection rolls back the inbox insert. Quarantine permanent errors on
+first detection. Keep only the digest, bounded reason and valid references.
+
+Receive a specific DLQ receipt, independently review its quarantine digest
+and source event and pass both receipt and approved digest to Redrive.
+Never supply a replacement body. Only the matching immutable outbox
+payload can be sent. A rejection with no recoverable IDs stays quarantined
+for manual review. A digest is a correlation key, not authentication.
+ACK only after dispatch. Repeated sends are safe for identical content.
+For an exhausted delivery verify the cause and payload before an operator
+resets that single dead row. See TestAWSWorker for an isolated example.
+On failure stop processing and retain inbox, outbox, quarantine and DLQ.
+Do not return to a binary that accepts arbitrary replacements.
+
+A second pause trial after 003 reached the same 25.08/s ingress and zero
+drift but took 9.067 s after the last request to settle (13.13/s including
+drain). The oldest S3 row kept aging while depth stayed below six. This is
+consistent with an interrupted 15 s lease. Watch age as well as queue depth.

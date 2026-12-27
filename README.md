@@ -1,5 +1,8 @@
-# ledger-guard
-Ledger Guard — A Security-First, Resilient Financial Transaction Platform
+# Ledger Guard
+
+A synthetic VND ledger that tests what happens when writes race, clients retry and delivery fails.
+
+[Five-minute walkthrough](docs/PORTFOLIO.md) · [Recovery measurements](docs/OPERATIONS.md) · [Monolith vs service](docs/adr/006-reconciliation.md)
 
 Synthetic VND transfers for a local lab. Use dev or a reviewed feature
 branch in Codespaces. Keep forwarded ports private. On Linux install Go
