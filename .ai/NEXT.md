@@ -1,1 +1,1 @@
-Verify #27, update #15 and submit #8 separately. Leave #25 isolated.
+Verify #15, then finish separate #8 report. No lab code on dev.

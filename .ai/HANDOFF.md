@@ -69,3 +69,4 @@ For #5 compare client-visible recovery, not only DB counts. Run make drill load 
 Run make delivery on its own emulator. Compare pending samples at pause and restart.
 Stop consumers for 003. See ADR 003 for unknown legacy digests.
 Check rotation using TestRotationWhileWaiting on a private lab DB.
+Inspect both jobs on PR #15. Never assume node readiness implies API stability.

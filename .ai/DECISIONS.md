@@ -16,3 +16,4 @@ Measure recovery through the first new committed posting after replay.
 Separate fixed delivery loops keep slow sends outside probe scheduling.
 A reviewed receipt must map to the immutable source, never a supplied body.
 Recheck the same credential digest after lock acquisition.
+Keep Argo CD operations limited to the marker namespace.
