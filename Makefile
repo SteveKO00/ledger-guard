@@ -13,3 +13,12 @@ reconcile: bootstrap
 	@scripts/pg.sh bash -ec 'go run ./cmd/lg seed && go run ./cmd/lg reconcile'
 serve: bootstrap
 	@scripts/pg.sh bash -ec 'go run ./cmd/lg seed; echo "Fixture directory $$LG_SOCKET"; unset PGPASSWORD; LG_POLICY_VERSION=lab-v1 LG_LIMIT=500000 LG_RPM=30 go run ./cmd/api'
+.PHONY: aws-test
+aws-test: bootstrap
+	@scripts/aws.sh scripts/pg.sh env LG_AWS_TEST=1 go test -count=1 -timeout=90s -v ./tests -run '^Test(AWS|Endpoint)'
+.PHONY: emulator aws
+export PATH := $(CURDIR)/.lab/emulator/opt/aws-emulator/bin:$(CURDIR)/.lab/bin:$(PATH)
+emulator:
+	@bash scripts/emulator.sh
+aws: bootstrap
+	@scripts/aws.sh scripts/pg.sh bash scripts/profile.sh

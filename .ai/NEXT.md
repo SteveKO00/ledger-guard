@@ -1,1 +1,1 @@
-Next: verify #2 CI and merge gates. Start #3 with an isolated emulator and real S3/SQS round trips.
+Verify #3 against CI. Proceed to #4 security and observability. Keep lab credentials out of evidence.
