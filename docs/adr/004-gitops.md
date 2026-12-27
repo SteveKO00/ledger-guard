@@ -29,8 +29,8 @@ Run first and warm clusters on the same disposable runner. First can
 include cached layers. Collect three consecutive readyz reads with CPU
 and memory samples. On reset log only state, OOM and restart count.
 Require restricted Pod Security to reject a privileged server dry run.
-After self-healing version 2, pin the Application to the previous Git
-commit 8e94d04 and verify version 1 and Synced at that SHA. No history
+After self-healing version 2, pin the Application to the previous fixture Git
+commit and verify version 1 and Synced at that SHA. No history
 rewrite. This checks a marker, not database or wallet rollback.
 
 Inspect the created container before running it. Sign the source SHA,
@@ -45,3 +45,9 @@ The failure remains unexplained. Exercise Kind reconciliation independently
 first. Use distinct K3s cluster names and omit bundled ingress, load balancer,
 metrics and storage on both K3s trials for the control-plane comparison.
 These samples are not directly comparable with the original bundled image.
+
+Run 52096127821 passed both Kind samples (59 s and 37 s) and server-side
+Pod Security denial. Argo returned ComparisonError with no reason captured.
+Isolate reconciliation from external connectivity by serving two synthetic
+marker commits on the disposable repo-server loopback. Check the candidate
+and baseline SHAs separately. This does not test upstream repository access.

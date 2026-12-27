@@ -69,7 +69,27 @@ echo 'Pod Security denied privileged pod'
 kubectl apply --server-side -n argocd -f "$work/argo.yaml" > /dev/null
 kubectl rollout status -n argocd statefulset/argocd-application-controller --timeout=300s
 kubectl rollout status -n argocd deployment/argocd-repo-server --timeout=300s
-revision=$(git rev-parse HEAD)
+# Serve only two synthetic marker revisions on the repo-server loopback.
+repo="$work/markers"
+git init -q -b lab "$repo"
+mkdir -p "$repo/infra/gitops/config"
+marker=infra/gitops/config/marker.yaml
+sed 's/version: "2"/version: "1"/' "$marker" >"$repo/$marker"
+git -C "$repo" add .
+git -C "$repo" -c user.name=lab -c user.email=lab@example.invalid commit -qm baseline
+previous=$(git -C "$repo" rev-parse HEAD)
+cp "$marker" "$repo/$marker"
+git -C "$repo" -c user.name=lab -c user.email=lab@example.invalid commit -qam candidate
+revision=$(git -C "$repo" rev-parse HEAD)
+git -C "$repo" bundle create "$work/marker.bundle" --all
+repo_exec(){
+ kubectl -n argocd exec -i deployment/argocd-repo-server -c argocd-repo-server -- "$@"
+}
+repo_exec sh -ec 'cat >/tmp/marker.bundle
+git clone --bare /tmp/marker.bundle /tmp/marker.git
+git daemon --detach --listen=127.0.0.1 --base-path=/tmp --export-all /tmp/marker.git' <"$work/marker.bundle"
+sleep 1
+repo_exec git ls-remote git://127.0.0.1/marker.git HEAD </dev/null | grep -q "$revision"
 kubectl apply -f - <<YAML
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -79,7 +99,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/SteveKO00/ledger-guard.git
+    repoURL: git://127.0.0.1/marker.git
     targetRevision: $revision
     path: infra/gitops/config
   destination:
@@ -91,11 +111,12 @@ spec:
       prune: false
 YAML
 wait_for_marker(){
- for i in {1..80};do
+ for i in {1..45};do
   if [[ $(kubectl -n ledger-demo get configmap ledger-marker -o jsonpath='{.data.mode}:{.data.version}' 2>/dev/null) == "lab:$1" && $(kubectl -n argocd get application ledger -o jsonpath='{.status.sync.revision}:{.status.sync.status}' 2>/dev/null) == "$2:Synced" ]];then return;fi
   sleep 3
  done
  kubectl -n argocd get application ledger -o jsonpath='{.status.conditions[*].type}'
+ kubectl -n argocd get application ledger -o jsonpath='{.status.conditions[*].message}' | grep -Eio 'connection refused|no such host|unsupported protocol|authentication required|permission denied|not found|failed to fetch|failed to list refs|deadline exceeded|restricted|not permitted|unable to resolve|repository inaccessible|failed to generate manifest|certificate|redirect|unknown revision' || true
  return 1
 }
 wait_for_marker 2 "$revision"
@@ -103,7 +124,7 @@ kubectl -n ledger-demo patch configmap ledger-marker --type merge -p '{"data":{"
 wait_for_marker 2 "$revision"
 echo 'Argo CD sync and self-healing verified'
 
-previous=8e94d04c3bd2b73a01fc405ff58aa00f534de79a
+
 kubectl -n argocd patch application ledger --type merge -p "{\"spec\":{\"source\":{\"targetRevision\":\"$previous\"}}}"
 wait_for_marker 1 "$previous"
 echo 'Argo CD reverted to prior Git revision'

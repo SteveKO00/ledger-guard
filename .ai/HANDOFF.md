@@ -67,4 +67,6 @@ for the first policy fix.
 For #20 run scripts/pg.sh rehearse and follow docs/adr/004-posting.md before migration.
 For #5 compare client-visible recovery, not only DB counts. Run make drill load observe-test.
 Run make delivery on its own emulator. Compare pending samples at pause and restart.
-Use #15 CI for the revised cluster profile.
+Stop consumers for 003. See ADR 003 for unknown legacy digests.
+Check rotation using TestRotationWhileWaiting on a private lab DB.
+Inspect both jobs on PR #15. Never assume node readiness implies API stability.

@@ -1,17 +1,21 @@
-# Phase 5 · delivery #23 · 2026-12-27
+# Phase 5 · admission #27 · 2026-12-27
 
-#18 and #20 closed. #21 push 52094500925 passed. #5 PR #22 b412d86
-passed 52094598834 and merged at a8ca387. Check the push run on #5.
-feature/23-delivery based on a8ca387. See #23 for published head, PR and
-CI. No uncommitted work on this branch at publication. PASS go vet ./...,
-make demo test chaos reconcile delivery and bash scripts/security.sh source.
-250 posts, 500 sent, 250 projections, drift zero. See ADR 003. Local Docker
-blocked. Recheck git status -sb, git fetch origin dev and make delivery.
-Next bind poison-event redrive to source, recheck #15 and isolated #7.
-#9 scope review on issue. Keep monolith. See #8 for final evidence.
+#18 #20 #5 #23 closed. #24 push 52095701266 PASS. #26 PR #28 head
+9dd4182 passed 52095845021, merged to dev c36b8d8. Verify push via #26.
+feature/27-admission incorporates c36b8d8. Check #27 for SHA, PR and CI.
+PASS go vet ./..., make demo test chaos drill, source security. Verified
+rotation during lock wait, opposite directions, same-window competition,
+trace reference and canonical replay. No pending branch edits at publication.
+Local Docker unavailable. Next git fetch origin dev, git status -sb, make test.
+Reconcile #15 b74f7df with this tree. #7 evidence #25 d56c632 PASS run
+52095287653, keep separate. #8 draft 23936fa, walkthrough passed. #9 reviewed.
 
-#6 PR #15 feature/6-local-infra integrates dev bfe8153. f8125ee failed
-warm K3s after 11 restarts, OOM false. See ADR 004 GitOps. bash -n PASS.
-Check new CI for Terraform, Kind and K3s. Run make gitops-test on Docker.
-No local pending changes to this branch at publication. #7 CI 52095287653
-passed on isolated d56c632. Keep off dev.
+## Phase 6 · #6 PR #15
+feature/6-local-infra incorporates #29 at 729cf1f. Require #29 to land
+first. See #15 for exact head, jobs and merge. Previous run on b74f7df
+is 52096127821. Local bash -n and terraform fmt -check PASS. Docker is
+unavailable locally. Run make infra-test gitops-test on Linux Docker.
+No pending edits on this branch at publication. See GitOps ADR for rollback.
+
+#29 merged d7f5cdb, push job 161088818267 PASS. #15 b74f7df failed Argo
+comparison. Verify the loopback Git trial on the new PR head before merge.

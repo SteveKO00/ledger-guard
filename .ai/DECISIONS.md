@@ -14,4 +14,6 @@ Use explicit demo defaults for absent fields only. Reject unknown strict syntax 
 Use a non-login posting owner and generate success evidence atomically (#20, ADR 004).
 Measure recovery through the first new committed posting after replay.
 Separate fixed delivery loops keep slow sends outside probe scheduling.
-Keep Argo CD marker separate from the ledger.
+A reviewed receipt must map to the immutable source, never a supplied body.
+Recheck the same credential digest after lock acquisition.
+Keep Argo CD operations limited to the marker namespace.

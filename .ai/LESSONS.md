@@ -19,4 +19,6 @@ Reserve both ports in the startup regression to distinguish policy failure from 
 Test denials using SQLSTATE 42501 to distinguish revoked privileges from malformed SQL.
 Do not infer host failover or PITR from a same-cluster database switch.
 Measure final drain in addition to admission throughput.
-Do not combine K3s samples with different bundled components.
+Queue age can rise even with few pending rows when a lease survives a pause.
+Correlate via a generated attempt ID, never a client-controlled metric label.
+Do not aggregate K3s runs with different bundled components.

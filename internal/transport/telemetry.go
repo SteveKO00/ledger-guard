@@ -15,7 +15,7 @@ var exports = make(chan struct{}, 8)
 var sink = http.Client{Timeout: time.Second, Transport: &http.Transport{}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
 // Export only a bounded operation, numeric HTTP status and random identifiers.
-func observe(start time.Time, status int) {
+func observe(start time.Time, status int, ref string) {
 	if os.Getenv("LG_OBSERVE") != "1" {
 		return
 	}
@@ -25,7 +25,7 @@ func observe(start time.Time, status int) {
 		return
 	}
 	end := time.Now().UnixNano()
-	trace := strings.ReplaceAll(ledger.ID(), "-", "")
+	trace := strings.ReplaceAll(ref, "-", "")
 	go func() {
 		defer func() { <-exports }()
 		log := fmt.Sprintf(`{"streams":[{"stream":{"job":"ledger"},"values":[["%d","transfer status=%d trace=%s"]]}]}`, end, status, trace)

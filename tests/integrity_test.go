@@ -192,7 +192,7 @@ func TestTimeoutBeforeCommit(t *testing.T) {
 	r, e := ledger.Parse([]byte(f.body(200000)))
 	check(t, e)
 	k := ledger.ID()
-	if _, e = f.api.Store.Apply(ctx, f.actor, k, r, ""); e == nil {
+	if _, e = f.api.Store.Apply(ctx, f.actor, ledger.Digest(f.key), k, r, ""); e == nil {
 		t.Fatal("timeout required")
 	}
 	check(t, tx.Rollback())
@@ -232,4 +232,90 @@ func BenchmarkTransfer(b *testing.B) {
 	for range b.N {
 		f.post(ledger.ID(), 1).want(b, 201, "POSTED")
 	}
+}
+
+func TestRotationWhileWaiting(t *testing.T) {
+	f := setup(t)
+	tx, e := f.db.Begin()
+	check(t, e)
+	defer tx.Rollback()
+	_, e = tx.Exec("SELECT id FROM accounts WHERE id=$1 FOR UPDATE", f.a)
+	check(t, e)
+	k := ledger.ID()
+	done := make(chan response, 1)
+	go func() { done <- f.post(k, 1) }()
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		var waiting bool
+		check(t, f.db.QueryRow("SELECT EXISTS(SELECT FROM pg_stat_activity WHERE usename='lg_api' AND wait_event_type='Lock' AND query LIKE '%lock_wallets%')").Scan(&waiting))
+		if waiting {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("wallet lock not observed")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	replacement := ledger.Secret()
+	f.exec(t, "UPDATE clients SET key_digest=$1 WHERE id=$2", ledger.Digest(replacement), f.actor)
+	check(t, tx.Commit())
+	denied := <-done
+	denied.want(t, 403, "FORBIDDEN")
+	f.expect(t, 0, "SELECT count(*) FROM idempotency WHERE client_id=$1", f.actor)
+	f.key = replacement
+	posted := f.post(k, 1)
+	posted.want(t, 201, "POSTED")
+	for _, r := range []response{denied, posted} {
+		ref := r.h.Get("X-Request-ID")
+		if !ledger.ValidID(ref) || strings.Contains(f.metrics(t), ref) {
+			t.Fatal("invalid reference")
+		}
+		f.expect(t, 1, "SELECT count(*) FROM audit_events WHERE payload->>'request_id'=$1", ref)
+	}
+}
+
+func TestOppositeAndBudget(t *testing.T) {
+	f := setup(t)
+	rs := concurrent(2, func(i int) response {
+		body := f.body(1)
+		if i == 1 {
+			body = strings.NewReplacer(f.a, f.b, f.b, f.a).Replace(body)
+		}
+		return f.call("POST", "/v1/transfers", f.key, ledger.ID(), body)
+	})
+	for _, r := range rs {
+		r.want(t, 201, "POSTED")
+	}
+	f.expect(t, 1000000, "SELECT balance FROM accounts WHERE id=$1", f.a)
+	f.expect(t, 0, "SELECT count(*) FROM drift")
+	f = setup(t)
+	f.api.Store.Policy.RPM = 1
+	// Keep the race away from a fixed-window boundary.
+	if time.Now().UTC().Second() >= 58 {
+		time.Sleep(2 * time.Second)
+	}
+	rs = concurrent(4, func(int) response { return f.post(ledger.ID(), 1) })
+	var success int
+	for _, r := range rs {
+		if r.status == 201 {
+			success++
+		} else {
+			r.want(t, 429, "RATE_LIMITED")
+		}
+	}
+	if success != 1 {
+		t.Fatal("budget mismatch")
+	}
+}
+
+func TestCanonicalReplay(t *testing.T) {
+	f := setup(t)
+	k := ledger.ID()
+	first := f.post(k, 1)
+	first.want(t, 201, "POSTED")
+	replay := f.call("POST", "/v1/transfers", f.key, k, " \n"+f.body(1))
+	if replay.raw != first.raw || replay.h.Get("Idempotent-Replay") != "true" {
+		t.Fatal("normalization")
+	}
+	f.post(k, 2).want(t, 409, "IDEMPOTENCY_CONFLICT")
 }
