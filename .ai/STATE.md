@@ -1,1 +1,1 @@
-#18 merged in #19. #20 under verification. See CHECKPOINT.md.
+Both P0 fixes merged. Phase 5 recovery evidence under verification.

@@ -12,3 +12,4 @@ until a matched service experiment supports a different choice.
   [review](../docs/architecture-review.md) and [current checkpoint](CHECKPOINT.md).
 Use explicit demo defaults for absent fields only. Reject unknown strict syntax (#18).
 Use a non-login posting owner and generate success evidence atomically (#20, ADR 004).
+Measure recovery through the first new committed posting after replay.

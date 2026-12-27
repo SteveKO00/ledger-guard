@@ -65,3 +65,4 @@ For #6 use `make infra-test && make gitops-test` on its own branch. For #7
 use `make lab && make compare` on its own branch. Neither is a prerequisite
 for the first policy fix.
 For #20 run scripts/pg.sh rehearse and follow docs/adr/004-posting.md before migration.
+For #5 compare client-visible recovery, not only DB counts. Run make drill load observe-test.

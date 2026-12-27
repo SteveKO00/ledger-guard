@@ -38,7 +38,7 @@ down:
 load: bootstrap
 	@scripts/pg.sh env LG_LOAD=1 go test -count=1 -v -timeout=90s ./tests -run '^TestLoad$$'
 drill: bootstrap
-	@scripts/pg.sh bash -ec 'go test -count=1 ./tests -run "^TestDemo$$"; python3 scripts/drill.py'
+	@scripts/pg.sh python3 scripts/drill.py
 .PHONY: observability observe-test
 observability:
 	@bash scripts/observe.sh
