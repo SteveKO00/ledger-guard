@@ -1,1 +1,1 @@
-Require hosted cluster and provenance evidence before choosing an engine.
+Inspect #15 CI, verify #26 and #27 and keep #25 isolated.

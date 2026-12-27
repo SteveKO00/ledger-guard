@@ -1,1 +1,2 @@
-K3s reset on 8e94d04. Require latest #15 CI.
+Use GitHub for latest #15 CI. Local Docker unavailable.
+Cluster trials require the hosted Linux Docker runner.

@@ -18,4 +18,5 @@ both taint analysis and actual emulator behavior after filesystem changes.
 Reserve both ports in the startup regression to distinguish policy failure from bind failure (#18).
 Test denials using SQLSTATE 42501 to distinguish revoked privileges from malformed SQL.
 Do not infer host failover or PITR from a same-cluster database switch.
-A Ready node does not guarantee a stable API.
+Measure final drain in addition to admission throughput.
+Do not combine K3s samples with different bundled components.

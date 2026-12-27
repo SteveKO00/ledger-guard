@@ -37,3 +37,11 @@ Inspect the created container before running it. Sign the source SHA,
 image configuration digest and SPDX checksum with an ephemeral Ed25519
 key and reject a changed manifest. Trust is scoped to the same job.
 No independently trusted builder identity or distribution approval follows.
+
+[First retry](https://github.com/SteveKO00/ledger-guard/actions/runs/52095251091/job/161083227185)
+completed Terraform and observed first K3s ready at 24 s and Kind at 47 s.
+Warm K3s restarted 11 times, OOM false, and failed after 82 probes.
+The failure remains unexplained. Exercise Kind reconciliation independently
+first. Use distinct K3s cluster names and omit bundled ingress, load balancer,
+metrics and storage on both K3s trials for the control-plane comparison.
+These samples are not directly comparable with the original bundled image.

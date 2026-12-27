@@ -13,4 +13,5 @@ until a matched service experiment supports a different choice.
 Use explicit demo defaults for absent fields only. Reject unknown strict syntax (#18).
 Use a non-login posting owner and generate success evidence atomically (#20, ADR 004).
 Measure recovery through the first new committed posting after replay.
-Keep Argo CD for this trial and require revision-specific rollback.
+Separate fixed delivery loops keep slow sends outside probe scheduling.
+Keep Argo CD marker separate from the ledger.

@@ -1,20 +1,17 @@
-# Phase 5 · #5 · 2026-12-27
+# Phase 5 · delivery #23 · 2026-12-27
 
-feature/5-recovery-evidence from dev 12bebcf (#20 PR #21 head 16c6267,
-PR CI 52094092928 PASS, verify push via #20). #18 PR #19 merged at
-812df92, push 52093980701 PASS and issue closed. See #5 for current
-head, PR and hosted CI. No other changes pending on this branch at publication.
-PASS go vet ./..., make demo test drill load, bash scripts/security.sh source.
-SQL 0.222 s, fresh write 0.522 s, one freeze absent. See docs/OPERATIONS.md.
-Local Docker BLOCKED. Require live hosted alert check before merging.
-Next git fetch origin dev, git status -sb, git ls-files -u, make observe-test.
-Resolve #15 memory conflicts using current dev notes, preserve #6 diagnostics.
-Keep #7 c50d1d180d0a85c18fef28addc38b94b0790fc63 isolated. #8 and #9 open.
+#18 and #20 closed. #21 push 52094500925 passed. #5 PR #22 b412d86
+passed 52094598834 and merged at a8ca387. Check the push run on #5.
+feature/23-delivery based on a8ca387. See #23 for published head, PR and
+CI. No uncommitted work on this branch at publication. PASS go vet ./...,
+make demo test chaos reconcile delivery and bash scripts/security.sh source.
+250 posts, 500 sent, 250 projections, drift zero. See ADR 003. Local Docker
+blocked. Recheck git status -sb, git fetch origin dev and make delivery.
+Next bind poison-event redrive to source, recheck #15 and isolated #7.
+#9 scope review on issue. Keep monolith. See #8 for final evidence.
 
-## Phase 6 · #6 / PR #15
-feature/6-local-infra integrates #22 at a8ca387 (PR run 52094598834 PASS).
-Previous head 8e94d04 failed on first K3s probe. Reconciled project notes.
-PASS bash -n and terraform fmt -check infra/terraform. Docker BLOCKED here.
-Check latest PR run for readiness, Pod Security, Git rollback, local signing
-and Terraform. Run make infra-test gitops-test on disposable Linux Docker.
-No other pending changes here at publication. Keep #7 off dev.
+#6 PR #15 feature/6-local-infra integrates dev bfe8153. f8125ee failed
+warm K3s after 11 restarts, OOM false. See ADR 004 GitOps. bash -n PASS.
+Check new CI for Terraform, Kind and K3s. Run make gitops-test on Docker.
+No local pending changes to this branch at publication. #7 CI 52095287653
+passed on isolated d56c632. Keep off dev.

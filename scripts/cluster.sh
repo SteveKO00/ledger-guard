@@ -43,17 +43,12 @@ measure(){
    sleep 2
  done
  echo "cluster=$1 readiness timeout probes=$probes"
+ docker inspect --format 'exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}' "$2"
+ # Emit only allowlisted failure classes. Raw logs may contain credentials.
+ docker logs --tail 500 "$2" 2>&1 | grep -Eio 'level=fatal|panic:|operation not permitted|permission denied|address already in use|no space left|failed to start [a-z-]+|cgroup|iptables|nftables|flannel|network policy|containerd|kubelet|failed to find [a-z-]+|certificate has expired|unknown authority|no such file|read-only file system|out of memory|invalid argument' | sort | uniq -c || true
  return 1
 }
 for sample in first warm;do
- export KUBECONFIG="$work/kube-$sample"
- start=$SECONDS
- k3_started=yes
- k3d cluster create "$name" --no-lb --api-port 127.0.0.1:16443 --wait --timeout 180s --kubeconfig-update-default=false
- k3d kubeconfig get "$name" >"$KUBECONFIG"
- measure k3s "k3d-$name-server-0"
- k3d cluster delete "$name"
- k3_started=no
  export KUBECONFIG="$work/kindconfig-$sample"
  start=$SECONDS
  kind_started=yes
@@ -68,7 +63,7 @@ done
 kubectl create namespace argocd
 kubectl create namespace ledger-demo
 kubectl label namespace ledger-demo pod-security.kubernetes.io/enforce=restricted
-if kubectl run prohibited -n ledger-demo --image=registry.k8s.io/pause:3.10 --privileged --dry-run=server 2>"$work/denied";then exit 1;fi
+if kubectl run prohibited -n ledger-demo --image=registry.k8s.io/pause:3.10 --overrides='{"spec":{"containers":[{"name":"prohibited","image":"registry.k8s.io/pause:3.10","securityContext":{"privileged":true}}]}}' --dry-run=server 2>"$work/denied";then exit 1;fi
 grep -q 'violates PodSecurity' "$work/denied"
 echo 'Pod Security denied privileged pod'
 kubectl apply --server-side -n argocd -f "$work/argo.yaml" > /dev/null
@@ -112,3 +107,19 @@ previous=8e94d04c3bd2b73a01fc405ff58aa00f534de79a
 kubectl -n argocd patch application ledger --type merge -p "{\"spec\":{\"source\":{\"targetRevision\":\"$previous\"}}}"
 wait_for_marker 1 "$previous"
 echo 'Argo CD reverted to prior Git revision'
+
+kind delete cluster --name "$name"
+kind_started=no
+for sample in first warm;do
+ name="lg-$(openssl rand -hex 4)"
+ export KUBECONFIG="$work/kube-$sample"
+ start=$SECONDS
+ k3_started=yes
+ k3d cluster create "$name" --no-lb --api-port 127.0.0.1:16443 --wait --timeout 180s \
+   --k3s-arg '--disable=traefik,servicelb,metrics-server,local-storage@server:*' \
+    --kubeconfig-update-default=false
+ k3d kubeconfig get "$name" >"$KUBECONFIG"
+ measure k3s "k3d-$name-server-0"
+ k3d cluster delete "$name"
+ k3_started=no
+done
