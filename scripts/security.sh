@@ -13,9 +13,12 @@ for fixture in root privileged socket; do
 done
 if [[ ${1:-} == source ]];then exit 0;fi
 docker build -t ledger-guard:lab .
-test "$(docker run --rm --network none --read-only --cap-drop ALL ledger-guard:lab --uid)" = 10001
-docker image inspect ledger-guard:lab --format '{{json .Config.User}}' | jq '{user:., privileged:false,volumes:[]}' >.lab/runtime.json
+cid=$(docker create --network none --read-only --cap-drop ALL ledger-guard:lab --uid)
+trap 'docker rm "$cid" >/dev/null' EXIT
+docker inspect "$cid" | jq '.[0] | {user:.Config.User,privileged:.HostConfig.Privileged,volumes:(.Mounts + (.HostConfig.Binds // []))}' >.lab/runtime.json
+test "$(docker start -a "$cid")" = 10001
 conftest test -p policies/opa .lab/runtime.json
 syft docker:ledger-guard:lab -o spdx-json=.lab/sbom.spdx.json
+bash scripts/provenance.sh
 trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 ledger-guard:lab
 trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --skip-dirs .lab .

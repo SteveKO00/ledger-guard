@@ -24,30 +24,53 @@ get k3d https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-linux-amd64 0
 get argo.yaml https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml d66136c93d0bb5af563e5dc784dfdf1276e13a2e2dbcd559454c84ebebcfbb04
 chmod 700 "$work/kind" "$work/k3d"
 measure(){
+ local deadline=$((SECONDS+180)) consecutive=0 probes=0
  kubectl wait --for=condition=Ready nodes --all --timeout=180s
- echo "cluster=$1 startup_seconds=$((SECONDS-start))"
- for _ in 1 2 3;do
-   kubectl get --raw=/readyz | grep -q ok
-   docker stats --no-stream --format '{{.Name}} cpu={{.CPUPerc}} memory={{.MemUsage}}' "$2"
+ echo "cluster=$1 sample=$sample node_ready_seconds=$((SECONDS-start))"
+ while ((SECONDS < deadline));do
+   probes=$((probes+1))
+   if kubectl --request-timeout=4s get --raw=/readyz 2>/dev/null | grep -qx ok;then
+     consecutive=$((consecutive+1))
+     docker stats --no-stream --format '{{.Name}} cpu={{.CPUPerc}} memory={{.MemUsage}}' "$2"
+   else
+     consecutive=0
+     docker inspect --format 'state={{.State.Status}} restarts={{.RestartCount}} oom={{.State.OOMKilled}}' "$2"
+   fi
+   if ((consecutive==3));then
+     echo "cluster=$1 sample=$sample ready_seconds=$((SECONDS-start)) probes=$probes"
+     return 0
+   fi
    sleep 2
  done
- echo "cluster=$1 readiness=3/3"
+ echo "cluster=$1 readiness timeout probes=$probes"
+ return 1
 }
-start=$SECONDS
-k3_started=yes
-k3d cluster create "$name" --no-lb --api-port 127.0.0.1:16443 --wait --timeout 180s --kubeconfig-update-default=false
-k3d kubeconfig get "$name" >"$KUBECONFIG"
-measure k3s "k3d-$name-server-0"
-k3d cluster delete "$name"
-k3_started=no
-export KUBECONFIG="$work/kindconfig"
-start=$SECONDS
-kind_started=yes
-kind create cluster --name "$name" --wait 180s --kubeconfig "$KUBECONFIG"
-measure kind "$name-control-plane"
+for sample in first warm;do
+ export KUBECONFIG="$work/kube-$sample"
+ start=$SECONDS
+ k3_started=yes
+ k3d cluster create "$name" --no-lb --api-port 127.0.0.1:16443 --wait --timeout 180s --kubeconfig-update-default=false
+ k3d kubeconfig get "$name" >"$KUBECONFIG"
+ measure k3s "k3d-$name-server-0"
+ k3d cluster delete "$name"
+ k3_started=no
+ export KUBECONFIG="$work/kindconfig-$sample"
+ start=$SECONDS
+ kind_started=yes
+ kind create cluster --name "$name" --wait 180s --kubeconfig "$KUBECONFIG"
+ measure kind "$name-control-plane"
+ if [[ $sample == first ]];then
+   kind delete cluster --name "$name"
+   kind_started=no
+ fi
+done
 [[ $(kubectl config current-context) == "kind-$name" ]]
 kubectl create namespace argocd
 kubectl create namespace ledger-demo
+kubectl label namespace ledger-demo pod-security.kubernetes.io/enforce=restricted
+if kubectl run prohibited -n ledger-demo --image=registry.k8s.io/pause:3.10 --privileged --dry-run=server 2>"$work/denied";then exit 1;fi
+grep -q 'violates PodSecurity' "$work/denied"
+echo 'Pod Security denied privileged pod'
 kubectl apply --server-side -n argocd -f "$work/argo.yaml" > /dev/null
 kubectl rollout status -n argocd statefulset/argocd-application-controller --timeout=300s
 kubectl rollout status -n argocd deployment/argocd-repo-server --timeout=300s
@@ -74,13 +97,18 @@ spec:
 YAML
 wait_for_marker(){
  for i in {1..80};do
-  if [[ $(kubectl -n ledger-demo get configmap ledger-marker -o jsonpath='{.data.mode}' 2>/dev/null) == lab ]];then return;fi
+  if [[ $(kubectl -n ledger-demo get configmap ledger-marker -o jsonpath='{.data.mode}:{.data.version}' 2>/dev/null) == "lab:$1" && $(kubectl -n argocd get application ledger -o jsonpath='{.status.sync.revision}:{.status.sync.status}' 2>/dev/null) == "$2:Synced" ]];then return;fi
   sleep 3
  done
- kubectl -n argocd get application ledger -o jsonpath='{.status.conditions}'
+ kubectl -n argocd get application ledger -o jsonpath='{.status.conditions[*].type}'
  return 1
 }
-wait_for_marker
+wait_for_marker 2 "$revision"
 kubectl -n ledger-demo patch configmap ledger-marker --type merge -p '{"data":{"mode":"drill"}}'
-wait_for_marker
+wait_for_marker 2 "$revision"
 echo 'Argo CD sync and self-healing verified'
+
+previous=8e94d04c3bd2b73a01fc405ff58aa00f534de79a
+kubectl -n argocd patch application ledger --type merge -p "{\"spec\":{\"source\":{\"targetRevision\":\"$previous\"}}}"
+wait_for_marker 1 "$previous"
+echo 'Argo CD reverted to prior Git revision'

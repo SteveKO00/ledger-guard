@@ -74,8 +74,8 @@ func TestBalanceRace(t *testing.T) {
 func TestAuditRollback(t *testing.T) {
 	f := setup(t)
 	key := ledger.ID()
-	f.exec(t, "REVOKE INSERT ON audit_events FROM lg_api")
-	defer f.exec(t, "GRANT INSERT ON audit_events TO lg_api")
+	f.exec(t, "REVOKE INSERT ON audit_events FROM lg_poster")
+	defer f.exec(t, "GRANT INSERT ON audit_events TO lg_poster")
 	f.post(key, 200000).want(t, 503, "UNAVAILABLE")
 	f.expect(t, 1000000, "SELECT balance FROM accounts WHERE id=$1", f.a)
 	f.expect(t, 0, "SELECT count(*) FROM idempotency WHERE client_id=$1", f.actor)
@@ -83,7 +83,7 @@ func TestAuditRollback(t *testing.T) {
 	if !strings.Contains(f.metrics(t), "lg_audit_failures_total 1") {
 		t.Fatal("missing signal")
 	}
-	f.exec(t, "GRANT INSERT ON audit_events TO lg_api")
+	f.exec(t, "GRANT INSERT ON audit_events TO lg_poster")
 	f.post(key, 200000).want(t, 201, "POSTED")
 	f.verify(t, 0)
 	for _, q := range []string{"DELETE FROM audit_events", "UPDATE entries SET delta=0", "DELETE FROM transfers"} {
@@ -168,6 +168,9 @@ func TestStrict(t *testing.T) {
 			r := f.post(k, 200000)
 			r.want(t, 201, "POSTED")
 			f.api.Store.Policy.Strict = true
+			f.exec(t, "UPDATE health SET ok=true, checked_at=now()-interval '1 minute'")
+			f.post(ledger.ID(), 1).want(t, 503, "DESTINATION_UNAVAILABLE")
+			f.exec(t, "UPDATE health SET ok=(target<>$1),checked_at=now()", target)
 			retry := ledger.ID()
 			f.post(retry, 1).want(t, 503, "DESTINATION_UNAVAILABLE")
 			f.post(k, 200000).want(t, 201, "POSTED")

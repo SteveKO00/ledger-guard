@@ -1,4 +1,1 @@
-Local Docker absent. Terraform provider needs Unix sockets unavailable in the
-restricted shell. Use make emulator, make infra-test and make gitops-test on
-the isolated Linux runner. Require evidence, including the actual cluster
-measurements and successful rollback, before marking #6 complete.
+K3s reset on 8e94d04. Require latest #15 CI.

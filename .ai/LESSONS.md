@@ -4,3 +4,18 @@ the compiler. Check go version before starting.
 SQS missing queues may return HTTP 400. Classify known transient errors before applying permanent failure rules. Test the backlog after service restoration.
 Use os.OpenRoot for lab credentials and allowlist role filenames. Verify
 both taint analysis and actual emulator behavior after filesystem changes.
+
+## Review #16
+
+- Test the entry point with the actual environment. Handler tests can miss
+  a conversion error and startup wrappers can replace the test value.
+- Test the runtime role independently of the normal API. Force deferred
+  checks in a disposable transaction, then roll back and verify zero drift.
+- Distinguish Go allocations from peak RSS, SQL restore from service
+  recovery and API latency from the time to drain both outbox targets.
+- A green CI run on a PR head says nothing about a later merge commit.
+  Verify the push run separately and preserve unpublished work at handoff.
+Reserve both ports in the startup regression to distinguish policy failure from bind failure (#18).
+Test denials using SQLSTATE 42501 to distinguish revoked privileges from malformed SQL.
+Do not infer host failover or PITR from a same-cluster database switch.
+A Ready node does not guarantee a stable API.

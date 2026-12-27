@@ -3,5 +3,5 @@ kind: ConfigMap
 metadata:
   name: ledger-marker
 data:
-  version: "1"
+  version: "2"
   mode: lab

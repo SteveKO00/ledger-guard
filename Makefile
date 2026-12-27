@@ -5,6 +5,7 @@ bootstrap:
 demo: bootstrap
 	@scripts/pg.sh go test -count=1 -timeout 45s -v ./tests -run '^TestDemo$$'
 test: bootstrap
+	@scripts/pg.sh rehearse
 	@scripts/pg.sh go test -race -count=1 -timeout 120s ./...
 .PHONY: chaos reconcile serve
 chaos: bootstrap
@@ -12,7 +13,7 @@ chaos: bootstrap
 reconcile: bootstrap
 	@scripts/pg.sh bash -ec 'go run ./cmd/lg seed && go run ./cmd/lg reconcile'
 serve: bootstrap
-	@scripts/pg.sh bash -ec 'go run ./cmd/lg seed; echo "Fixture directory $$LG_SOCKET"; unset PGPASSWORD; LG_POLICY_VERSION=lab-v1 LG_LIMIT=500000 LG_RPM=30 go run ./cmd/api'
+	@scripts/pg.sh bash -ec 'go run ./cmd/lg seed; echo "Fixture directory $$LG_SOCKET"; unset PGPASSWORD; go run ./cmd/api --lab-defaults'
 .PHONY: aws-test
 aws-test: bootstrap
 	@scripts/aws.sh scripts/pg.sh env LG_AWS_TEST=1 go test -count=1 -timeout=90s -v ./tests -run '^Test(AWS|Endpoint)'
@@ -37,7 +38,7 @@ down:
 load: bootstrap
 	@scripts/pg.sh env LG_LOAD=1 go test -count=1 -v -timeout=90s ./tests -run '^TestLoad$$'
 drill: bootstrap
-	@scripts/pg.sh bash -ec 'go test -count=1 ./tests -run "^TestDemo$$"; python3 scripts/drill.py'
+	@scripts/pg.sh python3 scripts/drill.py
 .PHONY: observability observe-test
 observability:
 	@bash scripts/observe.sh

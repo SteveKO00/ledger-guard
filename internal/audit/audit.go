@@ -21,8 +21,8 @@ type Event struct {
 	Transfer string    `json:"transfer_id,omitempty"`
 }
 
-func Record(ctx context.Context, tx *sql.Tx, actor, action, outcome, reason, transfer string) error {
-	e := Event{1, ledger.ID(), time.Now().UTC(), ledger.ID(), ledger.Digest(actor)[:24], action, outcome, reason, "lab-v1", transfer}
+func Record(ctx context.Context, tx *sql.Tx, actor, action, outcome, reason, transfer, policyID string) error {
+	e := Event{1, ledger.ID(), time.Now().UTC(), ledger.ID(), ledger.Digest(actor)[:24], action, outcome, reason, policyID, transfer}
 	b, err := json.Marshal(e)
 	if err != nil {
 		return err
