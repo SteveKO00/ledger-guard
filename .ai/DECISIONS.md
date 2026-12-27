@@ -10,3 +10,4 @@ until a matched service experiment supports a different choice.
 - Revisit topology after matched measurements of end-to-end delivery,
   recovery and resources. Keep experiment code off dev. See the
   [review](../docs/architecture-review.md) and [current checkpoint](CHECKPOINT.md).
+Use explicit demo defaults for absent fields only. Reject unknown strict syntax (#18).

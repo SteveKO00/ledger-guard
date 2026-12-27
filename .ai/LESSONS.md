@@ -15,3 +15,4 @@ both taint analysis and actual emulator behavior after filesystem changes.
   recovery and API latency from the time to drain both outbox targets.
 - A green CI run on a PR head says nothing about a later merge commit.
   Verify the push run separately and preserve unpublished work at handoff.
+Reserve both ports in the startup regression to distinguish policy failure from bind failure (#18).

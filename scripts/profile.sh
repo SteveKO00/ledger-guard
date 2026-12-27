@@ -7,7 +7,7 @@ echo "Private fixture directory $LG_SOCKET"
 unset PGPASSWORD
 "$LG_SOCKET/worker" &
 worker=$!
-LG_POLICY_VERSION=lab-v1 LG_LIMIT=500000 LG_RPM=30 "$LG_SOCKET/api" &
+"$LG_SOCKET/api" --lab-defaults &
 api=$!
 trap 'kill "$worker" "$api" 2>/dev/null || true; wait || true' EXIT
 wait -n
