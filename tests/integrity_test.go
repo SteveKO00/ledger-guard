@@ -168,6 +168,9 @@ func TestStrict(t *testing.T) {
 			r := f.post(k, 200000)
 			r.want(t, 201, "POSTED")
 			f.api.Store.Policy.Strict = true
+			f.exec(t, "UPDATE health SET ok=true, checked_at=now()-interval '1 minute'")
+			f.post(ledger.ID(), 1).want(t, 503, "DESTINATION_UNAVAILABLE")
+			f.exec(t, "UPDATE health SET ok=(target<>$1),checked_at=now()", target)
 			retry := ledger.ID()
 			f.post(retry, 1).want(t, 503, "DESTINATION_UNAVAILABLE")
 			f.post(k, 200000).want(t, 201, "POSTED")

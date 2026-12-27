@@ -23,3 +23,13 @@ a transfer. Reversing requires control of both accounts in this lab.
 
 The demo runs on loopback with per-run credentials and a disposable private
 cluster. This is a single-node exercise with no production availability claim.
+
+## Startup policy (#18)
+
+Before binding either listener require LG_POLICY_VERSION=lab-v1 and
+LG_LIMIT (VND), LG_RPM (requests/minute) as unsigned decimal strings in
+1..9223372036854775807. LG_STRICT accepts only 0 (default when absent)
+or 1. Empty values are errors. Only --lab-defaults (make serve/aws)
+fills missing fields from policy.Default. Audit policy_version includes a
+digest of the effective numeric settings and strict mode. On rollback
+stop the process and verify all four settings before using a prior binary.

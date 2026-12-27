@@ -59,7 +59,7 @@ func (s *Store) Authenticate(ctx context.Context, key string) (id, role string, 
 	return
 }
 func (s *Store) record(ctx context.Context, tx *sql.Tx, actor, action, outcome, reason, id string) error {
-	err := audit.Record(ctx, tx, actor, action, outcome, reason, id)
+	err := audit.Record(ctx, tx, actor, action, outcome, reason, id, s.Policy.AuditID())
 	if err != nil {
 		s.AuditFailures.Add(1)
 	}

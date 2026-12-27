@@ -7,12 +7,12 @@ Require a verified PR to `dev` and issue-specific evidence before closing work.
 
 ## Next work in priority order
 
-1. **P0-A · policy configuration.** Add startup regression tests for overflow and ambiguous strict mode. Reject invalid configuration before binding. Preserve the 201, 403 and strict 503 cases.
+1. **P0-A · #18 policy configuration.** Add startup regression tests for overflow and ambiguous strict mode. Reject invalid configuration before binding. Preserve the 201, 403 and strict 503 cases.
 2. **P0-B · posting integrity.** Prevent standalone balance changes and opening entries by runtime roles. Prove atomic evidence, ordered locking, replay and zero drift on real PostgreSQL.
 3. **P1 · operational evidence.** Complete #5. Measure worker drain against sustained ingress, bind redrive to rejection evidence, narrow permissions and verify live alerts. Recheck #6 before choosing a cluster. Keep #7 isolated.
 4. **P2 · follow-up.** Align contracts, streamline the demo and revisit dependencies only when justified. See the [review and acceptance tests](docs/architecture-review.md).
 
-P0-A and P0-B are new findings from the review. Track them separately when implementation resumes. These labels are independent of phase numbers.
+P0-A and P0-B are new findings from the review. Track them separately. These labels are independent of phase numbers.
 
 ## Phase gates
 

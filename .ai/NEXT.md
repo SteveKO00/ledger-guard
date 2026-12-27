@@ -1,1 +1,1 @@
-Verify #5 including the Docker observation smoke test. Continue #6 isolated Terraform and cluster comparison. Keep #7 on its own branch.
+Verify #18, then P0-B, #5, #6, isolated #7 and report #8. Revisit #9.
