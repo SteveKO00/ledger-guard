@@ -1,0 +1,8 @@
+{
+ "name":"Ledger Guard",
+ "image":"mcr.microsoft.com/devcontainers/go:1-1.26-trixie",
+ "remoteUser":"vscode",
+ "postCreateCommand":"sudo apt-get update && sudo apt-get install -y postgresql postgresql-client python3 openssl && make bootstrap",
+ "portsAttributes":{"8080":{"label":"Private ledger","onAutoForward":"silent"},"9091":{"onAutoForward":"ignore"}},
+ "otherPortsAttributes":{"onAutoForward":"ignore"}
+}

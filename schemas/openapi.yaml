@@ -1,0 +1,39 @@
+openapi: 3.1.0
+info: {title: Ledger Guard, version: 1.0.0}
+security: [{clientKey: []}]
+paths:
+  /v1/transfers:
+    post:
+      parameters:
+        - {$ref: '#/components/parameters/key'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: 'transfer.v1.json'}
+      responses:
+        '201': {description: Posted with transfer_id}
+        '400': {description: Invalid transfer or key}
+        '401': {description: Invalid API key}
+        '403': {description: Forbidden or business denial including LIMIT_EXCEEDED}
+        '409': {description: Idempotency conflict}
+        '429': {description: Rate limited with Retry-After}
+        '503': {description: Temporary failure. Retry with the same key.}
+  /v1/transfers/{id}:
+    get:
+      parameters: [{$ref: '#/components/parameters/id'}]
+      responses:
+        '200': {description: Source owner transfer, content: {application/json: {schema: {$ref: 'transfer.v1.json'}}}}
+        '403': {description: Access denied}
+  /v1/transfers/{id}/reverse:
+    post:
+      parameters: [{$ref: '#/components/parameters/id'}, {$ref: '#/components/parameters/key'}]
+      responses:
+        '201': {description: Linked compensating transfer}
+        '403': {description: Both wallets must be owned and original must be unreversed}
+components:
+  securitySchemes:
+    clientKey: {type: apiKey, name: X-API-Key, in: header}
+  parameters:
+    key: {in: header, name: Idempotency-Key, required: true, schema: {type: string, minLength: 1, maxLength: 128}}
+    id: {in: path, name: id, required: true, schema: {type: string, format: uuid}}
