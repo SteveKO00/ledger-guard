@@ -19,6 +19,7 @@ type Server struct {
 	Store                                        *adapters.Store
 	posted, denied, replay, failed, total, nanos atomic.Int64
 	buckets                                      [4]atomic.Int64
+	attempts                                     [3][4]atomic.Int64
 }
 
 func (s *Server) Mux() http.Handler {
@@ -52,10 +53,15 @@ func (s *Server) Internal() http.Handler {
 			fmt.Fprintf(w, "lg_seconds_bucket{le=%q} %d\n", n, s.buckets[i].Load())
 		}
 		fmt.Fprintf(w, "lg_seconds_count %d\nlg_seconds_sum %f\n", s.total.Load(), float64(s.nanos.Load())/1e9)
+		for i, op := range []string{"transfer", "reverse", "read"} {
+			for j, outcome := range []string{"success", "denied", "replay", "unavailable"} {
+				fmt.Fprintf(w, "lg_attempts_total{operation=%q,outcome=%q} %d\n", op, outcome, s.attempts[i][j].Load())
+			}
+		}
 		var count, retry, dead int64
 		var age float64
-		if s.Store.DB.QueryRowContext(r.Context(), "SELECT count(*) FILTER(WHERE sent_at IS NULL),coalesce(sum(greatest(attempts-1,0)),0),count(*) FILTER(WHERE dead),coalesce(extract(epoch FROM now()-min(created_at) FILTER(WHERE sent_at IS NULL)),0) FROM outbox").Scan(&count, &retry, &dead, &age) == nil {
-			fmt.Fprintf(w, "lg_backlog %d\nlg_oldest_seconds %f\nlg_retry_total %d\nlg_dead %d\n", count, age, retry, dead)
+		if s.Store.DB.QueryRowContext(r.Context(), "SELECT count(*),coalesce(sum(greatest(attempts-1,0)),0),count(*) FILTER(WHERE dead),coalesce(extract(epoch FROM now()-min(created_at)),0) FROM outbox WHERE sent_at IS NULL").Scan(&count, &retry, &dead, &age) == nil {
+			fmt.Fprintf(w, "lg_backlog %d\nlg_oldest_seconds %f\nlg_pending_retries %d\nlg_dead %d\n", count, age, retry, dead)
 		}
 	})
 	return m
@@ -76,11 +82,26 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
+	op := 0
+	if r.Method == http.MethodGet {
+		op = 2
+	} else if r.PathValue("id") != "" {
+		op = 1
+	}
 	send := func(status int, v any) {
+		outcome := 0
+		if w.Header().Get("Idempotent-Replay") == "true" {
+			outcome = 2
+		} else if status == 503 {
+			outcome = 3
+		} else if status >= 400 {
+			outcome = 1
+		}
+		s.attempts[op][outcome].Add(1)
 		observe(start, status)
 		if status == 503 {
 			s.failed.Add(1)
-		} else if status >= 400 {
+		} else if outcome == 1 {
 			s.denied.Add(1)
 		}
 		w.WriteHeader(status)

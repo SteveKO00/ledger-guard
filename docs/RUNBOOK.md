@@ -19,7 +19,7 @@ transfer once. Keep the original rows. Verify drift and replay before restart.
 
 ## Delivery backlog
 
-Inspect lg_backlog, lg_oldest_seconds, lg_dead, lg_retry_total and health.
+Inspect lg_backlog, lg_oldest_seconds, lg_dead, lg_pending_retries and health.
 Check the local CA and endpoints, then bucket and queue existence. Stop the
 worker before modifying dead items. Repair the destination, review each event
 ID and retry a bounded set. Restore only reviewed replacements for rejected

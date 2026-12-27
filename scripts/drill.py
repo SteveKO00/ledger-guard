@@ -1,35 +1,108 @@
-"""Measure a lab logical backup cutoff and restore without touching the source."""
+"""Synthetic pg.sh fixture only. Keep the original database available for comparison."""
+import http.client
+import json
 import os
 from pathlib import Path
 import subprocess
-from time import monotonic
+from contextlib import contextmanager
+from time import monotonic, sleep
+from uuid import uuid4
 
 
 def run(*args):
     return subprocess.check_output(args, text=True, timeout=40).strip()
 
 
-def read(database):
-    return run("psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-d", database, "-c",
-               "SELECT (SELECT count(*) FROM transfers), (SELECT sum(balance) FROM accounts), "
-               "(SELECT count(*) FROM drift), (SELECT count(*) FROM audit_events), "
-               "(SELECT count(*) FROM outbox), (SELECT count(*) FROM idempotency)")
+def sql(db, query):
+    return run("psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-d", db, "-c", query)
 
 
-assert os.environ["PGDATABASE"] == "ledger"
-path = Path(os.environ["LG_SOCKET"]) / "private.dump"
-before = read("ledger")
-assert before == "1|1100000|0|2|3|2", "unexpected fixture"
-cutoff = monotonic()
-run("pg_dump", "-Fc", "-f", str(path), "ledger")
-run("psql", "-Xq", "-v", "ON_ERROR_STOP=1", "-c",
-    "UPDATE accounts SET frozen=true WHERE balance=800000")
-incident = monotonic()
+def state(db):
+    return [sql(db, q) for q in (
+        "SELECT id,balance,frozen FROM accounts ORDER BY id",
+        "SELECT account_id,sum(delta) FROM entries GROUP BY account_id ORDER BY account_id",
+        "SELECT * FROM entries ORDER BY id",
+        "SELECT * FROM transfers ORDER BY id",
+        "SELECT * FROM idempotency ORDER BY client_id,operation,key_digest",
+        "SELECT * FROM audit_events ORDER BY event_id",
+        "SELECT * FROM outbox ORDER BY target,event_id")]
+
+
+@contextmanager
+def api():
+    env = {k: v for k, v in os.environ.items() if not k.startswith("LG_") and k != "PGPASSWORD"}
+    env["LG_SOCKET"] = str(root)
+    with subprocess.Popen([root / "api", "--lab-defaults"], env=env) as p:
+        try:
+            for _ in range(100):
+                if p.poll() is not None:
+                    raise RuntimeError("API exited")
+                try:
+                    conn = http.client.HTTPConnection("127.0.0.1", 9091, timeout=1)
+                    conn.request("GET", "/ready")
+                    if conn.getresponse().status == 200:
+                        break
+                except OSError:
+                    pass
+                finally:
+                    conn.close()
+                sleep(0.05)
+            else:
+                raise RuntimeError("API unavailable")
+            yield
+        finally:
+            p.terminate()
+            p.wait(timeout=5)
+
+
+def post(key, amount, status, replay=False):
+    conn = http.client.HTTPConnection("127.0.0.1", 8080, timeout=5)
+    try:
+        conn.request("POST", "/v1/transfers", json.dumps(dict(
+            source_account_id=fixture["A"], destination_account_id=fixture["B"],
+            amount_vnd=amount, currency="VND")), {"Content-Type": "application/json",
+            "X-API-Key": fixture["LG_KEY"], "Idempotency-Key": key})
+        response = conn.getresponse()
+        assert response.status == status, response.status
+        assert (response.getheader("Idempotent-Replay") == "true") == replay
+        return json.load(response)
+    finally:
+        conn.close()
+
+
+root = Path(os.environ["LG_SOCKET"])
+assert os.environ["PGDATABASE"] == "ledger" and (root / "data/postmaster.pid").exists()
+path = root / "private.dump"
+run("go", "run", "./cmd/lg", "seed")
+run("go", "build", "-o", str(root / "api"), "./cmd/api")
+fixture = dict(line.split("=", 1) for line in (root / "client.env").read_text().splitlines())
+key, denied = str(uuid4()), str(uuid4())
+with api():
+    first = post(key, 200000, 201)
+    rejection = post(denied, 600000, 403)
+    before = state("ledger")
+    cutoff = monotonic()
+    run("pg_dump", "-Fc", "-f", str(path), "ledger")
+    sql("ledger", "UPDATE accounts SET frozen=true WHERE balance=800000")
+    incident = monotonic()
+
 run("createdb", "restore_check")
 run("pg_restore", "--exit-on-error", "-d", "restore_check", str(path))
-assert read("restore_check") == before
-for database, count in (("ledger", "1"), ("restore_check", "0")):
-    assert run("psql", "-XAt", "-d", database, "-c",
-               "SELECT count(*) FROM accounts WHERE frozen") == count
-print(f"Lab restore RTO={monotonic()-incident:.3f}s snapshot_age_at_fault={incident-cutoff:.3f}s "
-      f"RPO=1 post-snapshot freeze lost dump_bytes={path.stat().st_size} drift=0")
+assert state("restore_check") == before
+assert sql("restore_check", "SELECT count(*) FROM drift") == "0"
+assert sql("ledger", "SELECT count(*) FROM accounts WHERE frozen") == "1"
+verified = monotonic()
+sql("postgres", "ALTER DATABASE ledger RENAME TO incident_source")
+sql("postgres", "ALTER DATABASE restore_check RENAME TO ledger")
+with api():
+    ready = monotonic()
+    assert post(key, 200000, 201, True) == first
+    assert post(denied, 600000, 403, True) == rejection
+    assert state("ledger") == before
+    assert post(str(uuid4()), 1, 201)["transfer_id"] != first["transfer_id"]
+    recovered = monotonic()
+    assert sql("ledger", "SELECT count(*) FROM drift") == "0"
+    assert sql("ledger", "SELECT count(*) FROM transfers") == "2"
+    assert sql("ledger", "SELECT string_agg(balance::text, ',' ORDER BY balance) FROM accounts") == "300001,799999"
+print(f"SQL={verified-incident:.3f}s ready={ready-incident:.3f}s fresh_write={recovered-incident:.3f}s "
+      f"snapshot_age_at_fault={incident-cutoff:.3f}s lost=1_freeze bytes={path.stat().st_size} drift=0")

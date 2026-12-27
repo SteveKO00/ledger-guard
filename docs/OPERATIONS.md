@@ -42,3 +42,38 @@ idempotent replay and backup validation. A hypothetical monthly model using
 two nodes at $0.05/hour, two DB nodes at $0.15/hour and 500 GiB at $0.10/GiB
 is $342 at 730 hours. Inputs are assumptions. Excludes traffic, backup,
 monitoring and tax. No cloud deployment or pricing quote.
+
+## Issue #5 · recovery through the client
+
+One Linux amd64 sample on Go 1.26.12 and PostgreSQL 17.12 with migration
+002. Run make drill on free loopback ports 8080 and 9091. The incident is
+an API stop immediately after a post-dump freeze. The original DB stays in
+the disposable cluster under incident_source. Compare wallet IDs, balances,
+leg sums, all entries, transfers, idempotency results, audit and outbox.
+Refuse cutover on mismatch. Compare the freeze separately. A real recovery
+must quarantine affected accounts and review changes after the cutoff
+before accepting traffic.
+
+|Elapsed from fault|Observed milestone|
+|---|---|
+|−0.094 s|Started logical snapshot. One later freeze was absent on restore.|
+|0.222 s|Restored SQL and verified snapshot.|
+|0.305 s|Restarted binary ready after local DB name swap.|
+|0.522 s|Replayed approved and denied keys without mutations, then posted one fresh VND. Drift zero.|
+
+This measures a same-host rehearsal with a prebuilt binary. It excludes
+host provisioning, WAL recovery, investigation, operator approval and
+downstream drain. Repeat before setting objectives. If verification fails,
+stop traffic, retain both databases and investigate before switching back.
+
+In make load the Go test process (client and API together, DB excluded)
+used 215.715 ms CPU during 100 writes and peaked at 33,156 KiB RSS over
+its lifetime. Four clients, one hot pair, no errors, 272.93 TPS, p50
+13.26 ms, p95 21.31 ms and p99 48.51 ms. This short burst excludes delivery.
+
+Use lg_attempts_total by operation and outcome. Replayed denials increment
+replay without increasing denial count. lg_pending_retries is a gauge over
+unsent rows. In make observe-test the real 9091 handler must be scraped,
+a posting must move the counter from 0 to 1 and injected dead rows must
+fire LedgerDeliveryStalled. The fixture simulates drain to verify clearing.
+This checks alert evaluation only. Never mark real records sent manually.
