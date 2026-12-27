@@ -17,3 +17,4 @@ both taint analysis and actual emulator behavior after filesystem changes.
   Verify the push run separately and preserve unpublished work at handoff.
 Reserve both ports in the startup regression to distinguish policy failure from bind failure (#18).
 Test denials using SQLSTATE 42501 to distinguish revoked privileges from malformed SQL.
+Do not infer host failover or PITR from a same-cluster database switch.
