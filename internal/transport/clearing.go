@@ -41,6 +41,15 @@ func (s *Server) clearing(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	wallet, id, decision := r.PathValue("wallet"), r.PathValue("request"), r.PathValue("decision")
+	original := r.PathValue("original")
+	var originalID any
+	if original != "" {
+		if !ledger.ValidID(original) || original == id {
+			reject(400, "INVALID_REQUEST")
+			return
+		}
+		originalID = original
+	}
 	var direction, amount string
 	if r.URL.RawQuery != "" || !ledger.ValidID(wallet) || !ledger.ValidID(id) ||
 		(decision != "request" && decision != "approve" && decision != "reject") ||
@@ -55,7 +64,7 @@ func (s *Server) clearing(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var code string
-	err = s.Store.DB.QueryRowContext(ctx, "SELECT clearing_command($1,$2,$3,$4,$5,$6,$7,$8)", actor, credential, wallet, id, direction, qty, decision, ref).Scan(&code)
+	err = s.Store.DB.QueryRowContext(ctx, "SELECT clearing_command($1,$2,$3,$4,$5,$6,$7,$8,$9)", actor, credential, wallet, id, direction, qty, decision, ref, originalID).Scan(&code)
 	if err != nil {
 		s.Store.AuditFailures.Add(1)
 		send(503, "UNAVAILABLE")
@@ -66,6 +75,9 @@ func (s *Server) clearing(w http.ResponseWriter, r *http.Request) {
 		send(202, code)
 	case "POSTED", "REJECTED":
 		send(200, code)
+	case "RATE_LIMITED":
+		w.Header().Set("Retry-After", "60")
+		send(429, code)
 	case "FORBIDDEN", "INSUFFICIENT_FUNDS", "OVERFLOW":
 		send(403, code)
 	default:

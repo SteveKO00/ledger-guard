@@ -31,3 +31,11 @@ Amount is a canonical decimal string to avoid JSON number precision loss;
 1..500000 VND. Request UUID binds the tuple, including on review. Concurrent
 approval replay regression asserts one review, two legs and zero drift.
 Reversal and shared admission are not implemented in this slice.
+
+Compensation is an independently approved inverse instruction linked to an
+approved original, never a reversal of a reversal. Unique immutable successful
+link prevents duplicate compensation; wallet locking serializes competing
+approvals. A fixed 30/minute per-actor clearing budget bounds new commands;
+completed matching replays bypass it. Daily checks include approved clearing
+batches using approval audit timestamps, not request creation. New CI pending;
+separate day-check and recovery regressions remain required.

@@ -116,3 +116,9 @@ CI 52278234479 PASS at cb1a294. Added guarded clearing HTTP endpoint,
 strict canonical decimal VND input, OpenAPI route and concurrent 12-way
 approval replay regression. New CI pending. Reversal, admission limits,
 reconciliation and recovery remain open. No WIP merge.
+
+CI 52284391134 PASS at 9498af2. Added linked inverse clearing requests,
+unique successful reversal, deferred link checks, fixed per-actor admission
+(30/minute), HTTP and OpenAPI reversal route, daily reconciliation union
+using review audit timestamps, and reversal/quota regression. New CI pending.
+Next validate day-check coverage, rollback, stale/frozen/funds and recovery.
