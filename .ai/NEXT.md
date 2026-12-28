@@ -50,3 +50,9 @@ Added wallet control and summary exact credential rechecks, maker version
 binding and stale request regression. Migration 005 unchanged; 006 replaces
 wallet_control. New CI pending. Next concurrency/expiry security tests,
 browser transport, contract alignment and final gates. No WIP merge.
+
+CI 52234644437 PASS at 2b47b33; ledger and infrastructure both passed.
+Added deterministic wallet-blocking regression for logout before new/replay,
+expiry before replay and rotation before reversal. Asserts denial, no new
+posting/idempotency, matched audit/outbox and zero drift. New CI pending.
+Next browser transport, API contract, security review and final gates.

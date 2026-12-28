@@ -79,3 +79,10 @@ Review checks the current maker version under its identity lock; pending
 requests from previous versions do not block fresh requests. Completed
 reviews remain immutable. Identity lifecycle does not take wallet locks.
 Privileged session provisioning remains a trusted fixture, not a public API.
+
+Concurrency regression (pending CI): hold a wallet lock on a known backend,
+observe the blocked API query with pg_blocking_pids, then commit logout or
+rotation, or observe actual session expiry before releasing the wallet.
+Assert denial before posting or replay, unchanged balances and idempotency,
+and paired denial audit/outbox. No timing-based assumption about reaching
+wallet lock; expiry uses a short synthetic session lifetime.
