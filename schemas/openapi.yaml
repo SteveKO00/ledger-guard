@@ -2,6 +2,22 @@ openapi: 3.1.0
 info: {title: Ledger Guard, version: 1.0.0}
 security: [{clientKey: []}]
 paths:
+  /v1/wallets/{wallet}/{action}/{request}/{decision}:
+    post:
+      summary: Request or independently review a wallet freeze change with an empty body
+      parameters:
+        - {in: path, name: wallet, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: action, required: true, schema: {type: string, enum: [freeze, unfreeze]}}
+        - {in: path, name: request, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: decision, required: true, schema: {type: string, enum: [request, approve, reject]}}
+      responses:
+        '200': {description: Approved or rejected decision}
+        '202': {description: Pending independent review for up to 15 minutes}
+        '400': {description: Invalid path values or unexpected input}
+        '401': {description: Invalid credentials}
+        '403': {description: Forbidden or mismatched request}
+        '409': {description: Stale or conflicting instruction}
+        '503': {description: Outcome unavailable. Retry the same tuple.}
   /v1/transfers:
     get:
       summary: List up to 20 transfers owned by the current source owner, newest first

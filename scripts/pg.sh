@@ -32,4 +32,5 @@ if [[ ${1:-} == rehearse ]]; then bash scripts/rehearse.sh; exit; fi
 psql -Xq -v ON_ERROR_STOP=1 -f migrations/002.sql
 psql -Xq -v ON_ERROR_STOP=1 -f migrations/003.sql
 psql -Xq -v ON_ERROR_STOP=1 -f migrations/004.sql
+psql -Xq -v ON_ERROR_STOP=1 -f migrations/005.sql
 "$@"

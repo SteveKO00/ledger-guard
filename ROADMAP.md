@@ -44,3 +44,4 @@ Defer Kafka, alternate stores, sagas, CQRS, event sourcing, mesh, SIEM, Vault
 and ML until P0/P1 gates pass and a measured need exists.
 First #9 implementation slice: #31 audited, paginated source-owner history.
 Second #9 slice: #33 closed-day evidence. See [ADR 007](docs/adr/007-day-checks.md).
+Third #9 slice: #35 maker-checker for wallet controls, see [ADR 008](docs/adr/008-wallet-controls.md).

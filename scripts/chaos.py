@@ -7,7 +7,7 @@ cases = {
     "duplicate": "Replay20", "race": "BalanceRace", "timeout": "TimeoutBeforeCommit",
     "lost-response": "LostReply", "schema": "SchemaAndCanary", "policy": "Policy",
     "limit": "Demo", "429": "RateLimit", "auth": "AuthAndReversal", "db": "DBDown",
-    "audit": "AuditRollback", "strict": "Strict"
+    "audit": "AuditRollback", "strict": "Strict", "controls": "WalletControls", "authority": "WalletAuthority"
 }
 case = os.getenv("CASE") or "all"
 if case in {"aws", "dlq", "worker", "s3", "sqs"}:

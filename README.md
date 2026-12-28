@@ -58,3 +58,5 @@ Use the [isolated comparison branch](https://github.com/SteveKO00/ledger-guard/p
 only for the service experiment. Never run the experimental consumer against
 the current ledger. The [business backlog](https://github.com/SteveKO00/ledger-guard/issues/9)
 lists missing workflows.
+
+See [wallet freeze and unfreeze](docs/adr/008-wallet-controls.md) for the operator and admin lab.

@@ -27,6 +27,7 @@ type Server struct {
 func (s *Server) Mux() http.Handler {
 	m := http.NewServeMux()
 	m.HandleFunc("GET /admin", s.dashboard)
+	m.HandleFunc("POST /v1/wallets/{wallet}/{action}/{request}/{decision}", s.control)
 	m.HandleFunc("GET /v1/admin/summary", s.summary)
 	m.HandleFunc("GET /v1/transfers", s.api)
 	m.HandleFunc("POST /v1/transfers", s.api)

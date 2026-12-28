@@ -13,3 +13,6 @@ var Quarantine string
 
 //go:embed 004.sql
 var DayChecks string
+
+//go:embed 005.sql
+var WalletControls string
