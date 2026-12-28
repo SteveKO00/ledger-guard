@@ -31,3 +31,9 @@ regression test: lock/unlock/disable, session revocation, password rotation,
 shared identity lock and correlated admin/target audit. New CI pending.
 Next expose lifecycle HTTP routes with old-password verification and then
 integrate exact session authorization into financial routes. No WIP merge.
+
+CI 52225069885 PASS at b63d41c. Added HTTP password change and admin
+lock/unlock/disable, bounded admission, strict JSON and end-to-end lifecycle
+regression. Registration returns client_id. Exact-head CI pending; no merge.
+Next integrate session credential checks in financial routes, then test
+revocation during wallet lock waits, ownership, expiry and replay.

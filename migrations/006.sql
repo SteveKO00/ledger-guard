@@ -127,19 +127,20 @@ GRANT EXECUTE ON FUNCTION identity_logout(text,uuid) TO lg_api;
 
 -- Bounded, shared pre-authentication budget; no user-controlled keys or rows.
 CREATE TABLE identity_budget (
- bucket text PRIMARY KEY CHECK(bucket IN ('credentials','logout')),
+ bucket text PRIMARY KEY CHECK(bucket IN ('credentials','logout','admin')),
  window_start timestamptz NOT NULL,
  requests int NOT NULL CHECK(requests>=0)
 );
 INSERT INTO identity_budget VALUES ('credentials',date_trunc('minute',clock_timestamp()),0),
- ('logout',date_trunc('minute',clock_timestamp()),0);
+ ('logout',date_trunc('minute',clock_timestamp()),0),
+ ('admin',date_trunc('minute',clock_timestamp()),0);
 GRANT SELECT ON identity_budget TO lg_identity;
 GRANT UPDATE(window_start,requests) ON identity_budget TO lg_identity;
 CREATE FUNCTION identity_admit(bucket_name text)
 RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $identity$
 DECLARE current_window timestamptz; previous_window timestamptz; used int; quota int;
 BEGIN
- quota := CASE bucket_name WHEN 'credentials' THEN 30 WHEN 'logout' THEN 120 ELSE 0 END;
+ quota := CASE bucket_name WHEN 'credentials' THEN 30 WHEN 'logout' THEN 120 WHEN 'admin' THEN 60 ELSE 0 END;
  IF quota=0 THEN RETURN false; END IF;
  SELECT window_start,requests INTO previous_window,used FROM identity_budget WHERE bucket=bucket_name FOR UPDATE;
  IF NOT FOUND THEN RETURN false; END IF;

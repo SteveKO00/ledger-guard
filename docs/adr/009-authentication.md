@@ -57,3 +57,10 @@ a separate target event with the same server request ID. Rotation requires
 an active exact session and its observed version; the trusted API must first
 verify the old password and hash the new password outside the transaction.
 HTTP lifecycle routes and financial-route credential checks remain pending.
+
+HTTP lifecycle: POST /v1/auth/password requires bearer token and exact
+old_password/new_password JSON; success revokes all sessions. POST
+/v1/admin/identities/{client}/{command} requires legacy admin key and empty
+body. Registration returns client_id and account_id. Admin has a separate
+60/minute admission budget and four process slots. Password change shares
+the credential budget. No browser session or financial authorization yet.

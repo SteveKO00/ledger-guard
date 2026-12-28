@@ -24,32 +24,40 @@ var (
 	logoutSlots     = make(chan struct{}, 4)
 )
 
-func parseCredentials(w http.ResponseWriter, r *http.Request) (name, password string, ok bool) {
+func parseIdentityFields(w http.ResponseWriter, r *http.Request, fields map[string]*string) bool {
 	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil || media != "application/json" {
-		return "", "", false
+		return false
 	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4096))
 	if err != nil || !utf8.Valid(body) {
-		return "", "", false
+		return false
 	}
 	d := json.NewDecoder(bytes.NewReader(body))
 	if token, e := d.Token(); e != nil || token != json.Delim('{') {
-		return "", "", false
+		return false
 	}
-	fields := map[string]*string{"username": &name, "password": &password}
 	for d.More() {
 		token, e := d.Token()
 		key, valid := token.(string)
 		if e != nil || !valid || fields[key] == nil || d.Decode(fields[key]) != nil {
-			return "", "", false
+			return false
 		}
 		delete(fields, key)
 	}
 	if _, e := d.Token(); e != nil || len(fields) != 0 || d.Decode(new(any)) != io.EOF {
-		return "", "", false
+		return false
 	}
-	return name, password, loginName.MatchString(name) && len(password) <= 1024 && utf8.RuneCountInString(password) >= 15
+	return true
+}
+
+func validPassword(password string) bool {
+	return utf8.ValidString(password) && len(password) <= 1024 && utf8.RuneCountInString(password) >= 15
+}
+
+func parseCredentials(w http.ResponseWriter, r *http.Request) (name, password string, ok bool) {
+	ok = parseIdentityFields(w, r, map[string]*string{"username": &name, "password": &password})
+	return name, password, ok && loginName.MatchString(name) && validPassword(password)
 }
 
 func (s *Server) identityHTTP(w http.ResponseWriter, r *http.Request) {
@@ -148,7 +156,7 @@ func (s *Server) identityHTTP(w http.ResponseWriter, r *http.Request) {
 			code(409, "REGISTRATION_REJECTED")
 			return
 		}
-		send(201, map[string]string{"code": "REGISTERED", "account_id": wallet})
+		send(201, map[string]string{"code": "REGISTERED", "account_id": wallet, "client_id": actor})
 		return
 	}
 	var actor, encoded string
