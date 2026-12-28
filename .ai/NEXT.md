@@ -103,3 +103,60 @@ unprotected; detailed rules API unavailable. Local gates remain BLOCKED;
 hosted demo/test/security/infra evidence available. Ready for exact-head
 merge-gate recheck after this documentation commit. Keep #37 open until
 verified dev push; #9 and #8 remain open. Next Phase 9.2 from verified dev.
+
+Phase 9.1 complete: #38 merged at 3399d7004e4009b095ea0b161584ae02ee2730fb;
+dev CI 52271176357 passed ledger and infrastructure; evidence posted and
+#37 closed. Phase 9.2 issue #39 starts from that verified dev SHA. Migration
+007 adds immutable clearing instructions, no runtime writes or posting grants;
+schema regression and ADR 010 added. Next implement authorized maker request,
+independent review and balanced posting model. New CI pending. #9 remains open.
+
+CI 52272714697 PASS at 3b0aaf1. Implemented database clearing command,
+independent immutable reviews, exact credential/version checks, atomic
+wallet/counter-leg posting and deferred integrity constraints. Added direct
+SQL integration regression. New CI pending. HTTP routes, reversal, daily
+reconciliation inclusion, limits and failure/race tests remain open.
+
+CI 52278234479 PASS at cb1a294. Added guarded clearing HTTP endpoint,
+strict canonical decimal VND input, OpenAPI route and concurrent 12-way
+approval replay regression. New CI pending. Reversal, admission limits,
+reconciliation and recovery remain open. No WIP merge.
+
+CI 52284391134 PASS at 9498af2. Added linked inverse clearing requests,
+unique successful reversal, deferred link checks, fixed per-actor admission
+(30/minute), HTTP and OpenAPI reversal route, daily reconciliation union
+using review audit timestamps, and reversal/quota regression. New CI pending.
+Next validate day-check coverage, rollback, stale/frozen/funds and recovery.
+
+CI 52293089376 FAIL at 7d6a7de. Ledger job 161721172214: SQLSTATE
+42702 ambiguous actor in clearing_budget ON CONFLICT(actor); HTTP tests
+returned 503 and direct SQL test exposed the error. Use explicit primary
+key constraint as conflict target, preserving quota and atomicity. Existing
+posting, HTTP and reversal tests exercise the repaired branch. Infrastructure
+job 161721171832 also failed gitops-test; no gate waived. New CI pending.
+Next verify both jobs, then add day-check, rollback, stale/funds/frozen,
+concurrent reversal and recovery regressions.
+
+CI 52294956204 PASS at 4bffe76, ledger 161727409456 and infrastructure
+161727409682. K3s timeout did not reproduce; underlying cause unknown.
+Added funds/frozen/stale maker and atomic outbox rollback regressions,
+concurrent competing reversal approvals, closed-day approval timestamp
+fixture and restore drill covering clearing state and reversal replay.
+New CI pending. Next review results and remaining authorization, audit,
+contract and recovery risks before merge. Local execution remains blocked.
+
+CI 52298577755 FAIL at ae056fc: infrastructure 161739461269 passed;
+ledger 161739461877 failed TestDayCheck because TestClearingDay inserted
+an additional approved posting on its shared historical fixture date
+2001-01-02. Isolate clearing fixture on 2002-01-02; retain both exact
+assertions and all CI gates. Other ledger tests reported no failures;
+recovery drill was not reached. New exact-head CI required before review.
+
+CI 52305168470 PASS at f4004c8: ledger 161761606129, infrastructure
+161761606706. Recovery SQL 0.309s, ready 0.382s, fresh write 0.824s,
+snapshot age 0.061s, clearing reversal replay=1, restored sessions revoked=1,
+drift=0. Final review found expiry sampled before potentially blocking maker
+identity lock. Recheck wall clock after maker version check; add expired
+instruction regression. New CI required. No merge until verified. Remaining
+risks: lab fixed quota, raw API role trusted, shared deployment out of scope;
+local checkout and independent review unavailable.

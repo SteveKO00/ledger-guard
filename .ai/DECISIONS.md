@@ -30,3 +30,6 @@ PostgreSQL digest storage. No runtime integration yet. See ADR 009.
 #37 implemented: PBKDF2, opaque digest sessions, credential-version binding,
 fixed admission buckets and guarded Secure cookies. Restore revokes tokens
 before startup. Shared deployment remains out of scope.
+
+#39: immutable clearing instructions first; no posting authority until
+balanced legs and independent review are enforced at the database boundary.

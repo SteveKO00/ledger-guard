@@ -19,3 +19,6 @@ var WalletControls string
 
 //go:embed 006.sql
 var Identity string
+
+//go:embed 007.sql
+var Clearing string

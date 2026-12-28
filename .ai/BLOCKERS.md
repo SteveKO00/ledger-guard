@@ -20,3 +20,20 @@ Local gates remain unverified.
 Hosted contract and recovery gates passed at 9374e86; local checkout and
 full rules API remain unavailable. No full semantic OpenAPI validator or
 independent browser automation run. Keep deployment loopback only.
+
+#39 local execution not verified; hosted gates pending. Connector returned
+an unexpected issue response shape; empty feature/undefined-simulated-clearing
+ref was created at verified dev and is unused. No delete-ref action exposed.
+
+CI 52293089376 infrastructure job 161721171832 failed gitops-test; ledger
+failure independently traced to SQLSTATE 42702. Verify unchanged infra gate
+on the repaired head; no waiver. Local execution remains unverified.
+
+Both hosted gates passed at 4bffe76; prior K3s readiness timeout did not
+reproduce. New regression changes require exact-head CI.
+
+CI 52298577755 ledger failed shared historical date isolation; infra passed.
+Recovery drill skipped by failed test gate. Recheck both on repaired head.
+
+CI 52305168470 passed both jobs including recovery. New expiry correction
+requires exact-head CI; local execution remains unverified.

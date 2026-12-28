@@ -35,6 +35,8 @@ func (s *Server) Mux() http.Handler {
 	m.HandleFunc("POST /v1/admin/identities/{client}/{command}", s.identityLifecycle)
 	m.HandleFunc("POST /v1/wallets/{wallet}/{action}/{request}/{decision}", s.control)
 	m.HandleFunc("GET /v1/admin/summary", s.summary)
+	m.HandleFunc("POST /v1/clearing/{wallet}/{request}/{decision}", s.clearing)
+	m.HandleFunc("POST /v1/clearing/{wallet}/{request}/reverse/{original}/{decision}", s.clearing)
 	m.HandleFunc("GET /v1/transfers", s.api)
 	m.HandleFunc("POST /v1/transfers", s.api)
 	m.HandleFunc("POST /v1/transfers/{id}/reverse", s.api)

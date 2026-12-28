@@ -140,6 +140,65 @@ paths:
         '403': {description: Forbidden or mismatched request}
         '409': {description: Stale or conflicting instruction}
         '503': {description: Outcome unavailable. Retry the same tuple.}
+  /v1/clearing/{wallet}/{request}/{decision}:
+    post:
+      summary: Request or independently review a simulated clearing instruction
+      description: Request UUID binds wallet, direction and amount. Repeat the same tuple to recover the result. Cookie writes require exact Origin and browser marker.
+      parameters:
+        - {in: path, name: wallet, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: request, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: decision, required: true, schema: {type: string, enum: [request, approve, reject]}}
+        - {$ref: '#/components/parameters/browser'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [direction, amount_vnd]
+              properties:
+                direction: {type: string, enum: [deposit, withdrawal]}
+                amount_vnd: {type: string, pattern: '^[1-9][0-9]{0,5}$', description: Canonical decimal integer from 1 to 500000 VND}
+      responses:
+        '200': {description: POSTED or REJECTED}
+        '202': {description: PENDING}
+        '400': {description: Invalid instruction}
+        '401': {description: Invalid credential}
+        '403': {description: Forbidden or insufficient funds or overflow}
+        '409': {description: Stale or conflicting instruction}
+        '429': {description: Clearing admission budget exhausted}
+        '503': {description: Outcome unavailable. Retry the same tuple.}
+  /v1/clearing/{wallet}/{request}/reverse/{original}/{decision}:
+    post:
+      summary: Request or independently review a compensating clearing instruction
+      description: Request UUID binds wallet, direction and amount. Repeat the same tuple to recover the result. Cookie writes require exact Origin and browser marker.
+      parameters:
+        - {in: path, name: wallet, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: request, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: original, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: decision, required: true, schema: {type: string, enum: [request, approve, reject]}}
+        - {$ref: '#/components/parameters/browser'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [direction, amount_vnd]
+              properties:
+                direction: {type: string, enum: [deposit, withdrawal]}
+                amount_vnd: {type: string, pattern: '^[1-9][0-9]{0,5}$', description: Canonical decimal integer from 1 to 500000 VND}
+      responses:
+        '200': {description: POSTED or REJECTED}
+        '202': {description: PENDING}
+        '400': {description: Invalid instruction}
+        '401': {description: Invalid credential}
+        '403': {description: Forbidden or insufficient funds or overflow}
+        '409': {description: Stale or conflicting instruction}
+        '429': {description: Clearing admission budget exhausted}
+        '503': {description: Outcome unavailable. Retry the same tuple.}
   /v1/transfers:
     get:
       summary: List up to 20 transfers owned by the current source owner, newest first

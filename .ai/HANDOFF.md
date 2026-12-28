@@ -49,3 +49,10 @@ See ADR 009 and CHECKPOINT.md. Credential primitives alone do not enable login.
 Phase 9.1 acceptance evidence is in CHECKPOINT.md; recheck exact-head CI
 and mergeability before merge. Record verified dev SHA/run on #37 before
 closing. Start Phase 9.2 independently from verified dev.
+
+Phase 9.1 complete: #38 merged at 3399d7004e4009b095ea0b161584ae02ee2730fb;
+dev CI 52271176357 passed ledger and infrastructure; evidence posted and
+#37 closed. Phase 9.2 issue #39 starts from that verified dev SHA. Migration
+007 adds immutable clearing instructions, no runtime writes or posting grants;
+schema regression and ADR 010 added. Next implement authorized maker request,
+independent review and balanced posting model. New CI pending. #9 remains open.
