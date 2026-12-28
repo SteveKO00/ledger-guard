@@ -53,7 +53,7 @@ dev push CI 52208444349 passed. #8 lab tag remains open.
 
 |Phase|Priority|Issue|Gate|
 |---|---|---|---|
-|9.1 Identity and sessions|P0|#37|Registration, login, logout, rotation, role/ownership checks, lifecycle, pre-auth limits, audit and security regression|
+|9.1 Identity and sessions|P0|#37 (acceptance review; merge pending)|Registration, login, logout, rotation, role/ownership checks, lifecycle, pre-auth limits, audit and security regression|
 |9.2 Simulated clearing|P0|Pending|Atomic balanced deposit/withdrawal, approval, idempotency, reversal and reconciliation|
 |9.3 Fraud and risk|P1|Pending|Explainable rules, velocity, review queue, freeze workflow and false-positive tests|
 |9.4 Automated reconciliation|P1|Pending|UTC cutoff, late commits, retry, immutable observations and escalation|

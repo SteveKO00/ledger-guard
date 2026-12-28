@@ -45,3 +45,7 @@ Check TestWalletControls and TestWalletAuthority before enabling controls.
 
 Resume #37 on feature/37-authentication; inspect branch head and draft PR.
 See ADR 009 and CHECKPOINT.md. Credential primitives alone do not enable login.
+
+Phase 9.1 acceptance evidence is in CHECKPOINT.md; recheck exact-head CI
+and mergeability before merge. Record verified dev SHA/run on #37 before
+closing. Start Phase 9.2 independently from verified dev.

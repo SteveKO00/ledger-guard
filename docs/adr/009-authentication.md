@@ -121,3 +121,8 @@ Hosted recovery evidence at 35d3256, run 52266052726: SQL 0.306s,
 ready 0.381s, first fresh write 0.621s, snapshot age 0.064s, one restored
 session revoked and zero drift. Single disposable fixture, not an SLO.
 Contract review repaired malformed YAML and added a focused CI check.
+
+Acceptance review: hosted contract coverage, demo/test, security and
+recovery gates passed at 9374e86 (52267549997). Local browser automation
+and full semantic OpenAPI validation are not verified. Retain loopback
+restriction and documented residual risks. Final merge verification pending.

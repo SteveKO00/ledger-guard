@@ -16,3 +16,7 @@ new head and investigate if repeated; not waived.
 CI 52248140932 passed both jobs at 37a5382 without changing GitOps.
 Prior infrastructure failure did not reproduce; root cause remains unknown.
 Local gates remain unverified.
+
+Hosted contract and recovery gates passed at 9374e86; local checkout and
+full rules API remain unavailable. No full semantic OpenAPI validator or
+independent browser automation run. Keep deployment loopback only.

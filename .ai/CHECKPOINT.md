@@ -101,3 +101,13 @@ found malformed YAML from JS replacement expansion of $' in username regex.
 Repaired components and added CI YAML/reference/route checks. New head CI
 required; no merge yet. Full OpenAPI semantic validator not run. No reviews
 present at inspected PR head. Recheck exact head/base and acceptance next.
+
+Acceptance review: 9374e86, CI 52267549997 passed both hosted jobs,
+including the contract checker and recovery drill (SQL 0.244s, ready 0.315s,
+fresh write 0.535s, snapshot age 0.057s, one restored session revoked,
+drift 0). Branch was 17 ahead/0 behind dev ca9d64f; clean mergeability.
+No independent review submitted; no self-approval. Branch metadata says
+unprotected; detailed rules API unavailable. Local gates remain BLOCKED;
+hosted demo/test/security/infra evidence available. Ready for exact-head
+merge-gate recheck after this documentation commit. Keep #37 open until
+verified dev push; #9 and #8 remain open. Next Phase 9.2 from verified dev.

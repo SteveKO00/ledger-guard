@@ -26,3 +26,7 @@ Bind reviews to wallet, direction, request UUID and control version.
 
 #37 proposed: standard-library PBKDF2-SHA256 and opaque random sessions,
 PostgreSQL digest storage. No runtime integration yet. See ADR 009.
+
+#37 implemented: PBKDF2, opaque digest sessions, credential-version binding,
+fixed admission buckets and guarded Secure cookies. Restore revokes tokens
+before startup. Shared deployment remains out of scope.
