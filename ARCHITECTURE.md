@@ -74,3 +74,8 @@ Identity lifecycle shares the session principal advisory lock. History and
 detail check the same credential before returning scoped data. Legacy keys
 remain supported for legacy clients. Wallet controls and summary integration
 remain pending; this is not a shared or production deployment.
+
+Wallet control requests bind the maker credential version in addition to
+wallet control version. A lock/unlock or password change invalidates an
+unreviewed request. A fresh request is allowed. Admin summary rechecks
+exact credential in the read transaction; no role elevation on registration.

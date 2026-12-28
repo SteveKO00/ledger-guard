@@ -72,3 +72,10 @@ end. Legacy checks preserve existing raw-digest callers but reject identity
 clients. History uses read committed with one scoped page query; detail
 checks the exact credential in a transaction. Wallet controls, summary,
 concurrent revocation tests and browser transport remain pending.
+
+Wallet controls and summary accept explicit session or legacy credentials.
+Wallet requests retain the maker credential version (zero for legacy).
+Review checks the current maker version under its identity lock; pending
+requests from previous versions do not block fresh requests. Completed
+reviews remain immutable. Identity lifecycle does not take wallet locks.
+Privileged session provisioning remains a trusted fixture, not a public API.

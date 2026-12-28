@@ -237,5 +237,91 @@ ALTER FUNCTION credential_role(uuid,text) OWNER TO lg_identity;
 REVOKE ALL ON FUNCTION credential_role(uuid,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION credential_role(uuid,text) TO lg_api;
 
+-- Legacy pending requests have version zero. Human identity requests bind
+-- to the observed credential version and cannot revive after lock/unlock.
+ALTER TABLE wallet_requests ADD COLUMN maker_version bigint NOT NULL DEFAULT 0 CHECK(maker_version>=0);
+GRANT EXECUTE ON FUNCTION credential_role(uuid,text) TO lg_controls;
+CREATE FUNCTION control_maker_version(principal uuid)
+RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $identity$
+DECLARE v bigint;
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('identity:'||principal::text,0));
+ SELECT CASE WHEN i.client_id IS NULL THEN 0
+             WHEN i.state='active' THEN i.credential_version ELSE -1 END
+ INTO v FROM clients c LEFT JOIN identities i ON i.client_id=c.id
+ WHERE c.id=principal AND c.active AND c.role='operator';
+ RETURN coalesce(v,-1);
+END $identity$;
+ALTER FUNCTION control_maker_version(uuid) OWNER TO lg_identity;
+REVOKE ALL ON FUNCTION control_maker_version(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION control_maker_version(uuid) TO lg_controls;
+
+CREATE OR REPLACE FUNCTION wallet_control(actor uuid,credential text,wid uuid,rid uuid,
+ desired_state boolean,decision text,attempt uuid)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $control$
+DECLARE
+ a public.accounts%ROWTYPE;
+ req public.wallet_requests%ROWTYPE;
+ review public.wallet_reviews%ROWTYPE;
+ role_name text;
+ current_maker_version bigint;
+ result text := 'FORBIDDEN';
+ eid uuid := gen_random_uuid();
+ stamp timestamptz;
+ evidence jsonb;
+BEGIN
+ IF decision IS NULL OR decision NOT IN ('request','approve','reject') OR
+    desired_state IS NULL OR attempt IS NULL OR rid IS NULL OR wid IS NULL
+ THEN RAISE EXCEPTION 'invalid control'; END IF;
+ -- Serialize against transfers and other decisions before checking authority.
+ SELECT * INTO a FROM accounts WHERE id=wid FOR UPDATE;
+ role_name := credential_role(actor,credential);
+ SELECT * INTO req FROM wallet_requests WHERE id=rid;
+ SELECT * INTO review FROM wallet_reviews WHERE request_id=rid;
+ stamp := clock_timestamp();
+ IF decision='request' AND role_name='operator' AND a.owner_id=actor THEN
+   current_maker_version := control_maker_version(actor);
+   IF req.id IS NOT NULL THEN
+     IF req.wallet=wid AND req.maker=actor AND req.desired=desired_state THEN
+       result := CASE WHEN review.approved THEN 'APPROVED'
+                      WHEN NOT review.approved THEN 'REJECTED'
+                      WHEN req.expires_at<=stamp OR req.version<>a.control_version OR req.maker_version<>current_maker_version OR current_maker_version<0 THEN 'STALE'
+                      ELSE 'PENDING' END;
+     ELSE result := 'CONFLICT'; END IF;
+   ELSIF a.frozen=desired_state OR EXISTS (
+     SELECT FROM wallet_requests r WHERE r.wallet=wid AND r.version=a.control_version AND r.maker_version=current_maker_version
+       AND r.expires_at>stamp AND NOT EXISTS (SELECT FROM wallet_reviews v WHERE v.request_id=r.id)
+   ) THEN result := 'CONFLICT';
+   ELSE
+     INSERT INTO wallet_requests(id,wallet,maker,desired,version,expires_at,event_id,maker_version)
+     VALUES(rid,wid,actor,desired_state,a.control_version,stamp+interval '15 minutes',eid,current_maker_version) ON CONFLICT(id) DO NOTHING;
+     result := CASE WHEN FOUND THEN 'PENDING' ELSE 'CONFLICT' END;
+   END IF;
+ ELSIF decision<>'request' AND role_name='admin' AND actor<>req.maker
+       AND req.wallet=wid AND req.desired=desired_state THEN
+   IF review.request_id IS NOT NULL THEN
+     IF review.checker=actor AND review.approved=(decision='approve') THEN
+       result := CASE WHEN review.approved THEN 'APPROVED' ELSE 'REJECTED' END;
+     ELSE result := 'CONFLICT'; END IF;
+   ELSIF req.expires_at<=stamp OR req.version<>a.control_version OR a.owner_id<>req.maker
+       OR a.frozen=desired_state OR control_maker_version(req.maker) IS DISTINCT FROM req.maker_version THEN result := 'STALE';
+   ELSE
+     INSERT INTO wallet_reviews VALUES(rid,actor,decision='approve',eid);
+     IF decision='approve' THEN
+       UPDATE accounts SET frozen=desired_state WHERE id=wid;
+       result := 'APPROVED';
+     ELSE result := 'REJECTED'; END IF;
+   END IF;
+ END IF;
+ evidence := jsonb_build_object('schema_version',1,'event_id',eid,'occurred_at',stamp,
+   'request_id',attempt,'actor_ref',left(encode(sha256(convert_to(actor::text,'UTF8')),'hex'),24),
+   'action',CASE WHEN desired_state THEN 'freeze_' ELSE 'unfreeze_' END || decision,
+   'outcome',CASE WHEN result IN ('PENDING','APPROVED','REJECTED') THEN 'ALLOWED' ELSE 'DENIED' END,
+   'reason_code',result,'policy_version','wallet-control-v1');
+ INSERT INTO audit_events VALUES(eid,stamp,evidence);
+ INSERT INTO outbox(event_id,target,kind,payload) VALUES(eid,'s3','AuditRecorded',evidence);
+ RETURN result;
+END $control$;
+
 INSERT INTO schema_versions VALUES(6);
 COMMIT;

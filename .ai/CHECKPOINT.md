@@ -52,3 +52,9 @@ history/detail authorization and HTTP regression. Exact-head CI pending.
 Next integrate wallet controls/summary, prevent stale maker approval after
 identity state transitions, test concurrent revocation and expiry. Browser
 transport and final gates remain open. No WIP merge.
+
+CI 52233821006 PASS at 9b6938f; both ledger and infrastructure passed.
+Added wallet control and summary exact credential rechecks, maker version
+binding and stale request regression. Migration 005 unchanged; 006 replaces
+wallet_control. New CI pending. Next concurrency/expiry security tests,
+browser transport, contract alignment and final gates. No WIP merge.
