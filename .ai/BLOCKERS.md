@@ -24,3 +24,7 @@ independent browser automation run. Keep deployment loopback only.
 #39 local execution not verified; hosted gates pending. Connector returned
 an unexpected issue response shape; empty feature/undefined-simulated-clearing
 ref was created at verified dev and is unused. No delete-ref action exposed.
+
+CI 52293089376 infrastructure job 161721171832 failed gitops-test; ledger
+failure independently traced to SQLSTATE 42702. Verify unchanged infra gate
+on the repaired head; no waiver. Local execution remains unverified.

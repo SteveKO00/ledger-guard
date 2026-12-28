@@ -135,3 +135,12 @@ unique successful reversal, deferred link checks, fixed per-actor admission
 (30/minute), HTTP and OpenAPI reversal route, daily reconciliation union
 using review audit timestamps, and reversal/quota regression. New CI pending.
 Next validate day-check coverage, rollback, stale/frozen/funds and recovery.
+
+CI 52293089376 FAIL at 7d6a7de. Ledger job 161721172214: SQLSTATE
+42702 ambiguous actor in clearing_budget ON CONFLICT(actor); HTTP tests
+returned 503 and direct SQL test exposed the error. Use explicit primary
+key constraint as conflict target, preserving quota and atomicity. Existing
+posting, HTTP and reversal tests exercise the repaired branch. Infrastructure
+job 161721171832 also failed gitops-test; no gate waived. New CI pending.
+Next verify both jobs, then add day-check, rollback, stale/funds/frozen,
+concurrent reversal and recovery regressions.

@@ -45,3 +45,6 @@ browser compatibility must not be obtained by weakening cookie attributes.
 replacements for regex anchors and validate serialized YAML in CI.
 
 Verify issue number via canonical issue URL before constructing a feature ref.
+
+#39: PL/pgSQL parameter names can collide with ON CONFLICT column names.
+Use ON CONFLICT ON CONSTRAINT with the explicit primary key name.

@@ -134,7 +134,7 @@ BEGIN
    OR (decision<>'request' AND role_name='admin' AND q.id IS NOT NULL AND v.request_id IS NULL
        AND actor<>q.maker AND (q.wallet,q.direction,q.amount,q.reversal_of) IS NOT DISTINCT FROM (wid,direction_name,qty,original_id))) THEN
    INSERT INTO clearing_budget VALUES(actor,date_trunc('minute',stamp),1)
-   ON CONFLICT(actor) DO UPDATE SET window_start=excluded.window_start,
+   ON CONFLICT ON CONSTRAINT clearing_budget_pkey DO UPDATE SET window_start=excluded.window_start,
      requests=CASE WHEN clearing_budget.window_start=excluded.window_start THEN clearing_budget.requests+1 ELSE 1 END
    WHERE clearing_budget.window_start<excluded.window_start OR
      (clearing_budget.window_start=excluded.window_start AND clearing_budget.requests<30)
