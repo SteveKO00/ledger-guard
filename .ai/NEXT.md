@@ -171,3 +171,12 @@ high-value/velocity scoring, immutable deduplicated alerts and S3 audit.
 Regression covers normal, threshold, velocity, replay and API denial.
 New CI pending. Next implement bounded scan, late-event handling, review
 and freeze workflow linkage. No automatic financial mutations. #9 open.
+
+CI 52327151686 PASS at c68c215: ledger 161836508523, infra 161836509004.
+Added durable cyclic keyset scanner (max 100 sources/call), dedicated worker
+lane (5s cadence, 4s deadline), append-only score revisions deduplicated by
+source/policy/score, admin-only immutable false-positive/escalate review and
+atomic audit. Regression covers late event, review replay/conflict, no freeze.
+New CI pending. Full scan cost is not bounded by row limit; measure backlog
+and query plan. HTTP review/list, freeze linkage, recovery and audit tests
+remain open. No automatic financial mutations.

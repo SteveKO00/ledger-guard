@@ -11,7 +11,7 @@ CREATE TABLE risk_alerts (
  velocity boolean NOT NULL,
  observed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  CHECK(score=(CASE WHEN high_value THEN 60 ELSE 0 END)+(CASE WHEN velocity THEN 40 ELSE 0 END)),
- UNIQUE(source_kind,source_id,policy_version)
+ UNIQUE(source_kind,source_id,policy_version,score)
 );
 CREATE TRIGGER risk_alerts_locked BEFORE UPDATE OR DELETE ON risk_alerts
  FOR EACH ROW EXECUTE FUNCTION immutable();
@@ -48,7 +48,7 @@ BEGIN
  IF points=0 THEN RETURN false; END IF;
  INSERT INTO risk_alerts(source_kind,source_id,wallet,policy_version,score,high_value,velocity)
  VALUES(kind_name,posting_id,p.wallet,'risk-lab-v1',points,high_rule,velocity_rule)
- ON CONFLICT(source_kind,source_id,policy_version) DO NOTHING RETURNING id INTO alert_id;
+ ON CONFLICT(source_kind,source_id,policy_version,score) DO NOTHING RETURNING id INTO alert_id;
  IF alert_id IS NULL THEN RETURN false; END IF;
  stamp:=clock_timestamp();
  evidence:=jsonb_build_object('schema_version',1,'event_id',eid,'occurred_at',stamp,
@@ -61,5 +61,85 @@ END $risk$;
 ALTER FUNCTION risk_observe(text,uuid) OWNER TO lg_risk;
 REVOKE ALL ON FUNCTION risk_observe(text,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION risk_observe(text,uuid) TO lg_worker;
+-- A durable cyclic keyset scan revisits old event times, including late commits.
+-- Serialize scanners; cursor and alerts commit together. No ledger writes.
+CREATE TABLE risk_cursor (
+ singleton boolean PRIMARY KEY CHECK(singleton),
+ posted_at timestamptz, source_kind text, source_id uuid,
+ CHECK((posted_at IS NULL AND source_kind IS NULL AND source_id IS NULL)
+ OR (posted_at IS NOT NULL AND source_kind IS NOT NULL AND source_id IS NOT NULL))
+);
+INSERT INTO risk_cursor(singleton) VALUES(true);
+GRANT SELECT,UPDATE ON risk_cursor TO lg_risk;
+CREATE INDEX risk_transfer_wallet_time ON transfers(source,created_at,id);
+CREATE INDEX risk_clearing_wallet ON clearing_requests(wallet,id);
+CREATE FUNCTION risk_scan(batch_size integer) RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $risk$
+DECLARE c risk_cursor%ROWTYPE; p record; n integer:=0;
+BEGIN
+ IF batch_size IS NULL OR batch_size NOT BETWEEN 1 AND 100 THEN
+   RAISE EXCEPTION 'invalid risk batch'; END IF;
+ SELECT * INTO c FROM risk_cursor WHERE singleton FOR UPDATE;
+ FOR p IN SELECT * FROM risk_postings x
+   WHERE c.posted_at IS NULL OR (x.posted_at,x.source_kind,x.source_id)>(c.posted_at,c.source_kind,c.source_id)
+   ORDER BY x.posted_at,x.source_kind,x.source_id LIMIT batch_size
+ LOOP
+   PERFORM risk_observe(p.source_kind,p.source_id);
+   c.posted_at:=p.posted_at; c.source_kind:=p.source_kind; c.source_id:=p.source_id;
+   n:=n+1;
+ END LOOP;
+ IF n<batch_size THEN
+   UPDATE risk_cursor SET posted_at=NULL,source_kind=NULL,source_id=NULL WHERE singleton;
+ ELSE
+   UPDATE risk_cursor SET posted_at=c.posted_at,source_kind=c.source_kind,source_id=c.source_id WHERE singleton;
+ END IF;
+ RETURN n;
+END $risk$;
+ALTER FUNCTION risk_scan(integer) OWNER TO lg_risk;
+REVOKE ALL ON FUNCTION risk_scan(integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION risk_scan(integer) TO lg_worker;
+
+CREATE TABLE risk_reviews (
+ alert_id uuid PRIMARY KEY REFERENCES risk_alerts,
+ reviewer uuid NOT NULL REFERENCES clients,
+ disposition text NOT NULL CHECK(disposition IN ('false_positive','escalate')),
+ event_id uuid NOT NULL UNIQUE REFERENCES audit_events DEFERRABLE INITIALLY DEFERRED,
+ reviewed_at timestamptz NOT NULL
+);
+CREATE TRIGGER risk_reviews_locked BEFORE UPDATE OR DELETE ON risk_reviews
+ FOR EACH ROW EXECUTE FUNCTION immutable();
+GRANT SELECT,INSERT ON risk_reviews TO lg_risk;
+GRANT EXECUTE ON FUNCTION credential_role(uuid,text) TO lg_risk;
+CREATE FUNCTION risk_review(actor uuid,credential text,aid uuid,decision text,attempt uuid)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $risk$
+DECLARE v risk_reviews%ROWTYPE; result text:='FORBIDDEN'; eid uuid:=gen_random_uuid();
+ stamp timestamptz; evidence jsonb;
+BEGIN
+ IF actor IS NULL OR aid IS NULL OR attempt IS NULL OR decision IS NULL OR
+ decision NOT IN ('false_positive','escalate') THEN RAISE EXCEPTION 'invalid review'; END IF;
+ PERFORM pg_advisory_xact_lock(hashtextextended('risk-review:'||aid::text,0));
+ IF credential_role(actor,credential)='admin' AND EXISTS(SELECT FROM risk_alerts WHERE id=aid) THEN
+   SELECT * INTO v FROM risk_reviews WHERE alert_id=aid;
+   IF FOUND THEN
+     IF v.reviewer=actor AND v.disposition=decision THEN RETURN 'REVIEWED'; END IF;
+     result:='CONFLICT';
+   ELSE
+     stamp:=clock_timestamp();
+     INSERT INTO risk_reviews VALUES(aid,actor,decision,eid,stamp);
+     result:='REVIEWED';
+   END IF;
+ END IF;
+ stamp:=clock_timestamp();
+ evidence:=jsonb_build_object('schema_version',1,'event_id',eid,'occurred_at',stamp,
+ 'request_id',attempt,'actor_ref',left(encode(sha256(convert_to(actor::text,'UTF8')),'hex'),24),
+ 'action','risk_review','outcome',CASE WHEN result='REVIEWED' THEN 'ALLOWED' ELSE 'DENIED' END,
+ 'reason_code',result,'policy_version','risk-lab-v1');
+ INSERT INTO audit_events VALUES(eid,stamp,evidence);
+ INSERT INTO outbox(event_id,target,kind,payload) VALUES(eid,'s3','AuditRecorded',evidence);
+ RETURN result;
+END $risk$;
+ALTER FUNCTION risk_review(uuid,text,uuid,text,uuid) OWNER TO lg_risk;
+REVOKE ALL ON FUNCTION risk_review(uuid,text,uuid,text,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION risk_review(uuid,text,uuid,text,uuid) TO lg_api;
 INSERT INTO schema_versions VALUES(8);
 COMMIT;

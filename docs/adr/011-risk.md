@@ -18,3 +18,13 @@ Measure scan cost and false positives; no production claims.
 
 Rollback: stop observer invocation and retain alerts/evidence. Existing ledger
 and wallet controls remain authoritative. Never delete alerts or auto-freeze.
+
+Scanner slice: one durable cyclic keyset cursor serialized by row lock,
+100 sources per call, separate worker lane every five seconds with four-second
+deadline. Revisit old sources after wrap; late events may add a higher score
+observation, never overwrite the prior alert or disposition. Deduplicate
+source/policy/score. Admin-only review records false_positive or escalate;
+matching same-reviewer replay is a no-op, conflicting disposition denied.
+No wallet mutation. Row limit bounds processed sources, not query work;
+full-history scan cost and backlog latency must be measured. HTTP and freeze
+linkage remain pending. Stop worker lane to roll back observation; retain data.

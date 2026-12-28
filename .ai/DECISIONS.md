@@ -36,3 +36,6 @@ balanced legs and independent review are enforced at the database boundary.
 
 #41: observe committed postings via worker-only SQL, versioned deterministic
 rules, immutable alerts. Review before any existing maker-checker freeze.
+
+#41: cyclic durable cursor revisits late event-time sources; append distinct
+score observations rather than rewriting alerts or earlier review decisions.

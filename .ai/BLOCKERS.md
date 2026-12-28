@@ -40,3 +40,6 @@ requires exact-head CI; local execution remains unverified.
 
 #41 local execution unavailable; exact-head CI pending. Observer is not yet
 scheduled; late-event handling and review remain open.
+
+New scanner and review SQL require hosted CI. Full-history cyclic scan cost
+and latency under load unmeasured; row limit is not a database work bound.
