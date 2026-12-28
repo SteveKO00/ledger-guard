@@ -111,3 +111,8 @@ independent immutable reviews, exact credential/version checks, atomic
 wallet/counter-leg posting and deferred integrity constraints. Added direct
 SQL integration regression. New CI pending. HTTP routes, reversal, daily
 reconciliation inclusion, limits and failure/race tests remain open.
+
+CI 52278234479 PASS at cb1a294. Added guarded clearing HTTP endpoint,
+strict canonical decimal VND input, OpenAPI route and concurrent 12-way
+approval replay regression. New CI pending. Reversal, admission limits,
+reconciliation and recovery remain open. No WIP merge.

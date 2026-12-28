@@ -24,3 +24,10 @@ version are rechecked under wallet lock. Approval and two legs commit with
 balance and S3 audit outbox. Repeated matching decisions return the same
 result without posting again. Daily check and worker projection integration,
 reversals, HTTP and further concurrency/rollback tests remain pending.
+
+HTTP slice: POST /v1/clearing/{wallet}/{request}/{decision} accepts exactly
+one existing credential mechanism and strict JSON direction/amount_vnd.
+Amount is a canonical decimal string to avoid JSON number precision loss;
+1..500000 VND. Request UUID binds the tuple, including on review. Concurrent
+approval replay regression asserts one review, two legs and zero drift.
+Reversal and shared admission are not implemented in this slice.
