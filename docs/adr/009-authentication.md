@@ -116,3 +116,8 @@ then revokes restored sessions offline before API startup. Snapshot restore
 can also roll back password changes and administrative state; operators must
 reconcile those changes against trusted post-snapshot evidence before any
 shared use. Lab drill does not establish production recovery guarantees.
+
+Hosted recovery evidence at 35d3256, run 52266052726: SQL 0.306s,
+ready 0.381s, first fresh write 0.621s, snapshot age 0.064s, one restored
+session revoked and zero drift. Single disposable fixture, not an SLO.
+Contract review repaired malformed YAML and added a focused CI check.

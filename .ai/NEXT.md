@@ -85,3 +85,11 @@ CI 52259279277 PASS at c90d749. Added browser session reset with guarded
 revocation and cookie clearing, HTTP regression, and extended restore drill
 with identity/session comparison, offline session revocation and fresh login.
 New CI pending. Next verify both jobs, contract and final acceptance review.
+
+CI 52266052726 PASS at 35d3256 (ledger 161631234896, infrastructure
+161631235318). Recovery log: SQL 0.306s, ready 0.381s, fresh write 0.621s,
+snapshot age 0.064s, one restored session revoked, drift 0. Contract review
+found malformed YAML from JS replacement expansion of $' in username regex.
+Repaired components and added CI YAML/reference/route checks. New head CI
+required; no merge yet. Full OpenAPI semantic validator not run. No reviews
+present at inspected PR head. Recheck exact head/base and acceptance next.

@@ -40,3 +40,6 @@ before publishing migrations. CI caught this at bootstrap.
 #37: Always set Secure on session cookies, including clearing cookies;
 conditional TLS flags fail G124 and create an insecure cookie path. Local
 browser compatibility must not be obtained by weakening cookie attributes.
+
+#37: JavaScript replacement strings interpret $' as the suffix; use callback
+replacements for regex anchors and validate serialized YAML in CI.

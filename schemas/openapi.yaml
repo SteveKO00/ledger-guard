@@ -54,7 +54,7 @@ paths:
       summary: Revoke the submitted session; empty body
       parameters: [{$ref: '#/components/parameters/browser'}]
       responses:
-        '200': {description: LOGGED_OUT; clears browser cookie}
+        '200': {description: 'LOGGED_OUT; clears browser cookie'}
         '400': {description: Unexpected query or API key}
         '401': {description: Invalid credential or browser guard failure}
         '429': {description: Admission budget exhausted}
@@ -66,7 +66,7 @@ paths:
       description: Exact loopback Origin and X-LG-Browser required. Empty body. No bearer or API key. Idempotent for missing or stale cookies.
       parameters: [{$ref: '#/components/parameters/browser'}]
       responses:
-        '200': {description: SESSION_RESET; clears Secure HttpOnly cookie}
+        '200': {description: 'SESSION_RESET; clears Secure HttpOnly cookie'}
         '400': {description: Unexpected query or API key}
         '403': {description: Invalid browser guard or input}
         '429': {description: Admission budget exhausted}
@@ -196,13 +196,9 @@ components:
             additionalProperties: false
             required: [username, password]
             properties:
-              username: {type: string, pattern: '^[a-z0-9_]{3,64}
-  parameters:
-    browser: {in: header, name: X-LG-Browser, schema: {type: string, const: '1'}, description: Required with exact Origin for browser login and cookie writes}
-    key: {in: header, name: Idempotency-Key, required: true, schema: {type: string, minLength: 1, maxLength: 128}}
-    id: {in: path, name: id, required: true, schema: {type: string, format: uuid}}
-}
+              username: {type: string, pattern: '^[a-z0-9_]{3,64}$'}
               password: {$ref: '#/components/schemas/password'}
   parameters:
+    browser: {in: header, name: X-LG-Browser, schema: {type: string, const: '1'}, description: Required with exact Origin for browser login and cookie writes}
     key: {in: header, name: Idempotency-Key, required: true, schema: {type: string, minLength: 1, maxLength: 128}}
     id: {in: path, name: id, required: true, schema: {type: string, format: uuid}}
