@@ -8,3 +8,9 @@ CI 52216082006 passed at 9a9d9d8. Restricted registration, lookup,
 session issue/validation/logout routines and regression test added as WIP.
 No HTTP routes yet. Next implement bounded login admission and adapter/HTTP,
 then lifecycle and exact credential rechecks. New head CI pending.
+
+CI 52219337017 at 4ada185 failed in make demo: migration 006 SQL syntax
+error near '$' (job 161481300747). Infrastructure passed; later ledger
+steps skipped. Repaired six dollar-quoted routine bodies using named
+$identity$ delimiters. New exact-head CI pending; do not merge. Next verify
+both jobs, then implement HTTP admission and authentication handlers.

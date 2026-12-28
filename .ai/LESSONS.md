@@ -32,3 +32,7 @@ Changing ownership back must not revive a pending approval.
 
 #37: Authentication middleware alone cannot preserve credential rechecks
 at the financial transaction boundary. Test expiry and revocation there.
+
+#37: JavaScript String.replace replacement strings interpret $$ as one
+literal dollar. Use callback replacements and count matching SQL delimiters
+before publishing migrations. CI caught this at bootstrap.
