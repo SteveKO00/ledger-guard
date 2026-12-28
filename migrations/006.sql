@@ -323,5 +323,34 @@ BEGIN
  RETURN result;
 END $control$;
 
+-- Fixed-size hash buckets cover known and unknown names identically.
+-- Collisions share a quota; no attacker-controlled row growth.
+CREATE TABLE identity_name_budget (
+ bucket integer PRIMARY KEY CHECK(bucket BETWEEN 0 AND 4095),
+ window_start timestamptz NOT NULL,
+ requests integer NOT NULL CHECK(requests BETWEEN 0 AND 8)
+);
+INSERT INTO identity_name_budget SELECT n,date_trunc('minute',clock_timestamp()),0 FROM generate_series(0,4095) n;
+GRANT SELECT ON identity_name_budget TO lg_identity;
+GRANT UPDATE(window_start,requests) ON identity_name_budget TO lg_identity;
+CREATE FUNCTION identity_name_admit(login_name text)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $identity$
+DECLARE slot integer; previous_window timestamptz; current_window timestamptz; used integer;
+BEGIN
+ IF login_name IS NULL OR login_name !~ '^[a-z0-9_]{3,64}$' THEN RETURN false; END IF;
+ slot := (hashtextextended(login_name,37) & 4095)::integer;
+ SELECT window_start,requests INTO previous_window,used FROM identity_name_budget WHERE bucket=slot FOR UPDATE;
+ IF NOT FOUND THEN RETURN false; END IF;
+ current_window := date_trunc('minute',clock_timestamp());
+ IF current_window>previous_window THEN used:=0;
+ ELSIF current_window<previous_window THEN RETURN false; END IF;
+ IF used>=8 THEN RETURN false; END IF;
+ UPDATE identity_name_budget SET window_start=current_window,requests=used+1 WHERE bucket=slot;
+ RETURN true;
+END $identity$;
+ALTER FUNCTION identity_name_admit(text) OWNER TO lg_identity;
+REVOKE ALL ON FUNCTION identity_name_admit(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION identity_name_admit(text) TO lg_api;
+
 INSERT INTO schema_versions VALUES(6);
 COMMIT;

@@ -98,3 +98,11 @@ via browser site data (future UI should expose a safe reset workflow).
 
 Contract and threat model updated after Secure-cookie CI passed. Recovery,
 per-identity admission, browser reset and final review remain open.
+
+Login admission now applies eight attempts/minute per fixed name-hash bucket
+(4096 preallocated buckets) before lookup or KDF, in addition to global
+admission. Known and unknown names share identical rules. Collisions can
+throttle unrelated names; fixed windows permit boundary bursts and targeted
+availability loss. No account existence lookup in the limiter. Registration
+and rotation retain global admission. Separate ingress controls remain a
+shared-deployment prerequisite.

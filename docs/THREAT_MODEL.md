@@ -43,3 +43,7 @@ this lab on a public port or reuse the emulator credentials.
 
 Security review must verify recovery of identity state, session invalidation
 and maker-version evidence. No production readiness or compliance claim.
+
+Login name admission adds eight attempts/minute per fixed hash bucket before
+KDF; TestIdentityNameBudget covers quota, isolation and direct reset denial.
+Bucket collisions and boundary bursts remain residual risks.

@@ -70,3 +70,8 @@ summary routes, authentication schemes, README and threat model. New CI
 pending. Final review still requires recovery/identity evidence, browser
 reset UX, admission residuals, contract validation and exact-head gates.
 No merge until acceptance and review are satisfied.
+
+CI 52255070799 PASS at 1b956be. Added fixed 4096-bucket login name admission
+(8/minute), before lookup/KDF, with quota and privilege regression tests.
+New CI pending. Next browser reset, recovery evidence, contract validation
+and final review. No WIP merge.

@@ -166,6 +166,14 @@ func (s *Server) identityHTTP(w http.ResponseWriter, r *http.Request) {
 		send(201, map[string]string{"code": "REGISTERED", "account_id": wallet, "client_id": actor})
 		return
 	}
+	if err := s.Store.DB.QueryRowContext(ctx, "SELECT identity_name_admit($1)", name).Scan(&allowed); err != nil {
+		code(503, "UNAVAILABLE")
+		return
+	}
+	if !allowed {
+		throttle()
+		return
+	}
 	var actor, encoded string
 	var version int64
 	err := s.Store.DB.QueryRowContext(ctx, "SELECT * FROM identity_lookup($1)", name).Scan(&actor, &encoded, &version)
