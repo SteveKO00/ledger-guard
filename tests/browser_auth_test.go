@@ -39,7 +39,7 @@ func TestBrowserAuthentication(t *testing.T) {
 	call("POST", "/v1/auth/login", string(body), "http://foreign.invalid", true, nil, 403)
 	login := call("POST", "/v1/auth/login", string(body), origin, true, nil, 200)
 	cookies := login.Result().Cookies()
-	if len(cookies) != 1 || !cookies[0].HttpOnly || cookies[0].SameSite != http.SameSiteStrictMode || cookies[0].Path != "/" || cookies[0].Secure || strings.Contains(login.Body.String(), cookies[0].Value) {
+	if len(cookies) != 1 || !cookies[0].HttpOnly || cookies[0].SameSite != http.SameSiteStrictMode || cookies[0].Path != "/" || !cookies[0].Secure || strings.Contains(login.Body.String(), cookies[0].Value) {
 		t.Fatal("unsafe browser login response")
 	}
 	cookie := cookies[0]
@@ -48,7 +48,7 @@ func TestBrowserAuthentication(t *testing.T) {
 	call("POST", "/v1/auth/logout", "", "http://foreign.invalid", true, cookie, 401)
 	logout := call("POST", "/v1/auth/logout", "", origin, true, cookie, 200)
 	cleared := logout.Result().Cookies()
-	if len(cleared) != 1 || cleared[0].MaxAge >= 0 {
+	if len(cleared) != 1 || cleared[0].MaxAge >= 0 || !cleared[0].Secure || !cleared[0].HttpOnly || cleared[0].SameSite != http.SameSiteStrictMode {
 		t.Fatal("cookie not cleared")
 	}
 	call("GET", "/v1/transfers", "", "", false, cookie, 401)

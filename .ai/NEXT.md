@@ -61,3 +61,11 @@ CI 52235429531 PASS at c5ac3d9. Added browser cookie login and shared
 cookie authentication with exact loopback origin/custom-header write guard,
 HttpOnly, SameSite Strict, TLS Secure flag, logout/rotation clearing and
 regression tests. New CI pending. Next contract alignment and final review.
+
+CI 52236838649 FAIL at 9b077b6. Ledger job 161536991958 passed demo/test
+but gosec G124 flagged conditional Secure on browser cookie. Set Secure
+unconditionally and assert on issuance and clearing. No scanner suppression.
+Infrastructure job 161536991664 failed after Argo application creation;
+log shows no specific reconciliation error before cleanup. Root cause not
+established; rerun unchanged gate on new head. Both jobs required.
+Next verify CI, investigate GitOps if repeat failure, then API contract.

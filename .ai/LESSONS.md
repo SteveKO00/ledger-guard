@@ -36,3 +36,7 @@ at the financial transaction boundary. Test expiry and revocation there.
 #37: JavaScript String.replace replacement strings interpret $$ as one
 literal dollar. Use callback replacements and count matching SQL delimiters
 before publishing migrations. CI caught this at bootstrap.
+
+#37: Always set Secure on session cookies, including clearing cookies;
+conditional TLS flags fail G124 and create an insecure cookie path. Local
+browser compatibility must not be obtained by weakening cookie attributes.

@@ -89,8 +89,9 @@ wallet lock; expiry uses a short synthetic session lifetime.
 
 Browser mode: send X-LG-Browser: 1 and exact Origin for login and cookie
 writes. Only localhost:8080 or 127.0.0.1:8080 are allowed. HttpOnly,
-SameSite Strict, host-only cookie, Secure on direct TLS; HTTP is loopback
-lab only. No forwarded header trust, no CORS opt-in. Cookie login returns
+SameSite Strict, host-only cookie, Secure unconditionally. HTTP is loopback
+lab only; use localhost with a browser supporting the Secure-cookie
+localhost exception or direct TLS. Do not relax Secure for other browsers. No forwarded header trust, no CORS opt-in. Cookie login returns
 no raw token in JSON. Logout and rotation clear cookie. Existing cookie
 must be removed before a new login; expired cookie can be cleared locally
 via browser site data (future UI should expose a safe reset workflow).

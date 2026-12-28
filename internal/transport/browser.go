@@ -33,7 +33,7 @@ func writeBrowserCookie(w http.ResponseWriter, r *http.Request, token string) {
 		age = -1
 	}
 	http.SetCookie(w, &http.Cookie{Name: browserCookie, Value: token, Path: "/", HttpOnly: true,
-		Secure: r.TLS != nil, SameSite: http.SameSiteStrictMode, MaxAge: age})
+		Secure: true, SameSite: http.SameSiteStrictMode, MaxAge: age})
 }
 
 // Session extraction is shared by logout, rotation and financial routes.
