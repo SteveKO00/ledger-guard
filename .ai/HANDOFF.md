@@ -40,3 +40,8 @@ quarantine. Keep the experiment off dev. ADR 006 contains the comparison.
 Check #31 for owner-scoped history. Keep #9 open for remaining workflows.
 Run make reconcile and TestDayCheck. Preserve all failed observations.
 Check TestWalletControls and TestWalletAuthority before enabling controls.
+
+## Phase 9.1
+
+Resume #37 on feature/37-authentication; inspect branch head and draft PR.
+See ADR 009 and CHECKPOINT.md. Credential primitives alone do not enable login.

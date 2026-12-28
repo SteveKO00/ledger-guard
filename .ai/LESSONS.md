@@ -29,3 +29,6 @@ comparison measures this fixture only and cannot establish production SLOs.
 Resolve a cursor under the same ownership filter as the page.
 A late commit can change a historical result. Append another observation.
 Changing ownership back must not revive a pending approval.
+
+#37: Authentication middleware alone cannot preserve credential rechecks
+at the financial transaction boundary. Test expiry and revocation there.

@@ -5,3 +5,6 @@ The isolated Git fixture does not verify external GitHub connectivity.
 Direct git fetch TLS blocked. Compare the GitHub dev SHA and tree before editing.
 No host scheduler configured. Run close-day explicitly.
 The lab assumes separate identities but one trusted local OS user.
+
+Current connector does not expose milestone or tag creation. Keep #8 open.
+Local fetch, compiler and test execution not verified for #37; hosted CI pending.

@@ -1,1 +1,7 @@
-Verify #35. Follow #9 with identity lifecycle and simulated clearing.
+# Next · #37
+
+Implement migration 006 and persistence, then registration/login/logout,
+rotation and account lifecycle. Recheck sessions after wallet locks and
+before replay; preserve legacy keys. Add bounded pre-auth admission and
+negative integration tests. Run gofmt, go vet, make demo test and hosted CI.
+Do not merge WIP. Continue #9 after verified closure.
