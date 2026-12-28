@@ -16,3 +16,11 @@ before granting posting authority. Audit and outbox commit atomically.
 Rollback: stop clearing entry points, retain immutable evidence, never edit
 balances or delete committed postings. Compensate through approved inverse
 postings after that functionality is implemented. No deployment claim.
+
+Database slice uses the existing entries table with NULL external clearing
+counter-leg, distinguished from opening equity by immutable request UUID.
+A non-login lg_clearing role owns the command; exact credential and maker
+version are rechecked under wallet lock. Approval and two legs commit with
+balance and S3 audit outbox. Repeated matching decisions return the same
+result without posting again. Daily check and worker projection integration,
+reversals, HTTP and further concurrency/rollback tests remain pending.

@@ -110,3 +110,9 @@ dev CI 52271176357 passed ledger and infrastructure; evidence posted and
 007 adds immutable clearing instructions, no runtime writes or posting grants;
 schema regression and ADR 010 added. Next implement authorized maker request,
 independent review and balanced posting model. New CI pending. #9 remains open.
+
+CI 52272714697 PASS at 3b0aaf1. Implemented database clearing command,
+independent immutable reviews, exact credential/version checks, atomic
+wallet/counter-leg posting and deferred integrity constraints. Added direct
+SQL integration regression. New CI pending. HTTP routes, reversal, daily
+reconciliation inclusion, limits and failure/race tests remain open.
