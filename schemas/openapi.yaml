@@ -59,6 +59,18 @@ paths:
         '401': {description: Invalid credential or browser guard failure}
         '429': {description: Admission budget exhausted}
         '503': {description: Unavailable}
+  /v1/auth/reset:
+    post:
+      security: []
+      summary: Clear browser session cookie and revoke the presented session if present
+      description: Exact loopback Origin and X-LG-Browser required. Empty body. No bearer or API key. Idempotent for missing or stale cookies.
+      parameters: [{$ref: '#/components/parameters/browser'}]
+      responses:
+        '200': {description: SESSION_RESET; clears Secure HttpOnly cookie}
+        '400': {description: Unexpected query or API key}
+        '403': {description: Invalid browser guard or input}
+        '429': {description: Admission budget exhausted}
+        '503': {description: Unavailable; retry without assuming revocation}
   /v1/auth/password:
     post:
       security: [{bearerSession: []}, {browserSession: []}]

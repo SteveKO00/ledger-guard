@@ -88,3 +88,8 @@ CI 52255070799 PASS at 1b956be. Added fixed 4096-bucket login name admission
 (8/minute), before lookup/KDF, with quota and privilege regression tests.
 New CI pending. Next browser reset, recovery evidence, contract validation
 and final review. No WIP merge.
+
+CI 52259279277 PASS at c90d749. Added browser session reset with guarded
+revocation and cookie clearing, HTTP regression, and extended restore drill
+with identity/session comparison, offline session revocation and fresh login.
+New CI pending. Next verify both jobs, contract and final acceptance review.

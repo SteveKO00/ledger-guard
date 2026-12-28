@@ -30,6 +30,7 @@ func (s *Server) Mux() http.Handler {
 	m.HandleFunc("POST /v1/auth/register", s.identityHTTP)
 	m.HandleFunc("POST /v1/auth/login", s.identityHTTP)
 	m.HandleFunc("POST /v1/auth/logout", s.identityHTTP)
+	m.HandleFunc("POST /v1/auth/reset", s.identityHTTP)
 	m.HandleFunc("POST /v1/auth/password", s.identityLifecycle)
 	m.HandleFunc("POST /v1/admin/identities/{client}/{command}", s.identityLifecycle)
 	m.HandleFunc("POST /v1/wallets/{wallet}/{action}/{request}/{decision}", s.control)

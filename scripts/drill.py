@@ -25,7 +25,12 @@ def state(db):
         "SELECT * FROM transfers ORDER BY id",
         "SELECT * FROM idempotency ORDER BY client_id,operation,key_digest",
         "SELECT * FROM audit_events ORDER BY event_id",
-        "SELECT * FROM outbox ORDER BY target,event_id")]
+        "SELECT * FROM outbox ORDER BY target,event_id",
+        "SELECT * FROM clients ORDER BY id",
+        "SELECT * FROM identities ORDER BY client_id",
+        "SELECT * FROM sessions ORDER BY token_digest",
+        "SELECT * FROM wallet_requests ORDER BY id",
+        "SELECT * FROM wallet_reviews ORDER BY request_id")]
 
 
 @contextmanager
@@ -70,6 +75,20 @@ def post(key, amount, status, replay=False):
         conn.close()
 
 
+def auth(method, path, status, payload=None, token=None):
+    conn = http.client.HTTPConnection("127.0.0.1", 8080, timeout=5)
+    try:
+        headers = {"Content-Type": "application/json"}
+        if token is not None:
+            headers["Authorization"] = "Bearer " + token
+        conn.request(method, path, json.dumps(payload) if payload is not None else "", headers)
+        response = conn.getresponse()
+        assert response.status == status, response.status
+        return json.load(response)
+    finally:
+        conn.close()
+
+
 root = Path(os.environ["LG_SOCKET"])
 assert os.environ["PGDATABASE"] == "ledger" and (root / "data/postmaster.pid").exists()
 path = root / "private.dump"
@@ -80,9 +99,15 @@ key, denied = str(uuid4()), str(uuid4())
 with api():
     first = post(key, 200000, 201)
     rejection = post(denied, 600000, 403)
+    credentials = dict(username="restore_" + uuid4().hex[:12],
+                       password="synthetic restore passphrase")
+    registered = auth("POST", "/v1/auth/register", 201, credentials)
+    old_token = auth("POST", "/v1/auth/login", 200, credentials)["session_token"]
+    auth("GET", "/v1/transfers", 200, token=old_token)
     before = state("ledger")
     cutoff = monotonic()
     run("pg_dump", "-Fc", "-f", str(path), "ledger")
+    auth("POST", "/v1/auth/logout", 200, token=old_token)
     sql("ledger", "UPDATE accounts SET frozen=true WHERE balance=800000")
     incident = monotonic()
 
@@ -91,6 +116,12 @@ run("pg_restore", "--exit-on-error", "-d", "restore_check", str(path))
 assert state("restore_check") == before
 assert sql("restore_check", "SELECT count(*) FROM drift") == "0"
 assert sql("ledger", "SELECT count(*) FROM accounts WHERE frozen") == "1"
+# The restored snapshot contains a session revoked after the backup.
+# Revoke every restored live token before exposing the API, using the
+# existing audited routine. Never print credentials or token digests.
+assert sql("restore_check", "SELECT count(*) FROM sessions WHERE revoked_at IS NULL") == "1"
+assert sql("restore_check", "SELECT bool_and(identity_logout(token_digest,gen_random_uuid())) FROM sessions WHERE revoked_at IS NULL") == "t"
+assert sql("restore_check", "SELECT count(*) FROM sessions WHERE revoked_at IS NULL") == "0"
 verified = monotonic()
 sql("postgres", "ALTER DATABASE ledger RENAME TO incident_source")
 sql("postgres", "ALTER DATABASE restore_check RENAME TO ledger")
@@ -98,11 +129,15 @@ with api():
     ready = monotonic()
     assert post(key, 200000, 201, True) == first
     assert post(denied, 600000, 403, True) == rejection
-    assert state("ledger") == before
+    assert state("ledger")[:5] == before[:5]
+    auth("GET", "/v1/transfers", 401, token=old_token)
+    fresh_token = auth("POST", "/v1/auth/login", 200, credentials)["session_token"]
+    auth("GET", "/v1/transfers", 200, token=fresh_token)
+    assert sql("ledger", "SELECT count(*) FROM accounts WHERE id=\x27" + registered["account_id"] + "\x27 AND balance=0") == "1"
     assert post(str(uuid4()), 1, 201)["transfer_id"] != first["transfer_id"]
     recovered = monotonic()
     assert sql("ledger", "SELECT count(*) FROM drift") == "0"
     assert sql("ledger", "SELECT count(*) FROM transfers") == "2"
-    assert sql("ledger", "SELECT string_agg(balance::text, ',' ORDER BY balance) FROM accounts") == "300001,799999"
+    assert sql("ledger", "SELECT string_agg(balance::text, ',' ORDER BY balance) FROM accounts") == "0,300001,799999"
 print(f"SQL={verified-incident:.3f}s ready={ready-incident:.3f}s fresh_write={recovered-incident:.3f}s "
-      f"snapshot_age_at_fault={incident-cutoff:.3f}s lost=1_freeze bytes={path.stat().st_size} drift=0")
+      f"snapshot_age_at_fault={incident-cutoff:.3f}s lost=1_freeze restored_sessions_revoked=1 bytes={path.stat().st_size} drift=0")

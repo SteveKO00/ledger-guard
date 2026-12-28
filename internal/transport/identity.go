@@ -86,7 +86,7 @@ func (s *Server) identityHTTP(w http.ResponseWriter, r *http.Request) {
 		code(429, "RATE_LIMITED")
 	}
 	bucket, slots := "credentials", credentialSlots
-	if action == "logout" {
+	if action == "logout" || action == "reset" {
 		bucket, slots = "logout", logoutSlots
 	}
 	select {
@@ -107,6 +107,29 @@ func (s *Server) identityHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.RawQuery != "" || len(r.Header.Values("X-API-Key")) != 0 {
 		reject(400, "INVALID_REQUEST")
+		return
+	}
+	if action == "reset" {
+		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1))
+		cookies := browserCookies(r)
+		if err != nil || len(body) != 0 || !browserOrigin(r) || len(r.Header.Values("Authorization")) != 0 || len(cookies) > 1 {
+			reject(403, "FORBIDDEN")
+			return
+		}
+		if len(cookies) == 1 {
+			digest, err := identity.SessionDigest(cookies[0].Value)
+			if err == nil {
+				if err = s.Store.DB.QueryRowContext(ctx, "SELECT identity_logout($1,$2)", digest, ref).Scan(&allowed); err != nil {
+					code(503, "UNAVAILABLE")
+					return
+				}
+			} else if s.Store.Reject(ctx, "", action, "INVALID_REQUEST") != nil {
+				code(503, "UNAVAILABLE")
+				return
+			}
+		}
+		writeBrowserCookie(w, r, "")
+		code(200, "SESSION_RESET")
 		return
 	}
 	if action == "logout" {

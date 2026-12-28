@@ -52,5 +52,18 @@ func TestBrowserAuthentication(t *testing.T) {
 		t.Fatal("cookie not cleared")
 	}
 	call("GET", "/v1/transfers", "", "", false, cookie, 401)
+	reset := call("POST", "/v1/auth/reset", "", origin, true, cookie, 200)
+	if len(reset.Result().Cookies()) != 1 || reset.Result().Cookies()[0].MaxAge >= 0 {
+		t.Fatal("stale cookie not cleared")
+	}
+	login = call("POST", "/v1/auth/login", string(body), origin, true, nil, 200)
+	cookie = login.Result().Cookies()[0]
+	call("POST", "/v1/auth/reset", "", "http://foreign.invalid", true, cookie, 403)
+	call("GET", "/v1/transfers", "", "", false, cookie, 200)
+	call("POST", "/v1/auth/reset", "", origin, true, cookie, 200)
+	call("GET", "/v1/transfers", "", "", false, cookie, 401)
+	call("POST", "/v1/auth/reset", "", origin, true, &http.Cookie{Name: "lg_session", Value: "invalid"}, 200)
+	call("POST", "/v1/auth/reset", "", origin, true, nil, 200)
+	call("POST", "/v1/auth/login", string(body), origin, true, nil, 200)
 	f.expect(t, 0, "SELECT count(*) FROM drift")
 }

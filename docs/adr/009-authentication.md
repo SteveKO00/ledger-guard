@@ -106,3 +106,13 @@ throttle unrelated names; fixed windows permit boundary bursts and targeted
 availability loss. No account existence lookup in the limiter. Registration
 and rotation retain global admission. Separate ingress controls remain a
 shared-deployment prerequisite.
+
+Browser reset uses POST /v1/auth/reset, exact Origin and browser marker,
+empty body and no explicit credential headers. A canonical cookie is
+revoked via the existing audited logout routine before clearing; stale or
+missing cookies may be cleared idempotently. Database errors fail closed.
+Restore drill compares identities, sessions, clients and approval records,
+then revokes restored sessions offline before API startup. Snapshot restore
+can also roll back password changes and administrative state; operators must
+reconcile those changes against trusted post-snapshot evidence before any
+shared use. Lab drill does not establish production recovery guarantees.
