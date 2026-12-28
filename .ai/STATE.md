@@ -14,3 +14,9 @@ error near '$' (job 161481300747). Infrastructure passed; later ledger
 steps skipped. Repaired six dollar-quoted routine bodies using named
 $identity$ delimiters. New exact-head CI pending; do not merge. Next verify
 both jobs, then implement HTTP admission and authentication handlers.
+
+CI 52221972190 PASS at f52bfac (SQL quoting fixed). Added WIP HTTP
+registration/login/logout, bounded shared pre-auth admission, dummy KDF
+and HTTP regression tests. Bearer token not accepted by financial routes
+until exact credential integration. New CI pending; no merge. Next:
+account lifecycle, rotation, session/legacy authorization and negative tests.

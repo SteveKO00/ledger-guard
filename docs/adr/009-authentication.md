@@ -30,3 +30,18 @@ outcomes without usernames, passwords or tokens.
 Rollback: stop new identity traffic, revoke sessions, retain identity and
 audit evidence, and preserve the previous API-key path. Never alter balances
 or erase ledger history. Migration and runtime integration remain pending.
+
+## HTTP slice (WIP)
+
+POST /v1/auth/register and /login accept exact JSON username and password;
+/logout accepts an Authorization: Bearer token and an empty body. Return
+no-store responses. Bearer tokens are for the loopback API test only; no
+cookie or financial-route session integration yet. A shared PostgreSQL
+minute window allows 30 combined registration/login attempts and a separate
+120 logout attempts. Four nonblocking process slots per bucket bound KDF
+and DB concurrency. Saturated admission returns 429 without a per-request
+audit write to avoid amplification. This global lab limit can deny service
+to legitimate users and admits boundary bursts. Add separate ingress and
+per-identity controls before shared use. Duplicate registration returns a
+conflict, so registration can reveal username availability. No claim of
+complete enumeration resistance. Benchmark and lifecycle work remain open.
