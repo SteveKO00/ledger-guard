@@ -33,3 +33,6 @@ before startup. Shared deployment remains out of scope.
 
 #39: immutable clearing instructions first; no posting authority until
 balanced legs and independent review are enforced at the database boundary.
+
+#41: observe committed postings via worker-only SQL, versioned deterministic
+rules, immutable alerts. Review before any existing maker-checker freeze.

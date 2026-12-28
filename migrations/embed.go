@@ -22,3 +22,6 @@ var Identity string
 
 //go:embed 007.sql
 var Clearing string
+
+//go:embed 008.sql
+var Risk string

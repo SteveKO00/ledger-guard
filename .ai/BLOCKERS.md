@@ -37,3 +37,6 @@ Recovery drill skipped by failed test gate. Recheck both on repaired head.
 
 CI 52305168470 passed both jobs including recovery. New expiry correction
 requires exact-head CI; local execution remains unverified.
+
+#41 local execution unavailable; exact-head CI pending. Observer is not yet
+scheduled; late-event handling and review remain open.

@@ -56,3 +56,14 @@ dev CI 52271176357 passed ledger and infrastructure; evidence posted and
 007 adds immutable clearing instructions, no runtime writes or posting grants;
 schema regression and ADR 010 added. Next implement authorized maker request,
 independent review and balanced posting model. New CI pending. #9 remains open.
+
+Phase 9.2 complete: #40 merged at 546d7b879042404ae9336133ad42fd2892c3b24c;
+dev CI 52325786529 passed ledger 161831788311 and infrastructure 161831787824.
+Recovery SQL 0.345s, ready 0.419s, fresh write 0.868s, snapshot age 0.062s,
+clearing reversal replay=1, restored sessions revoked=1, drift=0. #39 closed.
+Phase 9.3 #41 on feature/41-fraud-risk starts from verified dev. Migration
+008 adds worker-only committed-source risk observation, fixed explainable
+high-value/velocity scoring, immutable deduplicated alerts and S3 audit.
+Regression covers normal, threshold, velocity, replay and API denial.
+New CI pending. Next implement bounded scan, late-event handling, review
+and freeze workflow linkage. No automatic financial mutations. #9 open.
