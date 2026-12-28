@@ -43,3 +43,5 @@ browser compatibility must not be obtained by weakening cookie attributes.
 
 #37: JavaScript replacement strings interpret $' as the suffix; use callback
 replacements for regex anchors and validate serialized YAML in CI.
+
+Verify issue number via canonical issue URL before constructing a feature ref.

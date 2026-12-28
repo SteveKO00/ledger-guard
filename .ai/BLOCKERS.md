@@ -20,3 +20,7 @@ Local gates remain unverified.
 Hosted contract and recovery gates passed at 9374e86; local checkout and
 full rules API remain unavailable. No full semantic OpenAPI validator or
 independent browser automation run. Keep deployment loopback only.
+
+#39 local execution not verified; hosted gates pending. Connector returned
+an unexpected issue response shape; empty feature/undefined-simulated-clearing
+ref was created at verified dev and is unused. No delete-ref action exposed.

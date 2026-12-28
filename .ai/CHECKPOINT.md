@@ -111,3 +111,10 @@ unprotected; detailed rules API unavailable. Local gates remain BLOCKED;
 hosted demo/test/security/infra evidence available. Ready for exact-head
 merge-gate recheck after this documentation commit. Keep #37 open until
 verified dev push; #9 and #8 remain open. Next Phase 9.2 from verified dev.
+
+Phase 9.1 complete: #38 merged at 3399d7004e4009b095ea0b161584ae02ee2730fb;
+dev CI 52271176357 passed ledger and infrastructure; evidence posted and
+#37 closed. Phase 9.2 issue #39 starts from that verified dev SHA. Migration
+007 adds immutable clearing instructions, no runtime writes or posting grants;
+schema regression and ADR 010 added. Next implement authorized maker request,
+independent review and balanced posting model. New CI pending. #9 remains open.
