@@ -64,3 +64,11 @@ old_password/new_password JSON; success revokes all sessions. POST
 body. Registration returns client_id and account_id. Admin has a separate
 60/minute admission budget and four process slots. Password change shares
 the credential budget. No browser session or financial authorization yet.
+
+Financial route slice (WIP): explicit mutually exclusive Bearer or API key.
+Session credential_role takes the identity lock after wallet locks, checks
+exact token, expiry, version and active role, and holds it to transaction
+end. Legacy checks preserve existing raw-digest callers but reject identity
+clients. History uses read committed with one scoped page query; detail
+checks the exact credential in a transaction. Wallet controls, summary,
+concurrent revocation tests and browser transport remain pending.

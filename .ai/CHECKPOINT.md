@@ -45,3 +45,10 @@ lock/unlock/disable, bounded admission, strict JSON and end-to-end lifecycle
 regression. Registration returns client_id. Exact-head CI pending; no merge.
 Next integrate session credential checks in financial routes, then test
 revocation during wallet lock waits, ownership, expiry and replay.
+
+CI 52229031834 PASS at 1bb7fc7. Added explicit Bearer/legacy credential
+selection, session identity lock after wallet locks, transfer/reverse,
+history/detail authorization and HTTP regression. Exact-head CI pending.
+Next integrate wallet controls/summary, prevent stale maker approval after
+identity state transitions, test concurrent revocation and expiry. Browser
+transport and final gates remain open. No WIP merge.

@@ -218,5 +218,24 @@ ALTER FUNCTION identity_rotation_lookup(text) OWNER TO lg_identity;
 REVOKE ALL ON FUNCTION identity_rotation_lookup(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION identity_rotation_lookup(text) TO lg_api;
 
+-- The credential namespace distinguishes legacy digests from session digests.
+-- Session lifecycle and financial writes serialize on the same identity lock.
+CREATE FUNCTION credential_role(principal uuid,credential text)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $identity$
+DECLARE resolved text;
+BEGIN
+ IF credential ~ '^session:[0-9a-f]{64}$' THEN
+  PERFORM pg_advisory_xact_lock(hashtextextended('identity:'||principal::text,0));
+  SELECT v.role_name INTO resolved FROM identity_session(substr(credential,9)) v WHERE v.actor=principal;
+ ELSIF credential ~ '^[0-9a-f]{64}$' THEN
+  SELECT c.role INTO resolved FROM clients c WHERE c.id=principal AND c.key_digest=credential AND c.active
+    AND NOT EXISTS(SELECT FROM identities i WHERE i.client_id=c.id);
+ END IF;
+ RETURN resolved;
+END $identity$;
+ALTER FUNCTION credential_role(uuid,text) OWNER TO lg_identity;
+REVOKE ALL ON FUNCTION credential_role(uuid,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION credential_role(uuid,text) TO lg_api;
+
 INSERT INTO schema_versions VALUES(6);
 COMMIT;

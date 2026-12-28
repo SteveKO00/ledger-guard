@@ -137,7 +137,7 @@ func (s *Store) Apply(ctx context.Context, actor, credentialDigest, key string, 
 		return Reply{}, err
 	}
 	var active bool
-	if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM clients WHERE id=$1 AND key_digest=$2 AND active AND role IN ('operator','admin'))", actor, credentialDigest).Scan(&active); err != nil {
+	if err = tx.QueryRowContext(ctx, "SELECT coalesce(credential_role($1,$2) IN ('operator','admin'),false)", actor, credentialDigest).Scan(&active); err != nil {
 		return Reply{}, err
 	}
 	if !active || len(balances) != 2 || !allowed {
