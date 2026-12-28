@@ -45,3 +45,15 @@ to legitimate users and admits boundary bursts. Add separate ingress and
 per-identity controls before shared use. Duplicate registration returns a
 conflict, so registration can reveal username availability. No claim of
 complete enumeration resistance. Benchmark and lifecycle work remain open.
+
+## Lifecycle persistence (WIP)
+
+Identity issuance, logout, password rotation and administrative state changes
+serialize on a target identity advisory transaction lock. Lock/unlock/disable
+advance credential_version and revoke sessions. Disabled is terminal in this
+lab; only active legacy admins may change operator identities, never their
+own identity or a privileged target. State-change audit records the admin and
+a separate target event with the same server request ID. Rotation requires
+an active exact session and its observed version; the trusted API must first
+verify the old password and hash the new password outside the transaction.
+HTTP lifecycle routes and financial-route credential checks remain pending.

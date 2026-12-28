@@ -20,3 +20,9 @@ registration/login/logout, bounded shared pre-auth admission, dummy KDF
 and HTTP regression tests. Bearer token not accepted by financial routes
 until exact credential integration. New CI pending; no merge. Next:
 account lifecycle, rotation, session/legacy authorization and negative tests.
+
+CI 52224153252 PASS at 177b6fb. Added lifecycle persistence routines and
+regression test: lock/unlock/disable, session revocation, password rotation,
+shared identity lock and correlated admin/target audit. New CI pending.
+Next expose lifecycle HTTP routes with old-password verification and then
+integrate exact session authorization into financial routes. No WIP merge.

@@ -111,6 +111,10 @@ CREATE FUNCTION identity_logout(digest text,attempt uuid)
 RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $identity$
 DECLARE actor uuid;
 BEGIN
+ SELECT s.client_id INTO actor FROM sessions s WHERE s.token_digest=digest;
+ IF actor IS NOT NULL THEN
+  PERFORM pg_advisory_xact_lock(hashtextextended('identity:'||actor::text,0));
+ END IF;
  UPDATE sessions SET revoked_at=clock_timestamp()
  WHERE token_digest=digest AND revoked_at IS NULL
  RETURNING client_id INTO actor;
@@ -149,6 +153,69 @@ END $identity$;
 ALTER FUNCTION identity_admit(text) OWNER TO lg_identity;
 REVOKE ALL ON FUNCTION identity_admit(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION identity_admit(text) TO lg_api;
+
+-- Lifecycle changes and issuance share the target identity lock.
+GRANT UPDATE(state,password_hash,credential_version) ON identities TO lg_identity;
+
+CREATE FUNCTION identity_state_change(admin_id uuid,admin_digest text,target_id uuid,command text,attempt uuid)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $identity$
+DECLARE allowed boolean := false;
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('identity:'||target_id::text,0));
+ IF admin_id<>target_id AND command IN ('lock','unlock','disable') AND EXISTS (
+  SELECT FROM clients WHERE id=admin_id AND key_digest=admin_digest AND active AND role='admin'
+ ) THEN
+  UPDATE identities i SET state=CASE command WHEN 'lock' THEN 'locked' WHEN 'unlock' THEN 'active' ELSE 'disabled' END,
+   credential_version=i.credential_version+1
+  WHERE i.client_id=target_id AND EXISTS(SELECT FROM clients c WHERE c.id=target_id AND c.role='operator')
+   AND ((command='lock' AND i.state='active') OR (command='unlock' AND i.state='locked')
+      OR (command='disable' AND i.state IN ('active','locked')));
+  allowed := FOUND;
+  IF allowed THEN
+   UPDATE sessions SET revoked_at=clock_timestamp() WHERE client_id=target_id AND revoked_at IS NULL;
+   PERFORM identity_evidence(target_id,attempt,'identity_state_target',true);
+  END IF;
+ END IF;
+ PERFORM identity_evidence(admin_id,attempt,CASE WHEN command IN ('lock','unlock','disable') THEN 'identity_'||command ELSE 'identity_state_invalid' END,allowed);
+ RETURN allowed;
+END $identity$;
+ALTER FUNCTION identity_state_change(uuid,text,uuid,text,uuid) OWNER TO lg_identity;
+REVOKE ALL ON FUNCTION identity_state_change(uuid,text,uuid,text,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION identity_state_change(uuid,text,uuid,text,uuid) TO lg_api;
+
+-- Trusted API verifies the old password outside the lock. Recheck the
+-- exact session and observed version under lock before changing anything.
+CREATE FUNCTION identity_rotate(digest text,observed_version bigint,new_encoded text,attempt uuid)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $identity$
+DECLARE principal uuid; allowed boolean := false;
+BEGIN
+ SELECT s.client_id INTO principal FROM sessions s WHERE s.token_digest=digest;
+ IF principal IS NOT NULL THEN
+  PERFORM pg_advisory_xact_lock(hashtextextended('identity:'||principal::text,0));
+  UPDATE identities i SET password_hash=new_encoded,credential_version=i.credential_version+1
+   WHERE i.client_id=principal AND i.credential_version=observed_version
+   AND EXISTS(SELECT FROM identity_session(digest) v WHERE v.actor=principal);
+  allowed := FOUND;
+  IF allowed THEN
+   UPDATE sessions SET revoked_at=clock_timestamp() WHERE client_id=principal AND revoked_at IS NULL;
+  END IF;
+ END IF;
+ PERFORM identity_evidence(principal,attempt,'password_rotate',allowed);
+ RETURN allowed;
+END $identity$;
+ALTER FUNCTION identity_rotate(text,bigint,text,uuid) OWNER TO lg_identity;
+REVOKE ALL ON FUNCTION identity_rotate(text,bigint,text,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION identity_rotate(text,bigint,text,uuid) TO lg_api;
+
+CREATE FUNCTION identity_rotation_lookup(digest text)
+RETURNS TABLE(encoded text,version bigint)
+LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $identity$
+ SELECT i.password_hash,i.credential_version FROM identity_session(digest) v
+ JOIN identities i ON i.client_id=v.actor
+$identity$;
+ALTER FUNCTION identity_rotation_lookup(text) OWNER TO lg_identity;
+REVOKE ALL ON FUNCTION identity_rotation_lookup(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION identity_rotation_lookup(text) TO lg_api;
 
 INSERT INTO schema_versions VALUES(6);
 COMMIT;
