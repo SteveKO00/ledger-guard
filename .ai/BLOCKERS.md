@@ -28,3 +28,6 @@ ref was created at verified dev and is unused. No delete-ref action exposed.
 CI 52293089376 infrastructure job 161721171832 failed gitops-test; ledger
 failure independently traced to SQLSTATE 42702. Verify unchanged infra gate
 on the repaired head; no waiver. Local execution remains unverified.
+
+Both hosted gates passed at 4bffe76; prior K3s readiness timeout did not
+reproduce. New regression changes require exact-head CI.

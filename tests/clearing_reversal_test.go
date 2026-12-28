@@ -17,9 +17,16 @@ func TestClearingReversal(t *testing.T) {
 	a, b := base+first+"/reverse/"+original+"/", base+second+"/reverse/"+original+"/"
 	f.call("POST", a+"request", f.key, "", inverse).want(t, 202, "PENDING")
 	f.call("POST", b+"request", f.key, "", inverse).want(t, 202, "PENDING")
-	f.call("POST", a+"approve", admin.key, "", inverse).want(t, 200, "POSTED")
-	f.call("POST", a+"approve", admin.key, "", inverse).want(t, 200, "POSTED")
-	f.call("POST", b+"approve", admin.key, "", inverse).want(t, 409, "CONFLICT")
+	results := concurrent(2, func(i int) response {
+		return f.call("POST", []string{a, b}[i]+"approve", admin.key, "", inverse)
+	})
+	winner := 0
+	if results[0].status != 200 {
+		winner = 1
+	}
+	results[winner].want(t, 200, "POSTED")
+	results[1-winner].want(t, 409, "CONFLICT")
+	f.call("POST", []string{a, b}[winner]+"approve", admin.key, "", inverse).want(t, 200, "POSTED")
 	f.expect(t, 1000000, "SELECT balance FROM accounts WHERE id=$1", f.a)
 	f.expect(t, 1, "SELECT count(*) FROM clearing_reversals WHERE original=$1", original)
 	f.expect(t, 4, "SELECT count(*) FROM entries WHERE batch IN ($1,$2,$3)", original, first, second)

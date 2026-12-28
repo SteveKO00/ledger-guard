@@ -39,3 +39,8 @@ approvals. A fixed 30/minute per-actor clearing budget bounds new commands;
 completed matching replays bypass it. Daily checks include approved clearing
 batches using approval audit timestamps, not request creation. New CI pending;
 separate day-check and recovery regressions remain required.
+
+Regression slice adds competing reversal approvals, insufficient funds,
+frozen/unfrozen wallet version invalidation, maker lock/unlock, outbox
+permission failure rollback, closed-day approval timestamp evidence and
+restore replay of compensated clearing. Hosted validation pending.

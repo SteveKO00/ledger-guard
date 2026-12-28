@@ -136,3 +136,11 @@ posting, HTTP and reversal tests exercise the repaired branch. Infrastructure
 job 161721171832 also failed gitops-test; no gate waived. New CI pending.
 Next verify both jobs, then add day-check, rollback, stale/funds/frozen,
 concurrent reversal and recovery regressions.
+
+CI 52294956204 PASS at 4bffe76, ledger 161727409456 and infrastructure
+161727409682. K3s timeout did not reproduce; underlying cause unknown.
+Added funds/frozen/stale maker and atomic outbox rollback regressions,
+concurrent competing reversal approvals, closed-day approval timestamp
+fixture and restore drill covering clearing state and reversal replay.
+New CI pending. Next review results and remaining authorization, audit,
+contract and recovery risks before merge. Local execution remains blocked.

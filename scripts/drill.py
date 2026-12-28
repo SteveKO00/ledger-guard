@@ -1,4 +1,5 @@
 """Synthetic pg.sh fixture only. Keep the original database available for comparison."""
+import hashlib
 import http.client
 import json
 import os
@@ -30,7 +31,11 @@ def state(db):
         "SELECT * FROM identities ORDER BY client_id",
         "SELECT * FROM sessions ORDER BY token_digest",
         "SELECT * FROM wallet_requests ORDER BY id",
-        "SELECT * FROM wallet_reviews ORDER BY request_id")]
+        "SELECT * FROM wallet_reviews ORDER BY request_id",
+        "SELECT * FROM clearing_requests ORDER BY id",
+        "SELECT * FROM clearing_reviews ORDER BY request_id",
+        "SELECT * FROM clearing_reversals ORDER BY original",
+        "SELECT * FROM clearing_budget ORDER BY actor")]
 
 
 @contextmanager
@@ -75,12 +80,14 @@ def post(key, amount, status, replay=False):
         conn.close()
 
 
-def auth(method, path, status, payload=None, token=None):
+def auth(method, path, status, payload=None, token=None, key=None):
     conn = http.client.HTTPConnection("127.0.0.1", 8080, timeout=5)
     try:
         headers = {"Content-Type": "application/json"}
         if token is not None:
             headers["Authorization"] = "Bearer " + token
+        if key is not None:
+            headers["X-API-Key"] = key
         conn.request(method, path, json.dumps(payload) if payload is not None else "", headers)
         response = conn.getresponse()
         assert response.status == status, response.status
@@ -104,6 +111,19 @@ with api():
     registered = auth("POST", "/v1/auth/register", 201, credentials)
     old_token = auth("POST", "/v1/auth/login", 200, credentials)["session_token"]
     auth("GET", "/v1/transfers", 200, token=old_token)
+    admin_key = uuid4().hex + uuid4().hex
+    admin_digest = hashlib.sha256(admin_key.encode()).hexdigest()
+    sql("ledger", "INSERT INTO clients VALUES('" + str(uuid4()) + "','" +
+        admin_digest + "','admin',true)")
+    original, compensation = str(uuid4()), str(uuid4())
+    base = "/v1/clearing/" + registered["account_id"] + "/"
+    deposit = dict(direction="deposit", amount_vnd="100")
+    inverse = dict(direction="withdrawal", amount_vnd="100")
+    auth("POST", base + original + "/request", 202, deposit, token=old_token)
+    auth("POST", base + original + "/approve", 200, deposit, key=admin_key)
+    reverse = base + compensation + "/reverse/" + original + "/"
+    auth("POST", reverse + "request", 202, inverse, token=old_token)
+    auth("POST", reverse + "approve", 200, inverse, key=admin_key)
     before = state("ledger")
     cutoff = monotonic()
     run("pg_dump", "-Fc", "-f", str(path), "ledger")
@@ -134,10 +154,14 @@ with api():
     fresh_token = auth("POST", "/v1/auth/login", 200, credentials)["session_token"]
     auth("GET", "/v1/transfers", 200, token=fresh_token)
     assert sql("ledger", "SELECT count(*) FROM accounts WHERE id=\x27" + registered["account_id"] + "\x27 AND balance=0") == "1"
+    assert auth("POST", reverse + "approve", 200, inverse, key=admin_key)["code"] == "POSTED"
+    assert sql("ledger", "SELECT count(*) FROM clearing_reversals") == "1"
+    assert sql("ledger", "SELECT count(*) FROM entries WHERE batch IN (SELECT id FROM clearing_requests)") == "4"
+    assert state("ledger")[:5] == before[:5]
     assert post(str(uuid4()), 1, 201)["transfer_id"] != first["transfer_id"]
     recovered = monotonic()
     assert sql("ledger", "SELECT count(*) FROM drift") == "0"
     assert sql("ledger", "SELECT count(*) FROM transfers") == "2"
     assert sql("ledger", "SELECT string_agg(balance::text, ',' ORDER BY balance) FROM accounts") == "0,300001,799999"
 print(f"SQL={verified-incident:.3f}s ready={ready-incident:.3f}s fresh_write={recovered-incident:.3f}s "
-      f"snapshot_age_at_fault={incident-cutoff:.3f}s lost=1_freeze restored_sessions_revoked=1 bytes={path.stat().st_size} drift=0")
+      f"snapshot_age_at_fault={incident-cutoff:.3f}s lost=1_freeze restored_sessions_revoked=1 clearing_reversal_replay=1 bytes={path.stat().st_size} drift=0")
