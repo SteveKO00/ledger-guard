@@ -3,3 +3,8 @@
 #35 closed, #36 merged at ca9d64f; dev CI 52208444349 PASS.
 #37 credential primitives and proposed ADR published as WIP. No new CI result yet.
 Migration 006 schema WIP added; runtime authentication remains disabled.
+
+CI 52216082006 passed at 9a9d9d8. Restricted registration, lookup,
+session issue/validation/logout routines and regression test added as WIP.
+No HTTP routes yet. Next implement bounded login admission and adapter/HTTP,
+then lifecycle and exact credential rechecks. New head CI pending.

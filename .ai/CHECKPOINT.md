@@ -16,3 +16,8 @@ make test; inspect exact-head hosted CI and review before merge.
 Migration 006 schema, embedding, lab bootstrap and privilege regression test
 added after the credential primitives. Runtime access deliberately denied
 until restricted identity routines are implemented. Tests not yet verified.
+
+CI 52216082006 passed at 9a9d9d8. Restricted registration, lookup,
+session issue/validation/logout routines and regression test added as WIP.
+No HTTP routes yet. Next implement bounded login admission and adapter/HTTP,
+then lifecycle and exact credential rechecks. New head CI pending.

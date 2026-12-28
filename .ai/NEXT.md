@@ -8,3 +8,8 @@ Do not merge WIP. Continue #9 after verified closure.
 
 Next: restricted identity routines, atomic registration and session issuance,
 then exact credential authorization and HTTP endpoints. Verify migration tests.
+
+CI 52216082006 passed at 9a9d9d8. Restricted registration, lookup,
+session issue/validation/logout routines and regression test added as WIP.
+No HTTP routes yet. Next implement bounded login admission and adapter/HTTP,
+then lifecycle and exact credential rechecks. New head CI pending.
