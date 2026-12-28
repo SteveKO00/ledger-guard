@@ -31,3 +31,6 @@ on the repaired head; no waiver. Local execution remains unverified.
 
 Both hosted gates passed at 4bffe76; prior K3s readiness timeout did not
 reproduce. New regression changes require exact-head CI.
+
+CI 52298577755 ledger failed shared historical date isolation; infra passed.
+Recovery drill skipped by failed test gate. Recheck both on repaired head.

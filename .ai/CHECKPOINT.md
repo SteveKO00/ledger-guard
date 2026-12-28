@@ -152,3 +152,10 @@ concurrent competing reversal approvals, closed-day approval timestamp
 fixture and restore drill covering clearing state and reversal replay.
 New CI pending. Next review results and remaining authorization, audit,
 contract and recovery risks before merge. Local execution remains blocked.
+
+CI 52298577755 FAIL at ae056fc: infrastructure 161739461269 passed;
+ledger 161739461877 failed TestDayCheck because TestClearingDay inserted
+an additional approved posting on its shared historical fixture date
+2001-01-02. Isolate clearing fixture on 2002-01-02; retain both exact
+assertions and all CI gates. Other ledger tests reported no failures;
+recovery drill was not reached. New exact-head CI required before review.

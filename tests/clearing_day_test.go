@@ -8,7 +8,7 @@ import (
 func TestClearingDay(t *testing.T) {
 	f, admin := setup(t), setup(t)
 	f.exec(t, "UPDATE clients SET role='admin' WHERE id=$1", admin.actor)
-	const day = "2001-01-02"
+	const day = "2002-01-02"
 	worker := open(t, "lg_worker")
 	var before, after int64
 	check(t, worker.QueryRow("SELECT postings FROM check_day($1::date)", day).Scan(&before))
@@ -16,9 +16,9 @@ func TestClearingDay(t *testing.T) {
 	tx, err := f.db.Begin()
 	check(t, err)
 	defer tx.Rollback()
-	_, err = tx.Exec("INSERT INTO clearing_requests(id,wallet,maker,maker_version,wallet_version,direction,amount,created_at,expires_at) VALUES($1,$2,$3,0,0,'deposit',123,'2001-01-01 23:59:00+00','2001-01-02 00:14:00+00')", id, f.a, f.actor)
+	_, err = tx.Exec("INSERT INTO clearing_requests(id,wallet,maker,maker_version,wallet_version,direction,amount,created_at,expires_at) VALUES($1,$2,$3,0,0,'deposit',123,'2002-01-01 23:59:00+00','2002-01-02 00:14:00+00')", id, f.a, f.actor)
 	check(t, err)
-	_, err = tx.Exec("INSERT INTO audit_events VALUES($1,'2001-01-02 00:01:00+00',jsonb_build_object('schema_version',1,'event_id',$1::uuid,'occurred_at','2001-01-02T00:01:00Z','request_id',$2::uuid,'actor_ref',$3::text,'action','clearing_approve','outcome','ALLOWED','reason_code','POSTED','policy_version','clearing-v1'))", event, ledger.ID(), ledger.Digest(admin.actor)[:24])
+	_, err = tx.Exec("INSERT INTO audit_events VALUES($1,'2002-01-02 00:01:00+00',jsonb_build_object('schema_version',1,'event_id',$1::uuid,'occurred_at','2002-01-02T00:01:00Z','request_id',$2::uuid,'actor_ref',$3::text,'action','clearing_approve','outcome','ALLOWED','reason_code','POSTED','policy_version','clearing-v1'))", event, ledger.ID(), ledger.Digest(admin.actor)[:24])
 	check(t, err)
 	_, err = tx.Exec("INSERT INTO clearing_reviews VALUES($1,$2,true,$3)", id, admin.actor, event)
 	check(t, err)

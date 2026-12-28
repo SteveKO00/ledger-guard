@@ -48,3 +48,7 @@ Verify issue number via canonical issue URL before constructing a feature ref.
 
 #39: PL/pgSQL parameter names can collide with ON CONFLICT column names.
 Use ON CONFLICT ON CONSTRAINT with the explicit primary key name.
+
+#39: Closed-day tests share a database and append-only records; assign
+separate historical fixture dates rather than deleting evidence or weakening
+aggregate assertions.
