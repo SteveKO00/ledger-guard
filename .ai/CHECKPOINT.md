@@ -12,3 +12,7 @@ No unpublished edits from connector writes. Next inspect scripts/pg.sh,
 migrations/005.sql, internal/adapters and transport, then implement identity
 migration and authorization boundary. Run gofmt, go vet, make demo and
 make test; inspect exact-head hosted CI and review before merge.
+
+Migration 006 schema, embedding, lab bootstrap and privilege regression test
+added after the credential primitives. Runtime access deliberately denied
+until restricted identity routines are implemented. Tests not yet verified.
