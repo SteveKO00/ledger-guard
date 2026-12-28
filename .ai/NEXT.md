@@ -1,1 +1,105 @@
-Verify #35. Follow #9 with identity lifecycle and simulated clearing.
+# Next · #37
+
+Implement migration 006 and persistence, then registration/login/logout,
+rotation and account lifecycle. Recheck sessions after wallet locks and
+before replay; preserve legacy keys. Add bounded pre-auth admission and
+negative integration tests. Run gofmt, go vet, make demo test and hosted CI.
+Do not merge WIP. Continue #9 after verified closure.
+
+Next: restricted identity routines, atomic registration and session issuance,
+then exact credential authorization and HTTP endpoints. Verify migration tests.
+
+CI 52216082006 passed at 9a9d9d8. Restricted registration, lookup,
+session issue/validation/logout routines and regression test added as WIP.
+No HTTP routes yet. Next implement bounded login admission and adapter/HTTP,
+then lifecycle and exact credential rechecks. New head CI pending.
+
+CI 52219337017 at 4ada185 failed in make demo: migration 006 SQL syntax
+error near '$' (job 161481300747). Infrastructure passed; later ledger
+steps skipped. Repaired six dollar-quoted routine bodies using named
+$identity$ delimiters. New exact-head CI pending; do not merge. Next verify
+both jobs, then implement HTTP admission and authentication handlers.
+
+CI 52221972190 PASS at f52bfac (SQL quoting fixed). Added WIP HTTP
+registration/login/logout, bounded shared pre-auth admission, dummy KDF
+and HTTP regression tests. Bearer token not accepted by financial routes
+until exact credential integration. New CI pending; no merge. Next:
+account lifecycle, rotation, session/legacy authorization and negative tests.
+
+CI 52224153252 PASS at 177b6fb. Added lifecycle persistence routines and
+regression test: lock/unlock/disable, session revocation, password rotation,
+shared identity lock and correlated admin/target audit. New CI pending.
+Next expose lifecycle HTTP routes with old-password verification and then
+integrate exact session authorization into financial routes. No WIP merge.
+
+CI 52225069885 PASS at b63d41c. Added HTTP password change and admin
+lock/unlock/disable, bounded admission, strict JSON and end-to-end lifecycle
+regression. Registration returns client_id. Exact-head CI pending; no merge.
+Next integrate session credential checks in financial routes, then test
+revocation during wallet lock waits, ownership, expiry and replay.
+
+CI 52229031834 PASS at 1bb7fc7. Added explicit Bearer/legacy credential
+selection, session identity lock after wallet locks, transfer/reverse,
+history/detail authorization and HTTP regression. Exact-head CI pending.
+Next integrate wallet controls/summary, prevent stale maker approval after
+identity state transitions, test concurrent revocation and expiry. Browser
+transport and final gates remain open. No WIP merge.
+
+CI 52233821006 PASS at 9b6938f; both ledger and infrastructure passed.
+Added wallet control and summary exact credential rechecks, maker version
+binding and stale request regression. Migration 005 unchanged; 006 replaces
+wallet_control. New CI pending. Next concurrency/expiry security tests,
+browser transport, contract alignment and final gates. No WIP merge.
+
+CI 52234644437 PASS at 2b47b33; ledger and infrastructure both passed.
+Added deterministic wallet-blocking regression for logout before new/replay,
+expiry before replay and rotation before reversal. Asserts denial, no new
+posting/idempotency, matched audit/outbox and zero drift. New CI pending.
+Next browser transport, API contract, security review and final gates.
+
+CI 52235429531 PASS at c5ac3d9. Added browser cookie login and shared
+cookie authentication with exact loopback origin/custom-header write guard,
+HttpOnly, SameSite Strict, TLS Secure flag, logout/rotation clearing and
+regression tests. New CI pending. Next contract alignment and final review.
+
+CI 52236838649 FAIL at 9b077b6. Ledger job 161536991958 passed demo/test
+but gosec G124 flagged conditional Secure on browser cookie. Set Secure
+unconditionally and assert on issuance and clearing. No scanner suppression.
+Infrastructure job 161536991664 failed after Argo application creation;
+log shows no specific reconciliation error before cleanup. Root cause not
+established; rerun unchanged gate on new head. Both jobs required.
+Next verify CI, investigate GitOps if repeat failure, then API contract.
+
+CI 52248140932 PASS at 37a5382 (both jobs). Updated OpenAPI identity and
+summary routes, authentication schemes, README and threat model. New CI
+pending. Final review still requires recovery/identity evidence, browser
+reset UX, admission residuals, contract validation and exact-head gates.
+No merge until acceptance and review are satisfied.
+
+CI 52255070799 PASS at 1b956be. Added fixed 4096-bucket login name admission
+(8/minute), before lookup/KDF, with quota and privilege regression tests.
+New CI pending. Next browser reset, recovery evidence, contract validation
+and final review. No WIP merge.
+
+CI 52259279277 PASS at c90d749. Added browser session reset with guarded
+revocation and cookie clearing, HTTP regression, and extended restore drill
+with identity/session comparison, offline session revocation and fresh login.
+New CI pending. Next verify both jobs, contract and final acceptance review.
+
+CI 52266052726 PASS at 35d3256 (ledger 161631234896, infrastructure
+161631235318). Recovery log: SQL 0.306s, ready 0.381s, fresh write 0.621s,
+snapshot age 0.064s, one restored session revoked, drift 0. Contract review
+found malformed YAML from JS replacement expansion of $' in username regex.
+Repaired components and added CI YAML/reference/route checks. New head CI
+required; no merge yet. Full OpenAPI semantic validator not run. No reviews
+present at inspected PR head. Recheck exact head/base and acceptance next.
+
+Acceptance review: 9374e86, CI 52267549997 passed both hosted jobs,
+including the contract checker and recovery drill (SQL 0.244s, ready 0.315s,
+fresh write 0.535s, snapshot age 0.057s, one restored session revoked,
+drift 0). Branch was 17 ahead/0 behind dev ca9d64f; clean mergeability.
+No independent review submitted; no self-approval. Branch metadata says
+unprotected; detailed rules API unavailable. Local gates remain BLOCKED;
+hosted demo/test/security/infra evidence available. Ready for exact-head
+merge-gate recheck after this documentation commit. Keep #37 open until
+verified dev push; #9 and #8 remain open. Next Phase 9.2 from verified dev.

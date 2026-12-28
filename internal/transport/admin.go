@@ -20,12 +20,12 @@ func (s *Server) summary(w http.ResponseWriter, r *http.Request) {
 	defer c()
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "application/json")
-	actor, role, e := s.Store.Authenticate(ctx, r.Header.Get("X-API-Key"))
+	actor, role, credential, e := s.requestCredential(ctx, r)
 	if e != nil && !errors.Is(e, sql.ErrNoRows) {
 		w.WriteHeader(503)
 		return
 	}
-	if len(r.Header.Values("X-API-Key")) != 1 || e != nil || (role != "admin" && role != "auditor") {
+	if e != nil || (role != "admin" && role != "auditor") {
 		if s.Store.Reject(ctx, actor, "summary", "FORBIDDEN") != nil {
 			w.WriteHeader(503)
 			return
@@ -34,8 +34,33 @@ func (s *Server) summary(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`{"code":"FORBIDDEN"}`))
 		return
 	}
+	tx, err := s.Store.DB.BeginTx(ctx, nil)
+	if err != nil {
+		w.WriteHeader(503)
+		return
+	}
+	defer tx.Rollback()
+	var allowed bool
+	if err = tx.QueryRowContext(ctx, "SELECT coalesce(credential_role($1,$2) IN ('admin','auditor'),false)", actor, credential).Scan(&allowed); err != nil {
+		w.WriteHeader(503)
+		return
+	}
+	if !allowed {
+		_ = tx.Rollback()
+		if s.Store.Reject(ctx, actor, "summary", "FORBIDDEN") != nil {
+			w.WriteHeader(503)
+			return
+		}
+		w.WriteHeader(403)
+		_, _ = w.Write([]byte("{\"code\":\"FORBIDDEN\"}"))
+		return
+	}
 	var n, backlog, drift int64
-	if s.Store.DB.QueryRowContext(ctx, "SELECT (SELECT count(*) FROM transfers),(SELECT count(*) FROM outbox WHERE sent_at IS NULL),(SELECT count(*) FROM drift)").Scan(&n, &backlog, &drift) != nil {
+	if tx.QueryRowContext(ctx, "SELECT (SELECT count(*) FROM transfers),(SELECT count(*) FROM outbox WHERE sent_at IS NULL),(SELECT count(*) FROM drift)").Scan(&n, &backlog, &drift) != nil {
+		w.WriteHeader(503)
+		return
+	}
+	if err = tx.Commit(); err != nil {
 		w.WriteHeader(503)
 		return
 	}

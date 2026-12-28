@@ -30,3 +30,20 @@ The cluster owner, host and bootstrap process are trusted.
 These are study mappings. No certification or compliance claim. Keep JWT,
 mTLS and multi-party approval behind explicit integration tests. Never expose
 this lab on a public port or reuse the emulator credentials.
+
+## Identity and sessions (#37)
+
+|Risk|Control|Regression evidence|Residual exposure|
+|---|---|---|---|
+|Password guessing|PBKDF2-SHA256, random salts, dummy verification, shared admission and bounded KDF slots|TestIdentityHTTP|Global budget can deny legitimate users; registration conflict reveals availability; per-identity ingress limit pending|
+|Stolen or stale session|Digest storage, absolute expiry, lifecycle revocation, exact credential recheck under identity lock|TestSessionFinancial, TestSessionRevocationWhileWaiting, TestLifecycleHTTP|Active stolen token usable until revocation or expiry; trusted host|
+|CSRF and token disclosure|Secure HttpOnly SameSite Strict cookie, exact loopback origin and custom header on writes, no CORS opt-in|TestBrowserAuthentication|XSS and hostile local services remain threats; no shared deployment|
+|Privilege escalation|Fixed operator registration, legacy admin state changes, maker version binding|TestSessionControls, TestIdentityLifecycle|Privileged provisioning and DB owner trusted|
+|Audit failure|Atomic lifecycle evidence and outbox; generic errors|TestIdentityRoutines|Saturated pre-auth requests do not produce individual durable audit events|
+
+Security review must verify recovery of identity state, session invalidation
+and maker-version evidence. No production readiness or compliance claim.
+
+Login name admission adds eight attempts/minute per fixed hash bucket before
+KDF; TestIdentityNameBudget covers quota, isolation and direct reset denial.
+Bucket collisions and boundary bursts remain residual risks.

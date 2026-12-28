@@ -25,13 +25,13 @@ type HistoryPage struct {
 // No records leave the process until the access audit and its outbox commit.
 func (s *Store) History(ctx context.Context, actor, digest, cursor string) (HistoryPage, error) {
 	var empty HistoryPage
-	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead})
+	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return empty, err
 	}
 	defer tx.Rollback()
 	var active bool
-	err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT FROM clients WHERE id=$1 AND active AND key_digest=$2 AND role IN ('operator','admin'))", actor, digest).Scan(&active)
+	err = tx.QueryRowContext(ctx, "SELECT coalesce(credential_role($1,$2) IN ('operator','admin'),false)", actor, digest).Scan(&active)
 	if err != nil {
 		return empty, err
 	}

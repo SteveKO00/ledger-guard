@@ -20,8 +20,9 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - run: sudo apt-get update && sudo apt-get install -y postgresql postgresql-client
+      - run: sudo apt-get update && sudo apt-get install -y postgresql postgresql-client python3-yaml
       - run: test -z "$(gofmt -l .)" && go vet ./...
+      - run: /usr/bin/python3 scripts/check_contract.py
       - run: make demo && make test
       - run: make emulator && make chaos && make reconcile
       - run: make tools && make security

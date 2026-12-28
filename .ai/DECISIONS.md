@@ -23,3 +23,10 @@ favored in-process settlement. ADR 006 lists conditions for a new trial.
 Use a scoped keyset cursor and mandatory read audit for history.
 Use closed UTC intervals and record current drift separately.
 Bind reviews to wallet, direction, request UUID and control version.
+
+#37 proposed: standard-library PBKDF2-SHA256 and opaque random sessions,
+PostgreSQL digest storage. No runtime integration yet. See ADR 009.
+
+#37 implemented: PBKDF2, opaque digest sessions, credential-version binding,
+fixed admission buckets and guarded Secure cookies. Restore revokes tokens
+before startup. Shared deployment remains out of scope.

@@ -65,3 +65,20 @@ and size the audit backlog before shared deployment. Revert the route and
 retain evidence for rollback.
 
 Wallet state changes require a second identity. See [ADR 008](docs/adr/008-wallet-controls.md).
+
+## Identity authorization (#37, WIP)
+
+Transfer and reversal handlers accept one explicit API key or Bearer token.
+Session digest is namespaced internally and checked after wallet locks.
+Identity lifecycle shares the session principal advisory lock. History and
+detail check the same credential before returning scoped data. Legacy keys
+remain supported for legacy clients. Wallet controls and summary use exact credential rechecks; this is not a shared or production deployment.
+
+Wallet control requests bind the maker credential version in addition to
+wallet control version. A lock/unlock or password change invalidates an
+unreviewed request. A fresh request is allowed. Admin summary rechecks
+exact credential in the read transaction; no role elevation on registration.
+
+Browser mode uses an HttpOnly SameSite Strict cookie with an exact
+loopback origin and custom header for writes. Secure is always set; HTTP cookie use requires browser support for the
+localhost exception. The HTTP server is a local lab only. No CORS or proxy trust is added.

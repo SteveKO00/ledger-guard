@@ -16,3 +16,6 @@ var DayChecks string
 
 //go:embed 005.sql
 var WalletControls string
+
+//go:embed 006.sql
+var Identity string

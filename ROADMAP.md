@@ -45,3 +45,20 @@ and ML until P0/P1 gates pass and a measured need exists.
 First #9 implementation slice: #31 audited, paginated source-owner history.
 Second #9 slice: #33 closed-day evidence. See [ADR 007](docs/adr/007-day-checks.md).
 Third #9 slice: #35 maker-checker for wallet controls, see [ADR 008](docs/adr/008-wallet-controls.md).
+
+## Phase 9 · Fintech business completion
+
+Parent #9 remains open. Baseline: #35 closed, #36 merged at ca9d64f,
+dev push CI 52208444349 passed. #8 lab tag remains open.
+
+|Phase|Priority|Issue|Gate|
+|---|---|---|---|
+|9.1 Identity and sessions|P0|#37 (acceptance review; merge pending)|Registration, login, logout, rotation, role/ownership checks, lifecycle, pre-auth limits, audit and security regression|
+|9.2 Simulated clearing|P0|Pending|Atomic balanced deposit/withdrawal, approval, idempotency, reversal and reconciliation|
+|9.3 Fraud and risk|P1|Pending|Explainable rules, velocity, review queue, freeze workflow and false-positive tests|
+|9.4 Automated reconciliation|P1|Pending|UTC cutoff, late commits, retry, immutable observations and escalation|
+|9.5 Admin dashboard|P1|Pending|Role-scoped approvals, risk, audit, reconciliation and health|
+|9.6 Customer wallet|P1|Pending|Responsive browser workflows backed by actual lab API and PostgreSQL|
+|9.7 End-to-end validation|P0|Pending|Security, concurrency, recovery, financial integrity, supply chain and reproducible demo|
+
+No production claims. No new infrastructure without measured need.

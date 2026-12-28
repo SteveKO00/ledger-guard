@@ -36,3 +36,12 @@ permanent. T3 classified known transient SQS codes before the general 4xx
 rule. T4 reran both outage cases on the emulator. SQL confirmed zero pending
 events, no missing projections and zero drift. Times are relative stages.
 This was a controlled drill. Retain a regression test for the backlog.
+
+## Identity restore (#37)
+
+Stop API writers before restoring a private snapshot. Compare identity,
+session and approval records without printing their contents. Before
+reopening access, revoke all restored unrevoked sessions using the audited
+identity_logout routine as the trusted database owner. Reconcile password
+rotation and lock/disable changes after the snapshot against trusted evidence;
+if unavailable keep access closed. Run make drill in the disposable lab.

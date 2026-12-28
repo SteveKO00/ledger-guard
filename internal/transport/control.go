@@ -23,8 +23,7 @@ func (s *Server) control(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(status)
 		_ = json.NewEncoder(w).Encode(ledger.Result{Code: code})
 	}
-	key := r.Header.Get("X-API-Key")
-	actor, _, err := s.Store.Authenticate(ctx, key)
+	actor, _, credential, err := s.requestCredential(ctx, r)
 	reject := func(status int, code string) {
 		if s.Store.Reject(ctx, actor, "wallet_control", code) != nil {
 			send(503, "UNAVAILABLE")
@@ -32,7 +31,7 @@ func (s *Server) control(w http.ResponseWriter, r *http.Request) {
 		}
 		send(status, code)
 	}
-	if errors.Is(err, sql.ErrNoRows) || len(r.Header.Values("X-API-Key")) != 1 {
+	if errors.Is(err, sql.ErrNoRows) {
 		reject(401, "UNAUTHORIZED")
 		return
 	}
@@ -49,7 +48,7 @@ func (s *Server) control(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var code string
-	err = s.Store.DB.QueryRowContext(ctx, "SELECT wallet_control($1,$2,$3,$4,$5,$6,$7)", actor, ledger.Digest(key), wallet, id, action == "freeze", decision, ref).Scan(&code)
+	err = s.Store.DB.QueryRowContext(ctx, "SELECT wallet_control($1,$2,$3,$4,$5,$6,$7)", actor, credential, wallet, id, action == "freeze", decision, ref).Scan(&code)
 	if err != nil {
 		s.Store.AuditFailures.Add(1)
 		send(503, "UNAVAILABLE")

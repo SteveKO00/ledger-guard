@@ -27,6 +27,12 @@ type Server struct {
 func (s *Server) Mux() http.Handler {
 	m := http.NewServeMux()
 	m.HandleFunc("GET /admin", s.dashboard)
+	m.HandleFunc("POST /v1/auth/register", s.identityHTTP)
+	m.HandleFunc("POST /v1/auth/login", s.identityHTTP)
+	m.HandleFunc("POST /v1/auth/logout", s.identityHTTP)
+	m.HandleFunc("POST /v1/auth/reset", s.identityHTTP)
+	m.HandleFunc("POST /v1/auth/password", s.identityLifecycle)
+	m.HandleFunc("POST /v1/admin/identities/{client}/{command}", s.identityLifecycle)
 	m.HandleFunc("POST /v1/wallets/{wallet}/{action}/{request}/{decision}", s.control)
 	m.HandleFunc("GET /v1/admin/summary", s.summary)
 	m.HandleFunc("GET /v1/transfers", s.api)
@@ -115,7 +121,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(v)
 	}
 	fail := func() { send(503, ledger.Result{Code: "UNAVAILABLE"}) }
-	actor, role, err := s.Store.Authenticate(ctx, r.Header.Get("X-API-Key"))
+	actor, role, credential, err := s.requestCredential(ctx, r)
 	reject := func(n int, reason string) {
 		if s.Store.Reject(ctx, actor, r.Method, reason) != nil {
 			fail()
@@ -123,7 +129,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 		}
 		send(n, ledger.Result{Code: reason})
 	}
-	if errors.Is(err, sql.ErrNoRows) || len(r.Header.Values("X-API-Key")) != 1 {
+	if errors.Is(err, sql.ErrNoRows) {
 		reject(401, "UNAUTHORIZED")
 		return
 	}
@@ -139,7 +145,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 			reject(400, "INVALID_REQUEST")
 			return
 		}
-		page, err := s.Store.History(ctx, actor, ledger.Digest(r.Header.Get("X-API-Key")), cursor)
+		page, err := s.Store.History(ctx, actor, credential, cursor)
 		if errors.Is(err, sql.ErrNoRows) {
 			reject(403, "FORBIDDEN")
 			return
@@ -156,7 +162,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == http.MethodGet {
-		t, e := s.Store.Lookup(ctx, actor, id)
+		t, e := s.Store.LookupAuthorized(ctx, actor, credential, id)
 		if errors.Is(e, sql.ErrNoRows) {
 			reject(403, "FORBIDDEN")
 			return
@@ -193,7 +199,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 		reject(400, "INVALID_REQUEST")
 		return
 	}
-	reply, e := s.Store.Apply(ctx, actor, ledger.Digest(r.Header.Get("X-API-Key")), key, t, id)
+	reply, e := s.Store.Apply(ctx, actor, credential, key, t, id)
 	if e != nil {
 		fail()
 		return
