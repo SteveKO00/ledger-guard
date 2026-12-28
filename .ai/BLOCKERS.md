@@ -43,3 +43,6 @@ scheduled; late-event handling and review remain open.
 
 New scanner and review SQL require hosted CI. Full-history cyclic scan cost
 and latency under load unmeasured; row limit is not a database work bound.
+
+Risk HTTP integration pending exact-head CI. Recovery and scan performance
+not verified; owner must initiate a freeze request in current workflow.

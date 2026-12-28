@@ -28,3 +28,10 @@ matching same-reviewer replay is a no-op, conflicting disposition denied.
 No wallet mutation. Row limit bounds processed sources, not query work;
 full-history scan cost and backlog latency must be measured. HTTP and freeze
 linkage remain pending. Stop worker lane to roll back observation; retain data.
+
+HTTP slice: admin/auditor list at most 20 observations per page, exact
+credential checked with mandatory audit in one SQL call. Admin-only review
+and immutable alert-to-freeze-request link. Link requires escalated review,
+same wallet and existing owner-made freeze instruction; does not create or
+approve it. Existing wallet_control remains authoritative. This deliberately
+requires owner participation; admin-initiated investigation freeze is deferred.

@@ -141,5 +141,76 @@ END $risk$;
 ALTER FUNCTION risk_review(uuid,text,uuid,text,uuid) OWNER TO lg_risk;
 REVOKE ALL ON FUNCTION risk_review(uuid,text,uuid,text,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION risk_review(uuid,text,uuid,text,uuid) TO lg_api;
+-- Return bounded pages only after exact credential verification and audit.
+CREATE INDEX risk_alert_page ON risk_alerts(observed_at DESC,id DESC);
+CREATE FUNCTION risk_list(actor uuid,credential text,cursor_id uuid,attempt uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $risk$
+DECLARE result jsonb; role_name text; eid uuid:=gen_random_uuid(); stamp timestamptz; evidence jsonb;
+BEGIN
+ role_name:=credential_role(actor,credential);
+ IF role_name IN ('admin','auditor') THEN
+   WITH page AS (
+    SELECT a.id,a.source_kind,a.source_id,a.wallet,a.score,a.high_value,a.velocity,
+     a.policy_version,a.observed_at,v.disposition
+    FROM risk_alerts a LEFT JOIN risk_reviews v ON v.alert_id=a.id
+    WHERE cursor_id IS NULL OR (a.observed_at,a.id)<(SELECT x.observed_at,x.id FROM risk_alerts x WHERE x.id=cursor_id)
+    ORDER BY a.observed_at DESC,a.id DESC LIMIT 21
+   ), items AS (SELECT * FROM page ORDER BY observed_at DESC,id DESC LIMIT 20)
+   SELECT jsonb_build_object('code','OK','items',coalesce(jsonb_agg(to_jsonb(items) ORDER BY observed_at DESC,id DESC),'[]'::jsonb),
+      'next_cursor',CASE WHEN (SELECT count(*) FROM page)>20 THEN (SELECT id FROM items ORDER BY observed_at,id LIMIT 1) END)
+   INTO result FROM items;
+ ELSE result:=jsonb_build_object('code','FORBIDDEN'); END IF;
+ stamp:=clock_timestamp();
+ evidence:=jsonb_build_object('schema_version',1,'event_id',eid,'occurred_at',stamp,
+ 'request_id',attempt,'actor_ref',left(encode(sha256(convert_to(actor::text,'UTF8')),'hex'),24),
+ 'action','risk_list','outcome',CASE WHEN result->>'code'='OK' THEN 'ALLOWED' ELSE 'DENIED' END,
+ 'reason_code',result->>'code','policy_version','risk-lab-v1');
+ INSERT INTO audit_events VALUES(eid,stamp,evidence);
+ INSERT INTO outbox(event_id,target,kind,payload) VALUES(eid,'s3','AuditRecorded',evidence);
+ RETURN result;
+END $risk$;
+ALTER FUNCTION risk_list(uuid,text,uuid,uuid) OWNER TO lg_risk;
+REVOKE ALL ON FUNCTION risk_list(uuid,text,uuid,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION risk_list(uuid,text,uuid,uuid) TO lg_api;
+
+-- Link an escalated alert to an existing owner-made freeze request.
+-- Never create or approve a freeze from the risk role.
+CREATE TABLE risk_freeze_links (
+ alert_id uuid PRIMARY KEY REFERENCES risk_reviews(alert_id),
+ request_id uuid NOT NULL UNIQUE REFERENCES wallet_requests(id),
+ linked_by uuid NOT NULL REFERENCES clients,
+ event_id uuid NOT NULL UNIQUE REFERENCES audit_events DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TRIGGER risk_freeze_links_locked BEFORE UPDATE OR DELETE ON risk_freeze_links
+ FOR EACH ROW EXECUTE FUNCTION immutable();
+GRANT SELECT,INSERT ON risk_freeze_links TO lg_risk;
+GRANT SELECT ON wallet_requests TO lg_risk;
+CREATE FUNCTION risk_link_freeze(actor uuid,credential text,aid uuid,rid uuid,attempt uuid)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $risk$
+DECLARE result text:='FORBIDDEN'; eid uuid:=gen_random_uuid(); stamp timestamptz; evidence jsonb;
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('risk-review:'||aid::text,0));
+ IF credential_role(actor,credential)='admin' AND EXISTS(
+   SELECT FROM risk_alerts a JOIN risk_reviews v ON v.alert_id=a.id
+   JOIN wallet_requests w ON w.wallet=a.wallet AND w.desired
+   WHERE a.id=aid AND v.disposition='escalate' AND w.id=rid AND actor<>w.maker
+ ) THEN
+   INSERT INTO risk_freeze_links VALUES(aid,rid,actor,eid) ON CONFLICT DO NOTHING;
+   IF FOUND THEN result:='LINKED';
+   ELSIF EXISTS(SELECT FROM risk_freeze_links WHERE alert_id=aid AND request_id=rid AND linked_by=actor)
+   THEN RETURN 'LINKED'; ELSE result:='CONFLICT'; END IF;
+ END IF;
+ stamp:=clock_timestamp();
+ evidence:=jsonb_build_object('schema_version',1,'event_id',eid,'occurred_at',stamp,
+ 'request_id',attempt,'actor_ref',left(encode(sha256(convert_to(actor::text,'UTF8')),'hex'),24),
+ 'action','risk_link_freeze','outcome',CASE WHEN result='LINKED' THEN 'ALLOWED' ELSE 'DENIED' END,
+ 'reason_code',result,'policy_version','risk-lab-v1');
+ INSERT INTO audit_events VALUES(eid,stamp,evidence);
+ INSERT INTO outbox(event_id,target,kind,payload) VALUES(eid,'s3','AuditRecorded',evidence);
+ RETURN result;
+END $risk$;
+ALTER FUNCTION risk_link_freeze(uuid,text,uuid,uuid,uuid) OWNER TO lg_risk;
+REVOKE ALL ON FUNCTION risk_link_freeze(uuid,text,uuid,uuid,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION risk_link_freeze(uuid,text,uuid,uuid,uuid) TO lg_api;
 INSERT INTO schema_versions VALUES(8);
 COMMIT;

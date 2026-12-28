@@ -107,6 +107,43 @@ paths:
         '403': {description: Forbidden transition}
         '429': {description: Admission budget exhausted}
         '503': {description: Unavailable}
+  /v1/admin/risk:
+    get:
+      summary: Admin or auditor lists up to 20 risk observations
+      parameters:
+        - {in: query, name: cursor, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Risk observations and nullable next cursor}
+        '400': {description: Invalid query}
+        '401': {description: Invalid credential}
+        '403': {description: Forbidden}
+        '503': {description: Unavailable}
+  /v1/admin/risk/{alert}/review/{decision}:
+    post:
+      summary: Admin records immutable risk disposition; empty body
+      parameters:
+        - {in: path, name: alert, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: decision, required: true, schema: {type: string, enum: [false_positive, escalate]}}
+      responses:
+        '200': {description: Reviewed}
+        '400': {description: Invalid request}
+        '401': {description: Invalid credential}
+        '403': {description: Forbidden}
+        '409': {description: Conflicting review}
+        '503': {description: Unavailable}
+  /v1/admin/risk/{alert}/freeze/{request}:
+    post:
+      summary: Link escalated alert to an existing maker freeze request without approving it
+      parameters:
+        - {in: path, name: alert, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: request, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Linked}
+        '400': {description: Invalid request}
+        '401': {description: Invalid credential}
+        '403': {description: Forbidden}
+        '409': {description: Conflicting link}
+        '503': {description: Unavailable}
   /v1/admin/summary:
     get:
       summary: Admin or auditor summary

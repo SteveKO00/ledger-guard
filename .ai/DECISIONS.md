@@ -39,3 +39,6 @@ rules, immutable alerts. Review before any existing maker-checker freeze.
 
 #41: cyclic durable cursor revisits late event-time sources; append distinct
 score observations rather than rewriting alerts or earlier review decisions.
+
+#41: link escalated alerts to existing owner-made freeze requests; risk
+role has no wallet write permission. Admin approval remains separate.

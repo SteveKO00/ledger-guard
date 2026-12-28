@@ -175,3 +175,11 @@ atomic audit. Regression covers late event, review replay/conflict, no freeze.
 New CI pending. Full scan cost is not bounded by row limit; measure backlog
 and query plan. HTTP review/list, freeze linkage, recovery and audit tests
 remain open. No automatic financial mutations.
+
+CI 52343471123 PASS at f94231a: ledger 161892501992, infra 161892501331.
+Added credential-rechecked admin/auditor risk listing (20 items, keyset),
+admin review and immutable escalated-alert link to existing owner-made
+freeze request; link does not create/approve freeze. Existing wallet
+maker-checker remains authoritative. HTTP routes, contract, concurrent
+review, permission and audit regression added. New CI pending. Next
+validate pagination, conflict and rollback, recovery and scan performance.
