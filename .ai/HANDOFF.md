@@ -39,3 +39,4 @@ Use a fresh checkout of feature/7-microservices-lab. Verify the head against
 quarantine. Keep the experiment off dev. ADR 006 contains the comparison.
 Check #31 for owner-scoped history. Keep #9 open for remaining workflows.
 Run make reconcile and TestDayCheck. Preserve all failed observations.
+Check TestWalletControls and TestWalletAuthority before enabling controls.

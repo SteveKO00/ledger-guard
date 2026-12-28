@@ -1,1 +1,1 @@
-Verify #33, then define maker-checker separation before enabling freeze.
+Verify #35. Follow #9 with identity lifecycle and simulated clearing.

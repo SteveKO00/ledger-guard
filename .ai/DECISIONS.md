@@ -22,3 +22,4 @@ Keep Argo CD operations limited to the marker namespace.
 favored in-process settlement. ADR 006 lists conditions for a new trial.
 Use a scoped keyset cursor and mandatory read audit for history.
 Use closed UTC intervals and record current drift separately.
+Bind reviews to wallet, direction, request UUID and control version.

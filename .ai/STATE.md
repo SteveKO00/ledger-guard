@@ -1,1 +1,1 @@
-#31 merged via #32. #33 under verification. Keep #9 open.
+#33 closed. #35 wallet controls under verification.

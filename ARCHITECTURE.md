@@ -63,3 +63,5 @@ currently own. A successful read writes an audit and S3 outbox event before
 returning data. Reads remain outside the POST budget. Benchmark the query
 and size the audit backlog before shared deployment. Revert the route and
 retain evidence for rollback.
+
+Wallet state changes require a second identity. See [ADR 008](docs/adr/008-wallet-controls.md).

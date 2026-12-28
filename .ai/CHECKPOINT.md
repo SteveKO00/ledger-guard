@@ -1,10 +1,10 @@
-# Wallet workflows · #9 / #33
+# Wallet workflows · #9 / #35
 
-#31 PR #32 c1e6a2d passed 52147175087 and merged at fae806e.
-Check #31 for verified push evidence. #8 awaits a tag on c06a7e8.
-feature/33-day-close integrates dev fae806e. Check #33 for exact head, PR
-and CI. Migration 004 and close-day cover yesterday UTC, not scheduled.
-Local git diff --check PASS. Local Go, Docker and PostgreSQL BLOCKED.
-No pending branch edits on publication. Require both hosted jobs.
-Next git status -sb, git fetch origin dev, make demo test chaos reconcile.
-Read ADR 007 before restore. Follow #9 with maker-checker for freeze.
+#33 closed via #34 at ab37587. Push 52148401274 PASS. #8 still needs a
+verified lab tag at c06a7e8. feature/35-wallet-controls from ab37587.
+See #35 for published SHA, PR and CI. Migration 005, HTTP routes, seed
+admin, role and race tests. No pending edits on this branch at publication.
+git diff --check PASS. Local compiler, Docker and PostgreSQL BLOCKED.
+Verify both hosted jobs, current dev and review threads before merge.
+Next git fetch origin dev, git status -sb, make demo test chaos.
+Use ADR 008 for restore and rollback. Keep #9 open for remaining workflows.
