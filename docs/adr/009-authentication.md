@@ -95,3 +95,6 @@ localhost exception or direct TLS. Do not relax Secure for other browsers. No fo
 no raw token in JSON. Logout and rotation clear cookie. Existing cookie
 must be removed before a new login; expired cookie can be cleared locally
 via browser site data (future UI should expose a safe reset workflow).
+
+Contract and threat model updated after Secure-cookie CI passed. Recovery,
+per-identity admission, browser reset and final review remain open.

@@ -77,3 +77,9 @@ Infrastructure job 161536991664 failed after Argo application creation;
 log shows no specific reconciliation error before cleanup. Root cause not
 established; rerun unchanged gate on new head. Both jobs required.
 Next verify CI, investigate GitOps if repeat failure, then API contract.
+
+CI 52248140932 PASS at 37a5382 (both jobs). Updated OpenAPI identity and
+summary routes, authentication schemes, README and threat model. New CI
+pending. Final review still requires recovery/identity evidence, browser
+reset UX, admission residuals, contract validation and exact-head gates.
+No merge until acceptance and review are satisfied.

@@ -1,7 +1,117 @@
 openapi: 3.1.0
 info: {title: Ledger Guard, version: 1.0.0}
-security: [{clientKey: []}]
+security: [{clientKey: []}, {bearerSession: []}, {browserSession: []}]
+# Exactly one mechanism; cookie writes require Origin and X-LG-Browser: 1.
 paths:
+  /v1/auth/register:
+    post:
+      security: []
+      summary: Register an operator identity and zero-balance wallet
+      requestBody: {$ref: '#/components/requestBodies/credentials'}
+      responses:
+        '201':
+          description: Registered
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, client_id, account_id]
+                properties:
+                  code: {const: REGISTERED}
+                  client_id: {type: string, format: uuid}
+                  account_id: {type: string, format: uuid}
+        '400': {description: Invalid credentials payload}
+        '403': {description: Browser origin or cookie rejected}
+        '409': {description: Registration rejected}
+        '429': {description: Admission budget exhausted}
+        '503': {description: Unavailable}
+  /v1/auth/login:
+    post:
+      security: []
+      summary: Issue a one-hour revocable session
+      description: Browser mode requires exact loopback Origin and X-LG-Browser header. No existing session cookie.
+      parameters: [{$ref: '#/components/parameters/browser'}]
+      requestBody: {$ref: '#/components/requestBodies/credentials'}
+      responses:
+        '200':
+          description: Bearer token in JSON or browser cookie with Secure, HttpOnly and SameSite Strict
+          headers:
+            Set-Cookie: {schema: {type: string}, description: Present only in browser mode}
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - {type: object, required: [code, session_token, token_type], additionalProperties: false, properties: {code: {const: LOGGED_IN}, session_token: {type: string, pattern: '^[0-9a-f]{64}$'}, token_type: {const: Bearer}}}
+                  - {type: object, required: [code], additionalProperties: false, properties: {code: {const: LOGGED_IN}}}
+        '400': {description: Invalid credentials payload}
+        '401': {description: Generic authentication denial}
+        '403': {description: Browser origin or cookie rejected}
+        '429': {description: Admission budget exhausted}
+        '503': {description: Unavailable}
+  /v1/auth/logout:
+    post:
+      security: [{bearerSession: []}, {browserSession: []}]
+      summary: Revoke the submitted session; empty body
+      parameters: [{$ref: '#/components/parameters/browser'}]
+      responses:
+        '200': {description: LOGGED_OUT; clears browser cookie}
+        '400': {description: Unexpected query or API key}
+        '401': {description: Invalid credential or browser guard failure}
+        '429': {description: Admission budget exhausted}
+        '503': {description: Unavailable}
+  /v1/auth/password:
+    post:
+      security: [{bearerSession: []}, {browserSession: []}]
+      summary: Verify old password, rotate credential and revoke all sessions
+      parameters: [{$ref: '#/components/parameters/browser'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [old_password, new_password]
+              properties:
+                old_password: {$ref: '#/components/schemas/password'}
+                new_password: {$ref: '#/components/schemas/password'}
+      responses:
+        '200': {description: PASSWORD_CHANGED; clears browser cookie}
+        '400': {description: Invalid input}
+        '401': {description: Authentication denied}
+        '429': {description: Admission budget exhausted}
+        '503': {description: Unavailable}
+  /v1/admin/identities/{client}/{command}:
+    post:
+      security: [{clientKey: []}]
+      summary: Legacy admin locks, unlocks or permanently disables an operator identity; empty body
+      parameters:
+        - {in: path, name: client, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: command, required: true, schema: {type: string, enum: [lock, unlock, disable]}}
+      responses:
+        '200': {description: STATE_CHANGED}
+        '400': {description: Invalid request}
+        '401': {description: Invalid credential}
+        '403': {description: Forbidden transition}
+        '429': {description: Admission budget exhausted}
+        '503': {description: Unavailable}
+  /v1/admin/summary:
+    get:
+      summary: Admin or auditor summary
+      responses:
+        '200':
+          description: Current counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [transfers, backlog, drift]
+                properties:
+                  transfers: {type: integer, minimum: 0}
+                  backlog: {type: integer, minimum: 0}
+                  drift: {type: integer, minimum: 0}
+        '403': {description: Access denied}
+        '503': {description: Unavailable}
   /v1/wallets/{wallet}/{action}/{request}/{decision}:
     post:
       summary: Request or independently review a wallet freeze change with an empty body
@@ -40,7 +150,7 @@ paths:
       responses:
         '201': {description: Posted with transfer_id}
         '400': {description: Invalid transfer or key}
-        '401': {description: Invalid API key}
+        '401': {description: Invalid credential}
         '403': {description: Forbidden or business denial including LIMIT_EXCEEDED}
         '409': {description: Idempotency conflict}
         '429': {description: Rate limited with Retry-After}
@@ -60,6 +170,27 @@ paths:
 components:
   securitySchemes:
     clientKey: {type: apiKey, name: X-API-Key, in: header}
+    bearerSession: {type: http, scheme: bearer}
+    browserSession: {type: apiKey, name: lg_session, in: cookie}
+  schemas:
+    password: {type: string, minLength: 15, maxLength: 1024, writeOnly: true, description: Maximum 1024 UTF-8 bytes}
+  requestBodies:
+    credentials:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [username, password]
+            properties:
+              username: {type: string, pattern: '^[a-z0-9_]{3,64}
+  parameters:
+    browser: {in: header, name: X-LG-Browser, schema: {type: string, const: '1'}, description: Required with exact Origin for browser login and cookie writes}
+    key: {in: header, name: Idempotency-Key, required: true, schema: {type: string, minLength: 1, maxLength: 128}}
+    id: {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+}
+              password: {$ref: '#/components/schemas/password'}
   parameters:
     key: {in: header, name: Idempotency-Key, required: true, schema: {type: string, minLength: 1, maxLength: 128}}
     id: {in: path, name: id, required: true, schema: {type: string, format: uuid}}

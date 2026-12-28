@@ -12,3 +12,7 @@ Local fetch, compiler and test execution not verified for #37; hosted CI pending
 CI 52236838649 infrastructure GitOps reconciliation failed without a
 specific diagnostic after application creation. Retry unchanged test on
 new head and investigate if repeated; not waived.
+
+CI 52248140932 passed both jobs at 37a5382 without changing GitOps.
+Prior infrastructure failure did not reproduce; root cause remains unknown.
+Local gates remain unverified.

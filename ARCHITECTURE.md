@@ -72,8 +72,7 @@ Transfer and reversal handlers accept one explicit API key or Bearer token.
 Session digest is namespaced internally and checked after wallet locks.
 Identity lifecycle shares the session principal advisory lock. History and
 detail check the same credential before returning scoped data. Legacy keys
-remain supported for legacy clients. Wallet controls and summary integration
-remain pending; this is not a shared or production deployment.
+remain supported for legacy clients. Wallet controls and summary use exact credential rechecks; this is not a shared or production deployment.
 
 Wallet control requests bind the maker credential version in addition to
 wallet control version. A lock/unlock or password change invalidates an
