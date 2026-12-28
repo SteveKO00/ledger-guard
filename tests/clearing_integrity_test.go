@@ -70,3 +70,17 @@ func TestClearingStaleMaker(t *testing.T) {
 	f.expect(t, 0, "SELECT count(*) FROM clearing_reviews WHERE request_id=$1", id)
 	f.expect(t, 1000000, "SELECT balance FROM accounts WHERE id=$1", f.a)
 }
+
+func TestClearingExpired(t *testing.T) {
+	f, admin := setup(t), setup(t)
+	f.exec(t, "UPDATE clients SET role='admin' WHERE id=$1", admin.actor)
+	id := ledger.ID()
+	f.exec(t, "INSERT INTO clearing_requests(id,wallet,maker,maker_version,wallet_version,direction,amount,created_at,expires_at) VALUES($1,$2,$3,0,0,'deposit',100,clock_timestamp()-interval '20 minutes',clock_timestamp()-interval '5 minutes')", id, f.a, f.actor)
+	path := "/v1/clearing/" + f.a + "/" + id + "/"
+	body := `{"direction":"deposit","amount_vnd":"100"}`
+	f.call("POST", path+"request", f.key, "", body).want(t, 409, "STALE")
+	f.call("POST", path+"approve", admin.key, "", body).want(t, 409, "STALE")
+	f.expect(t, 0, "SELECT count(*) FROM clearing_reviews WHERE request_id=$1", id)
+	f.expect(t, 0, "SELECT count(*) FROM entries WHERE batch=$1", id)
+	f.expect(t, 1000000, "SELECT balance FROM accounts WHERE id=$1", f.a)
+}

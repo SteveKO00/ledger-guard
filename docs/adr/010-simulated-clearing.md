@@ -44,3 +44,8 @@ Regression slice adds competing reversal approvals, insufficient funds,
 frozen/unfrozen wallet version invalidation, maker lock/unlock, outbox
 permission failure rollback, closed-day approval timestamp evidence and
 restore replay of compensated clearing. Hosted validation pending.
+
+Hosted recovery at f4004c8 (52305168470): SQL 0.309s, ready 0.382s,
+fresh write 0.824s, snapshot age 0.061s, reversal replay=1, drift=0.
+Single disposable fixture, not a production SLO. Final review requires
+expiry recheck after maker lock acquisition; regression added. New CI pending.

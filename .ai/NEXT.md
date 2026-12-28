@@ -151,3 +151,12 @@ an additional approved posting on its shared historical fixture date
 2001-01-02. Isolate clearing fixture on 2002-01-02; retain both exact
 assertions and all CI gates. Other ledger tests reported no failures;
 recovery drill was not reached. New exact-head CI required before review.
+
+CI 52305168470 PASS at f4004c8: ledger 161761606129, infrastructure
+161761606706. Recovery SQL 0.309s, ready 0.382s, fresh write 0.824s,
+snapshot age 0.061s, clearing reversal replay=1, restored sessions revoked=1,
+drift=0. Final review found expiry sampled before potentially blocking maker
+identity lock. Recheck wall clock after maker version check; add expired
+instruction regression. New CI required. No merge until verified. Remaining
+risks: lab fixed quota, raw API role trusted, shared deployment out of scope;
+local checkout and independent review unavailable.

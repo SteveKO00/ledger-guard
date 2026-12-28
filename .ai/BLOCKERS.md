@@ -34,3 +34,6 @@ reproduce. New regression changes require exact-head CI.
 
 CI 52298577755 ledger failed shared historical date isolation; infra passed.
 Recovery drill skipped by failed test gate. Recheck both on repaired head.
+
+CI 52305168470 passed both jobs including recovery. New expiry correction
+requires exact-head CI; local execution remains unverified.

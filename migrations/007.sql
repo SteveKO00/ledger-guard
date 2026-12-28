@@ -162,8 +162,9 @@ BEGIN
    IF v.request_id IS NOT NULL THEN
      IF v.checker=actor AND v.approved=(decision='approve') THEN result:=CASE WHEN v.approved THEN 'POSTED' ELSE 'REJECTED' END;
      ELSE result:='CONFLICT'; END IF;
-   ELSIF q.expires_at<=stamp OR a.owner_id<>q.maker OR a.frozen OR a.control_version<>q.wallet_version
+   ELSIF a.owner_id<>q.maker OR a.frozen OR a.control_version<>q.wallet_version
      OR control_maker_version(q.maker) IS DISTINCT FROM q.maker_version THEN result:='STALE';
+   ELSIF q.expires_at<=clock_timestamp() THEN result:='STALE';
    ELSIF decision='reject' THEN
      INSERT INTO clearing_reviews VALUES(rid,actor,false,eid);
      result:='REJECTED';
