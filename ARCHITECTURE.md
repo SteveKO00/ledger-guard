@@ -79,3 +79,7 @@ Wallet control requests bind the maker credential version in addition to
 wallet control version. A lock/unlock or password change invalidates an
 unreviewed request. A fresh request is allowed. Admin summary rechecks
 exact credential in the read transaction; no role elevation on registration.
+
+Browser mode uses an HttpOnly SameSite Strict cookie with an exact
+loopback origin and custom header for writes. TLS sets Secure; the current
+HTTP server is a local lab only. No CORS or proxy trust is added.

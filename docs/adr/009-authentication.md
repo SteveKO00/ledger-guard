@@ -86,3 +86,11 @@ rotation, or observe actual session expiry before releasing the wallet.
 Assert denial before posting or replay, unchanged balances and idempotency,
 and paired denial audit/outbox. No timing-based assumption about reaching
 wallet lock; expiry uses a short synthetic session lifetime.
+
+Browser mode: send X-LG-Browser: 1 and exact Origin for login and cookie
+writes. Only localhost:8080 or 127.0.0.1:8080 are allowed. HttpOnly,
+SameSite Strict, host-only cookie, Secure on direct TLS; HTTP is loopback
+lab only. No forwarded header trust, no CORS opt-in. Cookie login returns
+no raw token in JSON. Logout and rotation clear cookie. Existing cookie
+must be removed before a new login; expired cookie can be cleared locally
+via browser site data (future UI should expose a safe reset workflow).

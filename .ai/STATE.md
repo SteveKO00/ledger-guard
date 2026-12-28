@@ -51,3 +51,8 @@ Added deterministic wallet-blocking regression for logout before new/replay,
 expiry before replay and rotation before reversal. Asserts denial, no new
 posting/idempotency, matched audit/outbox and zero drift. New CI pending.
 Next browser transport, API contract, security review and final gates.
+
+CI 52235429531 PASS at c5ac3d9. Added browser cookie login and shared
+cookie authentication with exact loopback origin/custom-header write guard,
+HttpOnly, SameSite Strict, TLS Secure flag, logout/rotation clearing and
+regression tests. New CI pending. Next contract alignment and final review.

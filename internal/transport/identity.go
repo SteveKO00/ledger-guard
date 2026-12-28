@@ -111,13 +111,12 @@ func (s *Server) identityHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if action == "logout" {
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1))
-		header := r.Header.Get("Authorization")
-		if err != nil || len(body) != 0 || len(r.Header.Values("Authorization")) != 1 || !strings.HasPrefix(header, "Bearer ") {
+		if err != nil || len(body) != 0 {
 			reject(401, "UNAUTHORIZED")
 			return
 		}
-		digest, err := identity.SessionDigest(strings.TrimPrefix(header, "Bearer "))
-		if err != nil {
+		digest, cookie, ok := sessionCredential(r)
+		if !ok {
 			reject(401, "UNAUTHORIZED")
 			return
 		}
@@ -129,11 +128,19 @@ func (s *Server) identityHTTP(w http.ResponseWriter, r *http.Request) {
 			code(401, "UNAUTHORIZED")
 			return
 		}
+		if cookie {
+			writeBrowserCookie(w, r, "")
+		}
 		code(200, "LOGGED_OUT")
 		return
 	}
 	if len(r.Header.Values("Authorization")) != 0 {
 		reject(400, "INVALID_REQUEST")
+		return
+	}
+	browser := len(r.Header.Values("X-LG-Browser")) != 0
+	if (browser && !browserOrigin(r)) || len(browserCookies(r)) != 0 || (len(r.Header.Values("Origin")) != 0 && !browser) {
+		reject(403, "FORBIDDEN")
 		return
 	}
 	name, password, ok := parseCredentials(w, r)
@@ -186,6 +193,11 @@ func (s *Server) identityHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if !allowed {
 		code(401, "UNAUTHORIZED")
+		return
+	}
+	if browser {
+		writeBrowserCookie(w, r, token)
+		code(200, "LOGGED_IN")
 		return
 	}
 	send(200, map[string]string{"code": "LOGGED_IN", "session_token": token, "token_type": "Bearer"})

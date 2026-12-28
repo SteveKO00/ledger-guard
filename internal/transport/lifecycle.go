@@ -10,7 +10,6 @@ import (
 	"github.com/SteveKO00/ledger-guard/internal/ledger"
 	"io"
 	"net/http"
-	"strings"
 	"time"
 )
 
@@ -71,7 +70,7 @@ func (s *Server) identityLifecycle(w http.ResponseWriter, r *http.Request) {
 			reject(400, "INVALID_REQUEST")
 			return
 		}
-		if len(r.Header.Values("Authorization")) != 0 || len(r.Header.Values("X-API-Key")) != 1 {
+		if len(r.Header.Values("Authorization")) != 0 || len(r.Header.Values("X-API-Key")) != 1 || len(browserCookies(r)) != 0 {
 			reject(401, "UNAUTHORIZED")
 			return
 		}
@@ -100,13 +99,8 @@ func (s *Server) identityLifecycle(w http.ResponseWriter, r *http.Request) {
 		send(200, "STATE_CHANGED")
 		return
 	}
-	header := r.Header.Get("Authorization")
-	if len(r.Header.Values("X-API-Key")) != 0 || len(r.Header.Values("Authorization")) != 1 || !strings.HasPrefix(header, "Bearer ") {
-		reject(401, "UNAUTHORIZED")
-		return
-	}
-	digest, err := identity.SessionDigest(strings.TrimPrefix(header, "Bearer "))
-	if err != nil {
+	digest, cookie, ok := sessionCredential(r)
+	if !ok {
 		reject(401, "UNAUTHORIZED")
 		return
 	}
@@ -118,7 +112,7 @@ func (s *Server) identityLifecycle(w http.ResponseWriter, r *http.Request) {
 	}
 	var encoded string
 	var version int64
-	err = s.Store.DB.QueryRowContext(ctx, "SELECT * FROM identity_rotation_lookup($1)", digest).Scan(&encoded, &version)
+	err := s.Store.DB.QueryRowContext(ctx, "SELECT * FROM identity_rotation_lookup($1)", digest).Scan(&encoded, &version)
 	if errors.Is(err, sql.ErrNoRows) {
 		reject(401, "UNAUTHORIZED")
 		return
@@ -143,6 +137,9 @@ func (s *Server) identityLifecycle(w http.ResponseWriter, r *http.Request) {
 	if !allowed {
 		send(401, "UNAUTHORIZED")
 		return
+	}
+	if cookie {
+		writeBrowserCookie(w, r, "")
 	}
 	send(200, "PASSWORD_CHANGED")
 }
