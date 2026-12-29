@@ -21,6 +21,17 @@ func TestRiskInvestigation(t *testing.T) {
 	check(t, f.db.QueryRow("SELECT id FROM risk_alerts WHERE source_id=$1", p.result.ID).Scan(&aid))
 	base := "/v1/admin/risk/" + aid
 	f.call("POST", base+"/review/escalate", maker.key, "", "").want(t, 200, "REVIEWED")
+	stale := base + "/investigation/" + ledger.ID() + "/"
+	f.call("POST", stale+"request", maker.key, "", "").want(t, 202, "PENDING")
+	old := maker.key
+	maker.key = ledger.Secret()
+	f.exec(t, "UPDATE clients SET key_digest=$1 WHERE id=$2", ledger.Digest(maker.key), maker.actor)
+	f.call("POST", stale+"approve", checker.key, "", "").want(t, 409, "STALE")
+	f.exec(t, "UPDATE clients SET key_digest=$1 WHERE id=$2", ledger.Digest(old), maker.actor)
+	maker.key = old
+	f.call("POST", stale+"request", maker.key, "", "").want(t, 409, "STALE")
+	f.call("POST", stale+"approve", checker.key, "", "").want(t, 409, "STALE")
+	f.expect(t, 0, "SELECT count(*) FROM accounts WHERE id=$1 AND frozen", f.a)
 	rid := ledger.ID()
 	path := base + "/investigation/" + rid + "/"
 	f.call("POST", path+"request", maker.key, "", "").want(t, 202, "PENDING")

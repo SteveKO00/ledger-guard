@@ -212,11 +212,25 @@ END $risk$;
 ALTER FUNCTION risk_link_freeze(uuid,text,uuid,uuid,uuid) OWNER TO lg_risk;
 REVOKE ALL ON FUNCTION risk_link_freeze(uuid,text,uuid,uuid,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION risk_link_freeze(uuid,text,uuid,uuid,uuid) TO lg_api;
+-- Monotonic admin authority epoch invalidates pending instructions even
+-- when a previous key, role or active flag is subsequently restored.
+ALTER TABLE clients ADD COLUMN investigation_epoch bigint NOT NULL DEFAULT 0;
+CREATE FUNCTION bump_investigation_epoch() RETURNS trigger
+LANGUAGE plpgsql SET search_path=pg_catalog,public,pg_temp AS $risk$
+BEGIN
+ IF (NEW.key_digest,NEW.role,NEW.active) IS DISTINCT FROM (OLD.key_digest,OLD.role,OLD.active) THEN
+   NEW.investigation_epoch:=OLD.investigation_epoch+1;
+ END IF;
+ RETURN NEW;
+END $risk$;
+CREATE TRIGGER investigation_epoch BEFORE UPDATE OF key_digest,role,active ON clients
+ FOR EACH ROW EXECUTE FUNCTION bump_investigation_epoch();
 CREATE TABLE investigation_requests (
  id uuid PRIMARY KEY, alert_id uuid NOT NULL REFERENCES risk_reviews(alert_id),
  wallet uuid NOT NULL REFERENCES accounts, maker uuid NOT NULL REFERENCES clients,
  version bigint NOT NULL, expires_at timestamptz NOT NULL,
- event_id uuid NOT NULL UNIQUE REFERENCES audit_events DEFERRABLE INITIALLY DEFERRED
+ event_id uuid NOT NULL UNIQUE REFERENCES audit_events DEFERRABLE INITIALLY DEFERRED,
+ maker_epoch bigint NOT NULL CHECK(maker_epoch>=0)
 );
 CREATE TABLE investigation_reviews (
  request_id uuid PRIMARY KEY REFERENCES investigation_requests,
@@ -233,10 +247,25 @@ GRANT SELECT ON accounts,clients,risk_alerts,risk_reviews,investigation_requests
 GRANT UPDATE(frozen) ON accounts TO lg_investigation;
 GRANT INSERT ON investigation_requests,investigation_reviews,audit_events,outbox TO lg_investigation;
 GRANT EXECUTE ON FUNCTION credential_role(uuid,text) TO lg_investigation;
+-- Admin identities in this lab use legacy keys only. Lock the client row
+-- against key/role/active updates for the entire decision transaction.
+CREATE FUNCTION investigation_admin_epoch(principal uuid, supplied text DEFAULT NULL)
+RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $risk$
+DECLARE epoch bigint;
+BEGIN
+ SELECT c.investigation_epoch INTO epoch FROM clients c
+ WHERE c.id=principal AND c.active AND c.role='admin'
+ AND (supplied IS NULL OR c.key_digest=supplied)
+ AND NOT EXISTS(SELECT FROM identities i WHERE i.client_id=c.id)
+ FOR SHARE OF c;
+ RETURN epoch;
+END $risk$;
+REVOKE ALL ON FUNCTION investigation_admin_epoch(uuid,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION investigation_admin_epoch(uuid,text) TO lg_investigation;
 CREATE FUNCTION investigation_control(actor uuid,credential text,aid uuid,rid uuid,decision text,attempt uuid)
 RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $risk$
 DECLARE a accounts%ROWTYPE; q investigation_requests%ROWTYPE; v investigation_reviews%ROWTYPE;
- wid uuid; result text:='FORBIDDEN'; eid uuid:=gen_random_uuid(); stamp timestamptz; evidence jsonb;
+ wid uuid; actor_epoch bigint; result text:='FORBIDDEN'; eid uuid:=gen_random_uuid(); stamp timestamptz; evidence jsonb;
 BEGIN
  IF actor IS NULL OR aid IS NULL OR rid IS NULL OR attempt IS NULL OR decision IS NULL
  OR decision NOT IN ('request','approve','reject') THEN RAISE EXCEPTION 'invalid investigation'; END IF;
@@ -246,23 +275,29 @@ BEGIN
  SELECT * INTO a FROM accounts WHERE id=wid FOR UPDATE;
  SELECT * INTO q FROM investigation_requests WHERE id=rid;
  SELECT * INTO v FROM investigation_reviews WHERE request_id=rid;
- IF wid IS NOT NULL AND credential_role(actor,credential)='admin' THEN
+ -- Acquire client locks in UUID order to avoid cross-wallet maker/checker inversion.
+ IF decision<>'request' AND q.maker IS NOT NULL AND q.maker<actor THEN
+   PERFORM investigation_admin_epoch(q.maker);
+ END IF;
+ IF credential IS NOT NULL THEN actor_epoch:=investigation_admin_epoch(actor,credential); END IF;
+ IF wid IS NOT NULL AND actor_epoch IS NOT NULL AND credential_role(actor,credential)='admin' THEN
    IF decision='request' THEN
      IF q.id IS NOT NULL THEN
        IF (q.alert_id,q.wallet,q.maker) IS DISTINCT FROM (aid,wid,actor) THEN result:='CONFLICT';
        ELSIF v.request_id IS NOT NULL THEN result:=CASE WHEN v.approved THEN 'APPROVED' ELSE 'REJECTED' END;
-       ELSIF a.frozen OR q.version<>a.control_version OR q.expires_at<=clock_timestamp() THEN result:='STALE';
+       ELSIF a.frozen OR q.version<>a.control_version OR q.maker_epoch<>actor_epoch OR q.expires_at<=clock_timestamp() THEN result:='STALE';
        ELSE result:='PENDING'; END IF;
      ELSIF NOT a.frozen THEN
-       INSERT INTO investigation_requests VALUES(rid,aid,wid,actor,a.control_version,clock_timestamp()+interval '15 minutes',eid);
+       INSERT INTO investigation_requests VALUES(rid,aid,wid,actor,a.control_version,clock_timestamp()+interval '15 minutes',eid,actor_epoch);
        result:='PENDING';
      END IF;
    ELSIF q.alert_id=aid AND q.wallet=wid AND actor<>q.maker THEN
      IF v.request_id IS NOT NULL THEN
        IF v.checker=actor AND v.approved=(decision='approve') THEN result:=CASE WHEN v.approved THEN 'APPROVED' ELSE 'REJECTED' END;
        ELSE result:='CONFLICT'; END IF;
-     ELSIF a.frozen OR q.version<>a.control_version OR q.expires_at<=clock_timestamp()
-       OR NOT EXISTS(SELECT FROM clients WHERE id=q.maker AND active AND role='admin') THEN result:='STALE';
+     ELSIF a.frozen OR q.version<>a.control_version
+       OR investigation_admin_epoch(q.maker) IS DISTINCT FROM q.maker_epoch THEN result:='STALE';
+     ELSIF q.expires_at<=clock_timestamp() THEN result:='STALE';
      ELSE
        INSERT INTO investigation_reviews VALUES(rid,actor,decision='approve',eid);
        IF decision='approve' THEN

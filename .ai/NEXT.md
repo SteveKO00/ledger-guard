@@ -196,3 +196,13 @@ HTTP/OpenAPI route, pagination, concurrent approval and rollback regression.
 Extended restore drill with actual clearing risk observation and review replay.
 New CI pending. Scan performance benchmark and final review still open;
 admin maker legacy credential rotation/version binding needs review.
+
+CI 52422587577 PASS at 2a38f34: ledger 162161958038, infra 162161958588.
+Recovery SQL 0.513s, ready 0.584s, fresh write 1.136s, snapshot age 0.066s,
+risk review replay=1, clearing reversal replay=1, drift=0. Added monotonic
+admin authority epoch on key/role/active changes; bind investigation maker
+and lock legacy admin rows during approval, recheck expiry after locks.
+Added rotate-and-restore stale request regression and measured 200-posting
+scan profile in demo gate. New CI pending; no performance claims yet.
+Final review after exact-head CI; shared deployment, local execution and
+independent review remain unverified. No merge before new gates pass.

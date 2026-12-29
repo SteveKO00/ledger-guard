@@ -48,3 +48,6 @@ Risk HTTP integration pending exact-head CI. Recovery and scan performance
 not verified; owner must initiate a freeze request in current workflow.
 
 Investigation and restore tests pending hosted CI; scan performance unmeasured.
+
+CI 52422587577 passed recovery; epoch correction and profile require new CI.
+Profile is small lab workload, not a scalability proof.

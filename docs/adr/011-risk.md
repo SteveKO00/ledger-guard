@@ -43,3 +43,11 @@ atomic audit/outbox. No direct balance mutation. Existing owner freeze
 workflow remains unchanged. Restore regression includes risk review replay.
 Maker legacy credential rotation/version binding and scan benchmark remain
 review items. New CI pending.
+
+Hosted recovery at 2a38f34, CI 52422587577: SQL 0.513s, ready 0.584s,
+fresh write 1.136s, snapshot age 0.066s, risk review replay=1, drift=0.
+Investigation requests now bind a monotonic legacy admin authority epoch;
+client row locks serialize key/role/active changes against decisions. A
+restored old key does not restore the epoch. Registered admin sessions are
+not enabled. Profile measures two 100-source batches on 200 synthetic
+balanced transfers, not production throughput. New CI pending.
