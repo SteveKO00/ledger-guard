@@ -20,3 +20,9 @@ Initial scheduler CI 52490381658 passed both jobs. Added keyset listing
 for admin/auditor, exact decimal VND strings, mandatory read audit, BUSY
 lock regression, late commit revision, UTC open-day denial, outbox rollback
 and snapshot/restore checks. New hosted validation pending.
+
+CI 52498141771 verified restore at 8989dd2: SQL 0.398s, ready 0.469s,
+fresh write 1.086s, reconciliation_restore=1, drift=0. Added 25-day
+catch-up with eight competing calls, exact pagination, and restored retry
+state/resume test. New CI pending. Large-day scan cost and older-than-seven-day
+late commit handling remain explicit lab limitations.

@@ -63,3 +63,6 @@ hosted CI. Local checkout and independent review remain unavailable.
 
 CI 52491857109 ledger failed shared run/outbox count; infra passed. Recovery
 not reached. Exact-head CI required after baseline-count correction.
+
+Initial restore passed at 8989dd2; new retry-resume and replica/pagination
+regressions pending CI. Large-day query cost and local execution unverified.

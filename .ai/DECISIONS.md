@@ -55,3 +55,6 @@ revisit. Escalate discrepancies without modifying financial state.
 
 #43: reconciliation listing returns immutable run/check joins, exact decimal
 VND strings, and requires admin/auditor credential plus atomic read audit.
+
+#43: test actual competing worker calls and persisted retry state across
+snapshot restore; preserve all earlier immutable observations.

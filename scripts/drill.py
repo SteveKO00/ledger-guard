@@ -148,6 +148,11 @@ with api():
     auth("POST", review, 200, key=admin_key)
     assert sql("ledger", "SELECT reconcile_tick()") == "PASS"
     schedule_before = sql("ledger", "SELECT next_day FROM reconciliation_schedule")
+    # Persist a failed revisit and its backoff across backup/restore.
+    sql("ledger", "REVOKE INSERT ON day_checks FROM lg_reconciler")
+    assert sql("ledger", "SELECT reconcile_tick()") == "RETRY"
+    sql("ledger", "GRANT INSERT ON day_checks TO lg_reconciler")
+    retry_before = sql("ledger", "SELECT retry_after,failures,revisit_offset FROM reconciliation_schedule")
     before = state("ledger")
     cutoff = monotonic()
     run("pg_dump", "-Fc", "-f", str(path), "ledger")
@@ -186,7 +191,13 @@ with api():
     assert sql("ledger", "SELECT count(*) FROM risk_reviews WHERE alert_id='" + alert + "'") == "1"
     assert sql("ledger", "SELECT risk_observe('clearing','" + risk_original + "')") == "f"
     assert sql("ledger", "SELECT next_day FROM reconciliation_schedule") == schedule_before
-    assert sql("ledger", "SELECT count(*) FROM reconciliation_runs") == "1"
+    assert sql("ledger", "SELECT count(*) FROM reconciliation_runs") == "2"
+    assert sql("ledger", "SELECT retry_after,failures,revisit_offset FROM reconciliation_schedule") == retry_before
+    # Simulate elapsed retry delay in this isolated fixture, then resume.
+    sql("ledger", "UPDATE reconciliation_schedule SET retry_after=\x27-infinity\x27")
+    assert sql("ledger", "SELECT reconcile_tick()") == "PASS"
+    assert sql("ledger", "SELECT count(*) FROM reconciliation_runs") == "3"
+    assert sql("ledger", "SELECT count(*) FROM reconciliation_runs WHERE outcome=\x27RETRY\x27") == "1"
     assert auth("GET", "/v1/admin/reconciliation", 200, key=admin_key)["items"][0]["outcome"] == "PASS"
     assert post(str(uuid4()), 1, 201)["transfer_id"] != first["transfer_id"]
     recovered = monotonic()
@@ -194,4 +205,4 @@ with api():
     assert sql("ledger", "SELECT count(*) FROM transfers") == "2"
     assert sql("ledger", "SELECT string_agg(balance::text, ',' ORDER BY balance) FROM accounts") == "0,300001,799999"
 print(f"SQL={verified-incident:.3f}s ready={ready-incident:.3f}s fresh_write={recovered-incident:.3f}s "
-      f"snapshot_age_at_fault={incident-cutoff:.3f}s lost=1_freeze restored_sessions_revoked=1 clearing_reversal_replay=1 risk_review_replay=1 reconciliation_restore=1 bytes={path.stat().st_size} drift=0")
+      f"snapshot_age_at_fault={incident-cutoff:.3f}s lost=1_freeze restored_sessions_revoked=1 clearing_reversal_replay=1 risk_review_replay=1 reconciliation_restore=1 reconciliation_retry_resume=1 bytes={path.stat().st_size} drift=0")

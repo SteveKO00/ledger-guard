@@ -17,8 +17,10 @@ func TestReconcileSchedule(t *testing.T) {
 		}
 	}
 	f.exec(t, "UPDATE reconciliation_schedule SET next_day=(now() AT TIME ZONE 'UTC')::date-2,revisit_cycle=(now() AT TIME ZONE 'UTC')::date,revisit_offset=8,retry_after='-infinity',failures=0")
+	var priorDay int64
+	check(t, f.db.QueryRow("SELECT count(*) FROM reconciliation_runs WHERE outcome='PASS' AND business_day=(now() AT TIME ZONE 'UTC')::date-2").Scan(&priorDay))
 	tick("PASS")
-	f.expect(t, 1, "SELECT count(*) FROM reconciliation_runs WHERE outcome='PASS' AND business_day=(now() AT TIME ZONE 'UTC')::date-2")
+	f.expect(t, priorDay+1, "SELECT count(*) FROM reconciliation_runs WHERE outcome='PASS' AND business_day=(now() AT TIME ZONE 'UTC')::date-2")
 	f.exec(t, "UPDATE accounts SET balance=balance+1 WHERE id=$1", f.a)
 	tick("DISCREPANCY")
 	f.expect(t, 1, "SELECT count(*) FROM reconciliation_runs r JOIN day_checks d ON d.id=r.check_id WHERE r.outcome='DISCREPANCY' AND d.current_drift=1")

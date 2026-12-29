@@ -235,3 +235,14 @@ run/outbox pairs, found seven because TestReconcileConcurrentLate already
 appended three pairs in the shared database. Measure baseline and assert
 exactly four additional pairs; preserve append-only evidence and all gates.
 Recovery drill not reached; new exact-head CI required before merge.
+
+CI 52498141771 PASS at 8989dd2: ledger 162412888999, infra 162412889600.
+Recovery SQL 0.398s, ready 0.469s, fresh write 1.086s, snapshot age 0.062s,
+reconciliation_restore=1, risk replay=1, drift=0. Added competing worker
+calls, 25-day catch-up and exact full pagination, baseline-relative shared
+fixture counts, and durable retry snapshot/restore/resume regression.
+New CI pending. Operational limits: one day per tick, recent seven-day
+revisit, older late events require explicit check, no automatic repair.
+Cancellation or audit failure may prevent retry evidence but leaves cursor
+unchanged; large day query cost unmeasured. Local and independent review
+unavailable. Final merge review after exact-head CI.
