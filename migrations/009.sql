@@ -78,5 +78,35 @@ END $reconcile$;
 ALTER FUNCTION reconcile_tick() OWNER TO lg_reconciler;
 REVOKE ALL ON FUNCTION reconcile_tick() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION reconcile_tick() TO lg_worker;
+CREATE INDEX reconciliation_runs_page ON reconciliation_runs(observed_at DESC,id DESC);
+GRANT EXECUTE ON FUNCTION credential_role(uuid,text) TO lg_reconciler;
+CREATE FUNCTION reconciliation_list(actor uuid,credential text,cursor_id uuid,attempt uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $reconcile$
+DECLARE result jsonb; eid uuid:=gen_random_uuid(); stamp timestamptz; evidence jsonb;
+BEGIN
+ IF credential_role(actor,credential) IN ('admin','auditor') THEN
+   WITH page AS (
+     SELECT r.id,r.business_day,r.observed_at,r.outcome,r.check_id,r.event_id,
+       d.postings,d.debit_vnd::text,d.credit_vnd::text,d.invalid_batches,d.current_drift,d.passed
+     FROM reconciliation_runs r LEFT JOIN day_checks d ON d.id=r.check_id
+     WHERE cursor_id IS NULL OR (r.observed_at,r.id)<(SELECT x.observed_at,x.id FROM reconciliation_runs x WHERE x.id=cursor_id)
+     ORDER BY r.observed_at DESC,r.id DESC LIMIT 21
+   ), items AS (SELECT * FROM page ORDER BY observed_at DESC,id DESC LIMIT 20)
+   SELECT jsonb_build_object('code','OK','items',coalesce(jsonb_agg(to_jsonb(items) ORDER BY observed_at DESC,id DESC),'[]'::jsonb),
+     'next_cursor',CASE WHEN (SELECT count(*) FROM page)>20 THEN (SELECT id FROM items ORDER BY observed_at,id LIMIT 1) END)
+   INTO result FROM items;
+ ELSE result:=jsonb_build_object('code','FORBIDDEN'); END IF;
+ stamp:=clock_timestamp();
+ evidence:=jsonb_build_object('schema_version',1,'event_id',eid,'occurred_at',stamp,
+ 'request_id',attempt,'actor_ref',left(encode(sha256(convert_to(actor::text,'UTF8')),'hex'),24),
+ 'action','reconciliation_list','outcome',CASE WHEN result->>'code'='OK' THEN 'ALLOWED' ELSE 'DENIED' END,
+ 'reason_code',result->>'code','policy_version','reconcile-lab-v1');
+ INSERT INTO audit_events VALUES(eid,stamp,evidence);
+ INSERT INTO outbox(event_id,target,kind,payload) VALUES(eid,'s3','AuditRecorded',evidence);
+ RETURN result;
+END $reconcile$;
+ALTER FUNCTION reconciliation_list(uuid,text,uuid,uuid) OWNER TO lg_reconciler;
+REVOKE ALL ON FUNCTION reconciliation_list(uuid,text,uuid,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION reconciliation_list(uuid,text,uuid,uuid) TO lg_api;
 INSERT INTO schema_versions VALUES(9);
 COMMIT;

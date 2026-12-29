@@ -52,3 +52,6 @@ client rows in UUID order; no registered admin session support in this lab.
 
 #43: reuse immutable day checks, durable one-day cursor and bounded recent
 revisit. Escalate discrepancies without modifying financial state.
+
+#43: reconciliation listing returns immutable run/check joins, exact decimal
+VND strings, and requires admin/auditor credential plus atomic read audit.

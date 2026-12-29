@@ -57,3 +57,6 @@ benchmark or recovery evidence. Recheck exact-head CI after repair.
 
 #43 local execution unverified; hosted CI pending. Late commits older than
 seven days need manual checks. Recovery and concurrent scheduler tests open.
+
+Initial scheduler CI passed; new evidence API and regression slice pending
+hosted CI. Local checkout and independent review remain unavailable.

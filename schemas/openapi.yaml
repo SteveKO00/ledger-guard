@@ -107,6 +107,17 @@ paths:
         '403': {description: Forbidden transition}
         '429': {description: Admission budget exhausted}
         '503': {description: Unavailable}
+  /v1/admin/reconciliation:
+    get:
+      summary: Admin or auditor lists immutable automated reconciliation runs
+      parameters:
+        - {in: query, name: cursor, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Up to 20 runs with nullable check evidence and next cursor; VND totals are decimal strings}
+        '400': {description: Invalid query or body}
+        '401': {description: Invalid credential}
+        '403': {description: Forbidden}
+        '503': {description: Unavailable}
   /v1/admin/risk:
     get:
       summary: Admin or auditor lists up to 20 risk observations

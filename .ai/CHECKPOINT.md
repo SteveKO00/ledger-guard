@@ -233,3 +233,11 @@ Migration 009 adds durable UTC scheduler, catch-up, seven-day revisit,
 retry/backoff, immutable runs and discrepancy audit/outbox; worker lane
 and regression added. New CI pending. Next test late commits, concurrency,
 rollback, restore, role-scoped listing and operational limits. #9 open.
+
+CI 52490381658 PASS at 0a38554: ledger 162386751254, infra 162386751719.
+Added audited admin/auditor reconciliation listing (20-row keyset pages,
+exact decimal totals as strings), HTTP/OpenAPI, locked scheduler BUSY,
+late committed posting revision, open UTC day denial, atomic outbox failure
+rollback and restore evidence regressions. New CI pending. Next review
+retry durability, concurrent worker and pagination coverage, inspect logs
+and operational limits before merge. No automatic repair.

@@ -15,3 +15,8 @@ No new infrastructure. Rollback stops the scheduler lane and retains evidence.
 Initial tests cover catch-up, idle, drift, retry/backoff, recovery of retry
 and API denial. Concurrent workers, late commit, restore, listing and
 performance remain required before acceptance.
+
+Initial scheduler CI 52490381658 passed both jobs. Added keyset listing
+for admin/auditor, exact decimal VND strings, mandatory read audit, BUSY
+lock regression, late commit revision, UTC open-day denial, outbox rollback
+and snapshot/restore checks. New hosted validation pending.
