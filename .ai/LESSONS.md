@@ -56,3 +56,6 @@ aggregate assertions.
 #41: preserve GNU make double-dollar regex anchors with JavaScript callback
 replacement; direct replacement strings collapse double dollars. Inspect
 rendered make recipes before publishing.
+
+#43: shared append-only scheduler evidence requires baseline-relative exact
+counts; do not delete prior observations or relax the expected delta.

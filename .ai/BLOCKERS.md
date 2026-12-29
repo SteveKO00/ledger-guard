@@ -60,3 +60,6 @@ seven days need manual checks. Recovery and concurrent scheduler tests open.
 
 Initial scheduler CI passed; new evidence API and regression slice pending
 hosted CI. Local checkout and independent review remain unavailable.
+
+CI 52491857109 ledger failed shared run/outbox count; infra passed. Recovery
+not reached. Exact-head CI required after baseline-count correction.

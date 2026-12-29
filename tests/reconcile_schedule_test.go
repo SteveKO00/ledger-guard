@@ -5,6 +5,9 @@ import "testing"
 func TestReconcileSchedule(t *testing.T) {
 	f := setup(t)
 	worker := open(t, "lg_worker")
+	// Other tests share this append-only database. Count only new runs.
+	var baseline int64
+	check(t, f.db.QueryRow("SELECT count(*) FROM reconciliation_runs r JOIN outbox o ON o.event_id=r.event_id AND o.target='s3'").Scan(&baseline))
 	tick := func(want string) {
 		t.Helper()
 		var got string
@@ -31,7 +34,7 @@ func TestReconcileSchedule(t *testing.T) {
 	f.exec(t, "UPDATE reconciliation_schedule SET retry_after='-infinity'")
 	tick("PASS")
 	f.expect(t, 1, "SELECT count(*) FROM reconciliation_runs WHERE outcome='DISCREPANCY'")
-	f.expect(t, 4, "SELECT count(*) FROM reconciliation_runs r JOIN outbox o ON o.event_id=r.event_id AND o.target='s3'")
+	f.expect(t, baseline+4, "SELECT count(*) FROM reconciliation_runs r JOIN outbox o ON o.event_id=r.event_id AND o.target='s3'")
 	if _, err := f.api.Store.DB.Exec("SELECT reconcile_tick()"); err == nil {
 		t.Fatal("API can invoke reconciliation scheduler")
 	}

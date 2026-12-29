@@ -241,3 +241,10 @@ late committed posting revision, open UTC day denial, atomic outbox failure
 rollback and restore evidence regressions. New CI pending. Next review
 retry durability, concurrent worker and pagination coverage, inspect logs
 and operational limits before merge. No automatic repair.
+
+CI 52491857109 FAIL at 037a32d: infra 162391738045 passed; ledger
+162391737378 failed TestReconcileSchedule line 34: expected four total
+run/outbox pairs, found seven because TestReconcileConcurrentLate already
+appended three pairs in the shared database. Measure baseline and assert
+exactly four additional pairs; preserve append-only evidence and all gates.
+Recovery drill not reached; new exact-head CI required before merge.
