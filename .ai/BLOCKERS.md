@@ -51,3 +51,6 @@ Investigation and restore tests pending hosted CI; scan performance unmeasured.
 
 CI 52422587577 passed recovery; epoch correction and profile require new CI.
 Profile is small lab workload, not a scalability proof.
+
+CI 52427917617 ledger blocked at Makefile quoting; infra passed. No new
+benchmark or recovery evidence. Recheck exact-head CI after repair.

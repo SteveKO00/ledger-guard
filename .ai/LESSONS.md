@@ -52,3 +52,7 @@ Use ON CONFLICT ON CONSTRAINT with the explicit primary key name.
 #39: Closed-day tests share a database and append-only records; assign
 separate historical fixture dates rather than deleting evidence or weakening
 aggregate assertions.
+
+#41: preserve GNU make double-dollar regex anchors with JavaScript callback
+replacement; direct replacement strings collapse double dollars. Inspect
+rendered make recipes before publishing.

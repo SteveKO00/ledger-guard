@@ -214,3 +214,12 @@ Added rotate-and-restore stale request regression and measured 200-posting
 scan profile in demo gate. New CI pending; no performance claims yet.
 Final review after exact-head CI; shared deployment, local execution and
 independent review remain unverified. No merge before new gates pass.
+
+CI 52427917617 FAIL at 4c2acfe: infrastructure 162179918387 passed;
+ledger 162179917872 stopped before database bootstrap in make demo with
+bash unexpected EOF while looking for matching single quote. Both demo
+regex anchors had a single dollar due to JavaScript replacement expansion;
+GNU make requires double dollars to pass literal regex anchors to shell.
+Restore both anchors using callback replacement; preserve exact test filters
+and all CI gates. Benchmark and recovery on this head were not reached.
+New CI required before final review and merge.

@@ -3,8 +3,8 @@ SHELL := /bin/bash
 bootstrap:
 	@go version && go mod download && go mod verify
 demo: bootstrap
-	@scripts/pg.sh go test -count=1 -timeout 45s -v ./tests -run '^TestDemo$'
-	@scripts/pg.sh go test -count=1 -timeout 45s -v ./tests -run '^TestRiskScanProfile$'
+	@scripts/pg.sh go test -count=1 -timeout 45s -v ./tests -run '^TestDemo$$'
+	@scripts/pg.sh go test -count=1 -timeout 45s -v ./tests -run '^TestRiskScanProfile$$'
 test: bootstrap
 	@scripts/pg.sh rehearse
 	@scripts/pg.sh go test -race -count=1 -timeout 120s ./...
