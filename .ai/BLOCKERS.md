@@ -46,3 +46,5 @@ and latency under load unmeasured; row limit is not a database work bound.
 
 Risk HTTP integration pending exact-head CI. Recovery and scan performance
 not verified; owner must initiate a freeze request in current workflow.
+
+Investigation and restore tests pending hosted CI; scan performance unmeasured.

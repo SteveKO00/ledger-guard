@@ -212,5 +212,77 @@ END $risk$;
 ALTER FUNCTION risk_link_freeze(uuid,text,uuid,uuid,uuid) OWNER TO lg_risk;
 REVOKE ALL ON FUNCTION risk_link_freeze(uuid,text,uuid,uuid,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION risk_link_freeze(uuid,text,uuid,uuid,uuid) TO lg_api;
+CREATE TABLE investigation_requests (
+ id uuid PRIMARY KEY, alert_id uuid NOT NULL REFERENCES risk_reviews(alert_id),
+ wallet uuid NOT NULL REFERENCES accounts, maker uuid NOT NULL REFERENCES clients,
+ version bigint NOT NULL, expires_at timestamptz NOT NULL,
+ event_id uuid NOT NULL UNIQUE REFERENCES audit_events DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE investigation_reviews (
+ request_id uuid PRIMARY KEY REFERENCES investigation_requests,
+ checker uuid NOT NULL REFERENCES clients, approved boolean NOT NULL,
+ event_id uuid NOT NULL UNIQUE REFERENCES audit_events DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TRIGGER investigation_requests_locked BEFORE UPDATE OR DELETE ON investigation_requests
+ FOR EACH ROW EXECUTE FUNCTION immutable();
+CREATE TRIGGER investigation_reviews_locked BEFORE UPDATE OR DELETE ON investigation_reviews
+ FOR EACH ROW EXECUTE FUNCTION immutable();
+CREATE ROLE lg_investigation NOLOGIN;
+GRANT USAGE ON SCHEMA public TO lg_investigation;
+GRANT SELECT ON accounts,clients,risk_alerts,risk_reviews,investigation_requests,investigation_reviews TO lg_investigation;
+GRANT UPDATE(frozen) ON accounts TO lg_investigation;
+GRANT INSERT ON investigation_requests,investigation_reviews,audit_events,outbox TO lg_investigation;
+GRANT EXECUTE ON FUNCTION credential_role(uuid,text) TO lg_investigation;
+CREATE FUNCTION investigation_control(actor uuid,credential text,aid uuid,rid uuid,decision text,attempt uuid)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $risk$
+DECLARE a accounts%ROWTYPE; q investigation_requests%ROWTYPE; v investigation_reviews%ROWTYPE;
+ wid uuid; result text:='FORBIDDEN'; eid uuid:=gen_random_uuid(); stamp timestamptz; evidence jsonb;
+BEGIN
+ IF actor IS NULL OR aid IS NULL OR rid IS NULL OR attempt IS NULL OR decision IS NULL
+ OR decision NOT IN ('request','approve','reject') THEN RAISE EXCEPTION 'invalid investigation'; END IF;
+ PERFORM pg_advisory_xact_lock(hashtextextended('investigation:'||rid::text,0));
+ SELECT x.wallet INTO wid FROM risk_alerts x JOIN risk_reviews y ON y.alert_id=x.id
+ WHERE x.id=aid AND y.disposition='escalate';
+ SELECT * INTO a FROM accounts WHERE id=wid FOR UPDATE;
+ SELECT * INTO q FROM investigation_requests WHERE id=rid;
+ SELECT * INTO v FROM investigation_reviews WHERE request_id=rid;
+ IF wid IS NOT NULL AND credential_role(actor,credential)='admin' THEN
+   IF decision='request' THEN
+     IF q.id IS NOT NULL THEN
+       IF (q.alert_id,q.wallet,q.maker) IS DISTINCT FROM (aid,wid,actor) THEN result:='CONFLICT';
+       ELSIF v.request_id IS NOT NULL THEN result:=CASE WHEN v.approved THEN 'APPROVED' ELSE 'REJECTED' END;
+       ELSIF a.frozen OR q.version<>a.control_version OR q.expires_at<=clock_timestamp() THEN result:='STALE';
+       ELSE result:='PENDING'; END IF;
+     ELSIF NOT a.frozen THEN
+       INSERT INTO investigation_requests VALUES(rid,aid,wid,actor,a.control_version,clock_timestamp()+interval '15 minutes',eid);
+       result:='PENDING';
+     END IF;
+   ELSIF q.alert_id=aid AND q.wallet=wid AND actor<>q.maker THEN
+     IF v.request_id IS NOT NULL THEN
+       IF v.checker=actor AND v.approved=(decision='approve') THEN result:=CASE WHEN v.approved THEN 'APPROVED' ELSE 'REJECTED' END;
+       ELSE result:='CONFLICT'; END IF;
+     ELSIF a.frozen OR q.version<>a.control_version OR q.expires_at<=clock_timestamp()
+       OR NOT EXISTS(SELECT FROM clients WHERE id=q.maker AND active AND role='admin') THEN result:='STALE';
+     ELSE
+       INSERT INTO investigation_reviews VALUES(rid,actor,decision='approve',eid);
+       IF decision='approve' THEN
+         UPDATE accounts SET frozen=true WHERE id=wid;
+         result:='APPROVED';
+       ELSE result:='REJECTED'; END IF;
+     END IF;
+   END IF;
+ END IF;
+ stamp:=clock_timestamp();
+ evidence:=jsonb_build_object('schema_version',1,'event_id',eid,'occurred_at',stamp,
+ 'request_id',attempt,'actor_ref',left(encode(sha256(convert_to(actor::text,'UTF8')),'hex'),24),
+ 'action','investigation_'||decision,'outcome',CASE WHEN result IN ('PENDING','APPROVED','REJECTED') THEN 'ALLOWED' ELSE 'DENIED' END,
+ 'reason_code',result,'policy_version','risk-lab-v1');
+ INSERT INTO audit_events VALUES(eid,stamp,evidence);
+ INSERT INTO outbox(event_id,target,kind,payload) VALUES(eid,'s3','AuditRecorded',evidence);
+ RETURN result;
+END $risk$;
+ALTER FUNCTION investigation_control(uuid,text,uuid,uuid,text,uuid) OWNER TO lg_investigation;
+REVOKE ALL ON FUNCTION investigation_control(uuid,text,uuid,uuid,text,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION investigation_control(uuid,text,uuid,uuid,text,uuid) TO lg_api;
 INSERT INTO schema_versions VALUES(8);
 COMMIT;

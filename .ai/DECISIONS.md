@@ -42,3 +42,6 @@ score observations rather than rewriting alerts or earlier review decisions.
 
 #41: link escalated alerts to existing owner-made freeze requests; risk
 role has no wallet write permission. Admin approval remains separate.
+
+#41: separate investigation role can change frozen only after distinct admin
+approval of an escalated alert; no balance authority or automatic freeze.

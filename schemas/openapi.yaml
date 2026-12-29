@@ -131,6 +131,21 @@ paths:
         '403': {description: Forbidden}
         '409': {description: Conflicting review}
         '503': {description: Unavailable}
+  /v1/admin/risk/{alert}/investigation/{request}/{decision}:
+    post:
+      summary: Two distinct admins request and review an escalated investigation freeze
+      parameters:
+        - {in: path, name: alert, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: request, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: decision, required: true, schema: {type: string, enum: [request, approve, reject]}}
+      responses:
+        '200': {description: Approved or rejected}
+        '202': {description: Pending independent approval}
+        '400': {description: Invalid request}
+        '401': {description: Invalid credential}
+        '403': {description: Forbidden}
+        '409': {description: Conflict or stale instruction}
+        '503': {description: Unavailable}
   /v1/admin/risk/{alert}/freeze/{request}:
     post:
       summary: Link escalated alert to an existing maker freeze request without approving it

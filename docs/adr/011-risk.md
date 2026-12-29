@@ -35,3 +35,11 @@ and immutable alert-to-freeze-request link. Link requires escalated review,
 same wallet and existing owner-made freeze instruction; does not create or
 approve it. Existing wallet_control remains authoritative. This deliberately
 requires owner participation; admin-initiated investigation freeze is deferred.
+
+Investigation slice supersedes owner-only restriction for escalated alerts:
+separate lg_investigation role, immutable request and independent admin
+review, wallet control version, 15-minute expiry, exact checker credential,
+atomic audit/outbox. No direct balance mutation. Existing owner freeze
+workflow remains unchanged. Restore regression includes risk review replay.
+Maker legacy credential rotation/version binding and scan benchmark remain
+review items. New CI pending.

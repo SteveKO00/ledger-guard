@@ -35,7 +35,13 @@ def state(db):
         "SELECT * FROM clearing_requests ORDER BY id",
         "SELECT * FROM clearing_reviews ORDER BY request_id",
         "SELECT * FROM clearing_reversals ORDER BY original",
-        "SELECT * FROM clearing_budget ORDER BY actor")]
+        "SELECT * FROM clearing_budget ORDER BY actor",
+        "SELECT * FROM risk_alerts ORDER BY id",
+        "SELECT * FROM risk_reviews ORDER BY alert_id",
+        "SELECT * FROM risk_freeze_links ORDER BY alert_id",
+        "SELECT * FROM risk_cursor ORDER BY singleton",
+        "SELECT * FROM investigation_requests ORDER BY id",
+        "SELECT * FROM investigation_reviews ORDER BY request_id")]
 
 
 @contextmanager
@@ -124,6 +130,19 @@ with api():
     reverse = base + compensation + "/reverse/" + original + "/"
     auth("POST", reverse + "request", 202, inverse, token=old_token)
     auth("POST", reverse + "approve", 200, inverse, key=admin_key)
+    # Force a high-value clearing observation without changing net balances.
+    risk_original, risk_reverse = str(uuid4()), str(uuid4())
+    high = dict(direction="deposit", amount_vnd="400000")
+    low = dict(direction="withdrawal", amount_vnd="400000")
+    auth("POST", base + risk_original + "/request", 202, high, token=old_token)
+    auth("POST", base + risk_original + "/approve", 200, high, key=admin_key)
+    rp = base + risk_reverse + "/reverse/" + risk_original + "/"
+    auth("POST", rp + "request", 202, low, token=old_token)
+    auth("POST", rp + "approve", 200, low, key=admin_key)
+    assert sql("ledger", "SELECT risk_observe('clearing','" + risk_original + "')") == "t"
+    alert = sql("ledger", "SELECT id FROM risk_alerts WHERE source_id='" + risk_original + "'")
+    review = "/v1/admin/risk/" + alert + "/review/false_positive"
+    auth("POST", review, 200, key=admin_key)
     before = state("ledger")
     cutoff = monotonic()
     run("pg_dump", "-Fc", "-f", str(path), "ledger")
@@ -155,13 +174,16 @@ with api():
     auth("GET", "/v1/transfers", 200, token=fresh_token)
     assert sql("ledger", "SELECT count(*) FROM accounts WHERE id=\x27" + registered["account_id"] + "\x27 AND balance=0") == "1"
     assert auth("POST", reverse + "approve", 200, inverse, key=admin_key)["code"] == "POSTED"
-    assert sql("ledger", "SELECT count(*) FROM clearing_reversals") == "1"
-    assert sql("ledger", "SELECT count(*) FROM entries WHERE batch IN (SELECT id FROM clearing_requests)") == "4"
+    assert sql("ledger", "SELECT count(*) FROM clearing_reversals") == "2"
+    assert sql("ledger", "SELECT count(*) FROM entries WHERE batch IN (SELECT id FROM clearing_requests)") == "8"
     assert state("ledger")[:5] == before[:5]
+    assert auth("POST", review, 200, key=admin_key)["code"] == "REVIEWED"
+    assert sql("ledger", "SELECT count(*) FROM risk_reviews WHERE alert_id='" + alert + "'") == "1"
+    assert sql("ledger", "SELECT risk_observe('clearing','" + risk_original + "')") == "f"
     assert post(str(uuid4()), 1, 201)["transfer_id"] != first["transfer_id"]
     recovered = monotonic()
     assert sql("ledger", "SELECT count(*) FROM drift") == "0"
     assert sql("ledger", "SELECT count(*) FROM transfers") == "2"
     assert sql("ledger", "SELECT string_agg(balance::text, ',' ORDER BY balance) FROM accounts") == "0,300001,799999"
 print(f"SQL={verified-incident:.3f}s ready={ready-incident:.3f}s fresh_write={recovered-incident:.3f}s "
-      f"snapshot_age_at_fault={incident-cutoff:.3f}s lost=1_freeze restored_sessions_revoked=1 clearing_reversal_replay=1 bytes={path.stat().st_size} drift=0")
+      f"snapshot_age_at_fault={incident-cutoff:.3f}s lost=1_freeze restored_sessions_revoked=1 clearing_reversal_replay=1 risk_review_replay=1 bytes={path.stat().st_size} drift=0")

@@ -183,3 +183,11 @@ freeze request; link does not create/approve freeze. Existing wallet
 maker-checker remains authoritative. HTTP routes, contract, concurrent
 review, permission and audit regression added. New CI pending. Next
 validate pagination, conflict and rollback, recovery and scan performance.
+
+CI 52345060667 PASS at 9037fda: ledger 161897929118, infra 161897928523.
+Added separate narrow investigation role, two-admin immutable freeze requests
+and decisions, same-wallet version and expiry checks, audit/outbox atomicity,
+HTTP/OpenAPI route, pagination, concurrent approval and rollback regression.
+Extended restore drill with actual clearing risk observation and review replay.
+New CI pending. Scan performance benchmark and final review still open;
+admin maker legacy credential rotation/version binding needs review.

@@ -72,11 +72,13 @@ func (s *Server) risk(w http.ResponseWriter, r *http.Request) {
 		alert, decision, request := r.PathValue("alert"), r.PathValue("decision"), r.PathValue("request")
 		if r.URL.RawQuery != "" || !ledger.ValidID(alert) ||
 			(request == "" && decision != "false_positive" && decision != "escalate") ||
-			(request != "" && !ledger.ValidID(request)) {
+			(request != "" && (!ledger.ValidID(request) || (decision != "" && decision != "request" && decision != "approve" && decision != "reject"))) {
 			reject(400, "INVALID_REQUEST")
 			return
 		}
-		if request != "" {
+		if request != "" && decision != "" {
+			err = s.Store.DB.QueryRowContext(ctx, "SELECT investigation_control($1,$2,$3,$4,$5,$6)", actor, credential, alert, request, decision, ref).Scan(&code)
+		} else if request != "" {
 			err = s.Store.DB.QueryRowContext(ctx, "SELECT risk_link_freeze($1,$2,$3,$4,$5)", actor, credential, alert, request, ref).Scan(&code)
 		} else {
 			err = s.Store.DB.QueryRowContext(ctx, "SELECT risk_review($1,$2,$3,$4,$5)", actor, credential, alert, decision, ref).Scan(&code)
@@ -88,11 +90,13 @@ func (s *Server) risk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch code {
-	case "REVIEWED", "LINKED":
+	case "PENDING":
+		send(202, code)
+	case "REVIEWED", "LINKED", "APPROVED", "REJECTED":
 		send(200, code)
 	case "FORBIDDEN":
 		send(403, code)
-	case "CONFLICT":
+	case "CONFLICT", "STALE":
 		send(409, code)
 	default:
 		send(503, "UNAVAILABLE")
