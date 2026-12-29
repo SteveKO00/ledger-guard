@@ -223,3 +223,13 @@ GNU make requires double dollars to pass literal regex anchors to shell.
 Restore both anchors using callback replacement; preserve exact test filters
 and all CI gates. Benchmark and recovery on this head were not reached.
 New CI required before final review and merge.
+
+Phase 9.3 complete: #42 merged at d064e74c968415cb9611b471a42e77a997d05d87;
+dev CI 52437278073 passed ledger 162211376401 and infra 162211376039.
+Dev profile 200 sources / 45.849ms / 4362.1 sources/s; recovery SQL 0.385s,
+ready 0.458s, fresh write 1.026s, snapshot age 0.064s, risk replay=1, drift=0.
+#41 closed. Phase 9.4 #43 starts on feature/43-automated-reconciliation.
+Migration 009 adds durable UTC scheduler, catch-up, seven-day revisit,
+retry/backoff, immutable runs and discrepancy audit/outbox; worker lane
+and regression added. New CI pending. Next test late commits, concurrency,
+rollback, restore, role-scoped listing and operational limits. #9 open.

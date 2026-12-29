@@ -54,3 +54,6 @@ Profile is small lab workload, not a scalability proof.
 
 CI 52427917617 ledger blocked at Makefile quoting; infra passed. No new
 benchmark or recovery evidence. Recheck exact-head CI after repair.
+
+#43 local execution unverified; hosted CI pending. Late commits older than
+seven days need manual checks. Recovery and concurrent scheduler tests open.

@@ -25,3 +25,6 @@ var Clearing string
 
 //go:embed 008.sql
 var Risk string
+
+//go:embed 009.sql
+var Reconciliation string
