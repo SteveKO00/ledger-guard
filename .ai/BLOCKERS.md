@@ -37,3 +37,20 @@ Recovery drill skipped by failed test gate. Recheck both on repaired head.
 
 CI 52305168470 passed both jobs including recovery. New expiry correction
 requires exact-head CI; local execution remains unverified.
+
+#41 local execution unavailable; exact-head CI pending. Observer is not yet
+scheduled; late-event handling and review remain open.
+
+New scanner and review SQL require hosted CI. Full-history cyclic scan cost
+and latency under load unmeasured; row limit is not a database work bound.
+
+Risk HTTP integration pending exact-head CI. Recovery and scan performance
+not verified; owner must initiate a freeze request in current workflow.
+
+Investigation and restore tests pending hosted CI; scan performance unmeasured.
+
+CI 52422587577 passed recovery; epoch correction and profile require new CI.
+Profile is small lab workload, not a scalability proof.
+
+CI 52427917617 ledger blocked at Makefile quoting; infra passed. No new
+benchmark or recovery evidence. Recheck exact-head CI after repair.

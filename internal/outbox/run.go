@@ -38,6 +38,7 @@ func (w *Worker) Run(ctx context.Context, warn func(string)) {
 	}
 	lane("probe", 3*time.Second, 7*time.Second, 1, w.Probe)
 	lane("report", time.Minute, 8*time.Second, 1, w.Report)
+	lane("risk", 5*time.Second, 4*time.Second, 1, w.ScanRisk)
 	for _, target := range []string{"s3", "sqs"} {
 		lane(target, 200*time.Millisecond, 10*time.Second, 10, func(c context.Context) error { return w.Deliver(c, target) })
 	}

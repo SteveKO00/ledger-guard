@@ -33,3 +33,19 @@ before startup. Shared deployment remains out of scope.
 
 #39: immutable clearing instructions first; no posting authority until
 balanced legs and independent review are enforced at the database boundary.
+
+#41: observe committed postings via worker-only SQL, versioned deterministic
+rules, immutable alerts. Review before any existing maker-checker freeze.
+
+#41: cyclic durable cursor revisits late event-time sources; append distinct
+score observations rather than rewriting alerts or earlier review decisions.
+
+#41: link escalated alerts to existing owner-made freeze requests; risk
+role has no wallet write permission. Admin approval remains separate.
+
+#41: separate investigation role can change frozen only after distinct admin
+approval of an escalated alert; no balance authority or automatic freeze.
+
+#41: bind investigation maker to monotonic legacy admin authority epoch;
+restoring old key/role/active state cannot revive pending request. Lock
+client rows in UUID order; no registered admin session support in this lab.

@@ -56,3 +56,58 @@ dev CI 52271176357 passed ledger and infrastructure; evidence posted and
 007 adds immutable clearing instructions, no runtime writes or posting grants;
 schema regression and ADR 010 added. Next implement authorized maker request,
 independent review and balanced posting model. New CI pending. #9 remains open.
+
+Phase 9.2 complete: #40 merged at 546d7b879042404ae9336133ad42fd2892c3b24c;
+dev CI 52325786529 passed ledger 161831788311 and infrastructure 161831787824.
+Recovery SQL 0.345s, ready 0.419s, fresh write 0.868s, snapshot age 0.062s,
+clearing reversal replay=1, restored sessions revoked=1, drift=0. #39 closed.
+Phase 9.3 #41 on feature/41-fraud-risk starts from verified dev. Migration
+008 adds worker-only committed-source risk observation, fixed explainable
+high-value/velocity scoring, immutable deduplicated alerts and S3 audit.
+Regression covers normal, threshold, velocity, replay and API denial.
+New CI pending. Next implement bounded scan, late-event handling, review
+and freeze workflow linkage. No automatic financial mutations. #9 open.
+
+CI 52327151686 PASS at c68c215: ledger 161836508523, infra 161836509004.
+Added durable cyclic keyset scanner (max 100 sources/call), dedicated worker
+lane (5s cadence, 4s deadline), append-only score revisions deduplicated by
+source/policy/score, admin-only immutable false-positive/escalate review and
+atomic audit. Regression covers late event, review replay/conflict, no freeze.
+New CI pending. Full scan cost is not bounded by row limit; measure backlog
+and query plan. HTTP review/list, freeze linkage, recovery and audit tests
+remain open. No automatic financial mutations.
+
+CI 52343471123 PASS at f94231a: ledger 161892501992, infra 161892501331.
+Added credential-rechecked admin/auditor risk listing (20 items, keyset),
+admin review and immutable escalated-alert link to existing owner-made
+freeze request; link does not create/approve freeze. Existing wallet
+maker-checker remains authoritative. HTTP routes, contract, concurrent
+review, permission and audit regression added. New CI pending. Next
+validate pagination, conflict and rollback, recovery and scan performance.
+
+CI 52345060667 PASS at 9037fda: ledger 161897929118, infra 161897928523.
+Added separate narrow investigation role, two-admin immutable freeze requests
+and decisions, same-wallet version and expiry checks, audit/outbox atomicity,
+HTTP/OpenAPI route, pagination, concurrent approval and rollback regression.
+Extended restore drill with actual clearing risk observation and review replay.
+New CI pending. Scan performance benchmark and final review still open;
+admin maker legacy credential rotation/version binding needs review.
+
+CI 52422587577 PASS at 2a38f34: ledger 162161958038, infra 162161958588.
+Recovery SQL 0.513s, ready 0.584s, fresh write 1.136s, snapshot age 0.066s,
+risk review replay=1, clearing reversal replay=1, drift=0. Added monotonic
+admin authority epoch on key/role/active changes; bind investigation maker
+and lock legacy admin rows during approval, recheck expiry after locks.
+Added rotate-and-restore stale request regression and measured 200-posting
+scan profile in demo gate. New CI pending; no performance claims yet.
+Final review after exact-head CI; shared deployment, local execution and
+independent review remain unverified. No merge before new gates pass.
+
+CI 52427917617 FAIL at 4c2acfe: infrastructure 162179918387 passed;
+ledger 162179917872 stopped before database bootstrap in make demo with
+bash unexpected EOF while looking for matching single quote. Both demo
+regex anchors had a single dollar due to JavaScript replacement expansion;
+GNU make requires double dollars to pass literal regex anchors to shell.
+Restore both anchors using callback replacement; preserve exact test filters
+and all CI gates. Benchmark and recovery on this head were not reached.
+New CI required before final review and merge.
