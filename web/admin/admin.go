@@ -1,4 +1,4 @@
-// Package admin serves a local, read-only operations view.
+// Package admin serves a local operations console.
 package admin
 
 import _ "embed"

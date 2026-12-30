@@ -66,3 +66,6 @@ not reached. Exact-head CI required after baseline-count correction.
 
 Initial restore passed at 8989dd2; new retry-resume and replica/pagination
 regressions pending CI. Large-day query cost and local execution unverified.
+
+#45 initial console pending CI; browser execution and independent review
+unverified. Audit pagination is live, not a fixed snapshot.

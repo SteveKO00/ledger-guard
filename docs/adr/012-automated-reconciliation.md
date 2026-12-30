@@ -26,3 +26,6 @@ fresh write 1.086s, reconciliation_restore=1, drift=0. Added 25-day
 catch-up with eight competing calls, exact pagination, and restored retry
 state/resume test. New CI pending. Large-day scan cost and older-than-seven-day
 late commit handling remain explicit lab limitations.
+
+Accepted for synthetic lab at 88287aa; dev CI 52672884843 passed,
+reconciliation_restore=1, reconciliation_retry_resume=1, drift=0.

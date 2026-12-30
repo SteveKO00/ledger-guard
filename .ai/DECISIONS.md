@@ -58,3 +58,6 @@ VND strings, and requires admin/auditor credential plus atomic read audit.
 
 #43: test actual competing worker calls and persisted retry state across
 snapshot restore; preserve all earlier immutable observations.
+
+#45: extend embedded console, fixed database projections and existing
+command APIs; do not create parallel mutation authority.

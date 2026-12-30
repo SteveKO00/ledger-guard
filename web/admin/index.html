@@ -2,25 +2,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ledger Guard · Operations</title>
 <style>
-body{margin:auto;padding:6vh 6vw;max-width:880px;background:#f6f7f3;color:#142d30;font:16px system-ui}header{font-weight:700;color:#00735f;letter-spacing:.13em}h1{font-size:clamp(2rem,6vw,3.4rem);letter-spacing:-.05em;margin:36px 0 8px}p{color:#425956}form{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0}input,button{font:inherit;border:1px solid #b1c4bc;padding:14px;border-radius:8px}input{flex:1;min-width:150px}button{background:#0a5a50;color:white;font-weight:600;cursor:pointer}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:16px}dl div{background:white;border:1px solid #ccd9d3;border-radius:12px;padding:22px}dd{font-size:2.8rem;font-weight:600;margin:6px 0}output{font-size:.9rem}
-</style><header>LEDGER GUARD / LAB</header><h1>Operations</h1>
-<p>Read-only counts from the current PostgreSQL lab. Admin or auditor access required.</p>
-<form><input aria-label="Lab API key" type="password" required autocomplete="off" placeholder="Lab API key"><button>Check status</button></form>
-<output role="status">Waiting for credentials</output><dl></dl>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1250px;background:#f6f7f3;color:#142d30;font:15px system-ui}header{font-weight:700;color:#00735f;letter-spacing:.13em}h1{font-size:clamp(2rem,5vw,3rem);margin:18px 0}form,nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}input,button,select{font:inherit;border:1px solid #b1c4bc;padding:10px;border-radius:7px}input{min-width:150px}button{background:#0a5a50;color:white;cursor:pointer}button:disabled{opacity:.5}section{background:white;border:1px solid #ccd9d3;border-radius:10px;padding:16px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:10px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}th{color:#425956}output{display:block;margin:12px 0}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}dd{font-size:1.7rem;margin:8px 0}small{color:#425956}
+</style><header>LEDGER GUARD / SYNTHETIC LAB</header><h1>Operations console</h1>
+<p>Live PostgreSQL evidence. Admin decisions require existing independent approvals. Auditor access is read-only.</p>
+<form id="login"><input id="key" aria-label="Lab API key" type="password" required autocomplete="off" placeholder="Lab API key"><button>Connect</button><button type="button" id="logout">Clear access</button></form>
+<output role="status" id="status">Waiting for credentials</output><nav id="nav"></nav>
+<section><h2 id="heading">Overview</h2><div id="records"></div><button id="next" disabled>Next page</button></section>
+<small>Credentials remain in page memory only. Keep lab ports private. No direct balance editing.</small>
 <script>
-const form=document.querySelector('form'), field=document.querySelector('input'), msg=document.querySelector('output'), list=document.querySelector('dl');
-form.onsubmit=async e=>{
- e.preventDefault();list.replaceChildren();msg.textContent='Checking…';
- const key=field.value;field.value='';
+'use strict';
+const el=id=>document.getElementById(id);
+const sections=['overview','clients','wallets','transfers','wallet_controls','clearing','risk','investigations','reconciliation','audit'];
+let key='',role='',section='overview',cursor='',generation=0;
+function reset(){generation++;key='';role='';cursor='';el('key').value='';el('records').replaceChildren();el('next').disabled=true;el('nav').replaceChildren();el('status').textContent='Access cleared'}
+async function request(path,method='GET',body){
+ const options={method,headers:{'X-API-Key':key},cache:'no-store',redirect:'error',credentials:'omit'};
+ if(body!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
+ const r=await fetch(path,options);if(!r.ok)throw Error('Request failed: HTTP '+r.status);return r.json()
+}
+function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b}
+async function act(path,body){if(role!=='admin'||!key||!confirm('Submit '+path+'?'))return;const g=generation;try{const data=await request(path,'POST',body);if(g!==generation)return;el('status').textContent=data.code;await load()}catch(e){if(g===generation)el('status').textContent=e.message}}
+function actions(row){
+ const cell=document.createElement('td');if(role!=='admin')return cell;
+ const id=encodeURIComponent(row.id),wallet=encodeURIComponent(row.wallet||'');
+ const add=(label,path,body)=>cell.append(button(label,()=>act(path,body)));
+ if(section==='clients'&&row.identity_state==='active')add('Lock','/v1/admin/identities/'+id+'/lock');
+ if(section==='clients'&&row.identity_state==='locked')add('Unlock','/v1/admin/identities/'+id+'/unlock');
+ if(['wallet_controls','clearing','investigations'].includes(section)&&row.approved===null){
+   for(const d of ['approve','reject']){
+     if(section==='wallet_controls')add(d,'/v1/wallets/'+wallet+'/'+(row.desired?'freeze':'unfreeze')+'/'+id+'/'+d);
+     if(section==='clearing')add(d,'/v1/clearing/'+wallet+'/'+id+(row.reversal_of?'/reverse/'+encodeURIComponent(row.reversal_of):'')+'/'+d,{direction:row.direction,amount_vnd:row.amount_vnd});
+     if(section==='investigations')add(d,'/v1/admin/risk/'+encodeURIComponent(row.alert_id)+'/investigation/'+id+'/'+d)
+   }
+ }
+ if(section==='risk'&&!row.disposition){for(const d of ['false_positive','escalate'])add(d,'/v1/admin/risk/'+id+'/review/'+d)}
+ if(section==='risk'&&row.disposition==='escalate')cell.append(button('Request investigation freeze',()=>act('/v1/admin/risk/'+id+'/investigation/'+crypto.randomUUID()+'/request')));
+ return cell
+}
+async function load(next=''){
+ if(!key)return;const g=++generation;el('records').replaceChildren();el('next').disabled=true;el('heading').textContent=section.replaceAll('_',' ');el('status').textContent='Loading…';
  try{
-  const r=await fetch('/v1/admin/summary',{headers:{'X-API-Key':key},cache:'no-store',redirect:'error'});
-  if(!r.ok){msg.textContent=r.status===503?'Database unavailable':'Access denied';return}
-  const data=await r.json();
-  for(const [key,label] of [['transfers','Posted transfers'],['backlog','Pending deliveries'],['drift','Wallet mismatches']]){
-    const cell=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
-    dt.textContent=label;dd.textContent=String(data[key]);cell.append(dt,dd);list.append(cell)
-  }
-  msg.textContent='Checked at '+new Date().toLocaleTimeString();
- }catch{msg.textContent='Service unavailable'}
-};
+   const path=section==='risk'||section==='reconciliation'?'/v1/admin/'+section:'/v1/admin/operations/'+section;
+   const data=await request(path+(next?'?cursor='+encodeURIComponent(next):''));
+   if(g!==generation)return;if(data.role)role=data.role;
+   const rows=data.items;cursor=data.next_cursor||'';el('next').disabled=!cursor;
+   if(section==='overview'){const dl=document.createElement('dl');for(const [k,v] of Object.entries(rows[0])){const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k.replaceAll('_',' ');dd.textContent=String(v);div.append(dt,dd);dl.append(div)}el('records').append(dl)}
+   else if(rows.length){const table=document.createElement('table'),head=document.createElement('tr'),fields=Object.keys(rows[0]);for(const name of [...fields,'actions']){const th=document.createElement('th');th.textContent=name;head.append(th)}table.append(head);for(const row of rows){const tr=document.createElement('tr');for(const k of fields){const td=document.createElement('td');td.textContent=String(row[k]??'—');tr.append(td)}tr.append(actions(row));table.append(tr)}el('records').append(table)}
+   else el('records').textContent='No records';
+   el('status').textContent='Live data · '+role+' · '+new Date().toLocaleTimeString()
+ }catch(e){if(g===generation){el('status').textContent=e.message;el('records').replaceChildren()}}
+}
+el('login').onsubmit=async e=>{e.preventDefault();const supplied=el('key').value;reset();key=supplied;section='overview';await load();if(!role){reset();el('status').textContent='Access denied or unavailable';return}for(const s of sections)el('nav').append(button(s.replaceAll('_',' '),()=>{section=s;load()}))};
+el('logout').onclick=reset;el('next').onclick=()=>load(cursor);window.addEventListener('pagehide',reset);
 </script></html>

@@ -251,3 +251,13 @@ revisit, older late events require explicit check, no automatic repair.
 Cancellation or audit failure may prevent retry evidence but leaves cursor
 unchanged; large day query cost unmeasured. Local and independent review
 unavailable. Final merge review after exact-head CI.
+
+Phase 9.4 complete: #44 merged at 88287aae1ef716532e0fa0e26d966c6c67295641;
+dev CI 52672884843 passed ledger 163008144645 and infra 163008144276.
+Recovery SQL 0.636s, ready 0.712s, fresh write 1.488s, snapshot age 0.075s,
+reconciliation_restore=1, reconciliation_retry_resume=1, drift=0. #43 closed.
+Phase 9.5 #45 begins on feature/45-admin-dashboard. Migration 010 audited
+role-scoped projections, embedded operations console with real API reads and
+existing command actions, contract and projection regression. New CI pending.
+Next verify browser security, full pagination, action permissions, health
+and recovery. #9 open. No production claims.
