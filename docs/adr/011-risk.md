@@ -51,3 +51,7 @@ client row locks serialize key/role/active changes against decisions. A
 restored old key does not restore the epoch. Registered admin sessions are
 not enabled. Profile measures two 100-source batches on 200 synthetic
 balanced transfers, not production throughput. New CI pending.
+
+Accepted for synthetic lab at d064e74, dev CI 52437278073 passed. Dev scan
+200 sources in 45.849ms (4362.1/s), recovery risk replay=1 and drift=0.
+Scale and independent review remain unverified.

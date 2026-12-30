@@ -215,3 +215,39 @@ GNU make requires double dollars to pass literal regex anchors to shell.
 Restore both anchors using callback replacement; preserve exact test filters
 and all CI gates. Benchmark and recovery on this head were not reached.
 New CI required before final review and merge.
+
+Phase 9.3 complete: #42 merged at d064e74c968415cb9611b471a42e77a997d05d87;
+dev CI 52437278073 passed ledger 162211376401 and infra 162211376039.
+Dev profile 200 sources / 45.849ms / 4362.1 sources/s; recovery SQL 0.385s,
+ready 0.458s, fresh write 1.026s, snapshot age 0.064s, risk replay=1, drift=0.
+#41 closed. Phase 9.4 #43 starts on feature/43-automated-reconciliation.
+Migration 009 adds durable UTC scheduler, catch-up, seven-day revisit,
+retry/backoff, immutable runs and discrepancy audit/outbox; worker lane
+and regression added. New CI pending. Next test late commits, concurrency,
+rollback, restore, role-scoped listing and operational limits. #9 open.
+
+CI 52490381658 PASS at 0a38554: ledger 162386751254, infra 162386751719.
+Added audited admin/auditor reconciliation listing (20-row keyset pages,
+exact decimal totals as strings), HTTP/OpenAPI, locked scheduler BUSY,
+late committed posting revision, open UTC day denial, atomic outbox failure
+rollback and restore evidence regressions. New CI pending. Next review
+retry durability, concurrent worker and pagination coverage, inspect logs
+and operational limits before merge. No automatic repair.
+
+CI 52491857109 FAIL at 037a32d: infra 162391738045 passed; ledger
+162391737378 failed TestReconcileSchedule line 34: expected four total
+run/outbox pairs, found seven because TestReconcileConcurrentLate already
+appended three pairs in the shared database. Measure baseline and assert
+exactly four additional pairs; preserve append-only evidence and all gates.
+Recovery drill not reached; new exact-head CI required before merge.
+
+CI 52498141771 PASS at 8989dd2: ledger 162412888999, infra 162412889600.
+Recovery SQL 0.398s, ready 0.469s, fresh write 1.086s, snapshot age 0.062s,
+reconciliation_restore=1, risk replay=1, drift=0. Added competing worker
+calls, 25-day catch-up and exact full pagination, baseline-relative shared
+fixture counts, and durable retry snapshot/restore/resume regression.
+New CI pending. Operational limits: one day per tick, recent seven-day
+revisit, older late events require explicit check, no automatic repair.
+Cancellation or audit failure may prevent retry evidence but leaves cursor
+unchanged; large day query cost unmeasured. Local and independent review
+unavailable. Final merge review after exact-head CI.
