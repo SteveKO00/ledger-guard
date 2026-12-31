@@ -157,3 +157,13 @@ role-scoped projections, embedded operations console with real API reads and
 existing command actions, contract and projection regression. New CI pending.
 Next verify browser security, full pagination, action permissions, health
 and recovery. #9 open. No production claims.
+
+CI 52674356804 FAIL at c3f4b99: ledger 163012958085 passed; infrastructure
+163012957826 failed after Argo CD Application creation, before initial
+marker convergence. Kind readiness, Pod Security and Terraform passed.
+Existing diagnostics emitted no condition classes; underlying controller
+cause is unconfirmed. Added allowlisted sync/health/revision, marker and
+pod readiness diagnostics plus stage markers, preserving timeout and
+all checks. New exact-head CI required; do not waive infra failure.
+Next if green: browser/action/RBAC pagination, CSP and credential lifecycle,
+health and recovery. If red: use new diagnostic fields to isolate failure.

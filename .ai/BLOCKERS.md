@@ -69,3 +69,6 @@ regressions pending CI. Large-day query cost and local execution unverified.
 
 #45 initial console pending CI; browser execution and independent review
 unverified. Audit pagination is live, not a fixed snapshot.
+
+#45 infra marker convergence failure on 52674356804; cause beyond timeout
+unconfirmed. New diagnostic commit pending CI. Ledger passed; no merge.
