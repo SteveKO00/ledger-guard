@@ -57,7 +57,7 @@ Terraform and GitOps drills require a disposable Linux Docker host. Read
 Use the [isolated comparison branch](https://github.com/SteveKO00/ledger-guard/pull/25)
 only for the service experiment. Never run the experimental consumer against
 the current ledger. The [business backlog](https://github.com/SteveKO00/ledger-guard/issues/9)
-lists missing workflows.
+tracks final validation and remaining limitations.
 
 See [wallet freeze and unfreeze](docs/adr/008-wallet-controls.md) for the operator and admin lab.
 
@@ -66,7 +66,7 @@ See [wallet freeze and unfreeze](docs/adr/008-wallet-controls.md) for the operat
 See [OpenAPI](schemas/openapi.yaml) and [ADR 009](docs/adr/009-authentication.md).
 Run `make test` for identity, lifecycle, cookie, authorization and lock-wait
 regressions. Registration creates an operator and a zero-balance wallet;
-funding is not implemented in this phase. Login returns a one-hour bearer
+funding is now available through the simulated maker-checker workflow. Login returns a one-hour bearer
 session, or a Secure HttpOnly SameSite Strict cookie in browser mode.
 Use exactly one credential mechanism. Browser mode is restricted to
 localhost:8080 or 127.0.0.1:8080; Secure cookies on HTTP require a browser
@@ -74,3 +74,14 @@ localhost exception. Cookie writes require exact Origin and X-LG-Browser: 1.
 No public exposure, real funds or production deployment. Never persist raw
 tokens in browser storage or share fixture credentials. Legacy admin keys
 manage identity states; disabled identities cannot be unlocked.
+
+## Browser lab and final validation (#49)
+
+Run `make serve` on a private host, open http://127.0.0.1:8080/wallet
+and register a synthetic customer. Open /admin separately with a lab admin
+key for funding approvals. Never expose ports or fixture credentials.
+For automated browser evidence install distro Selenium and matching Chrome
+and ChromeDriver, export CHROMEDRIVER to the executable, run `make browser-test`.
+Run `make final-regression` for mixed transfer/clearing contention and audit
+failure recovery. See [validation matrix](docs/FINAL_VALIDATION.md) and
+[portfolio](docs/PORTFOLIO.md). No production or compliance claims.

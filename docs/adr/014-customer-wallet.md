@@ -33,3 +33,6 @@ metadata, not anonymity; old unresolved keys migrate under lock. Explicit
 success validation precedes reference removal. Storage loss, stale old
 page versions, sequential duplicates and cross-device operations remain
 outside this browser-only protection. Actual second-tab regression pending.
+
+Accepted for synthetic lab at 20482d3; dev CI 53052841878 passed customer
+browser, cross_tab_lock, hashed_retry_scope and customer_restore, drift=0.

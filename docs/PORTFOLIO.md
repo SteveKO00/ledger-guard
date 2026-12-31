@@ -57,3 +57,13 @@ off screen. Run `make walkthrough` on a private Linux host.
 tracks account lifecycle, simulated funding, maker-checker, history,
 anomaly handling and daily cutoff controls. No production availability,
 external identity provider, certified compliance or real funds are implied.
+
+## Integrated browser demonstration
+
+Use `make browser-test` with installed matching Chrome/ChromeDriver and
+Selenium for reproducible isolated runs. Customer registers, logs in,
+requests 1000 simulated VND, independent admin approves, transfers 125,
+loses response, reloads and replays once, withdraws 75, sees 800 balance,
+rotates password and signs out. Separate admin exercise escalates risk
+and approves investigation freeze using two admins. Explain zero drift,
+not a claim that all possible failures are covered. See FINAL_VALIDATION.md.

@@ -6,7 +6,7 @@ Codespaces ports private. Open /admin on 8080 for counts. Use the temporary
 auditor.key from the fixture directory. The dashboard clears its input and
 does not persist credentials. Operators cannot view global counts. Auditors
 cannot transfer money. Admins can see counts and operate only their wallets.
-This is key-based RBAC. There is no identity provider or dual approval yet.
+This is key-based RBAC. There is no external identity provider; simulated maker-checker approval is implemented.
 
 Grafana on 3000 offers a local Viewer dashboard. Prometheus scrapes 9091.
 Loki on 3100 receives status and random trace IDs. The OTLP HTTP receiver on
@@ -77,3 +77,12 @@ unsent rows. In make observe-test the real 9091 handler must be scraped,
 a posting must move the counter from 0 to 1 and injected dead rows must
 fire LedgerDeliveryStalled. The fixture simulates drain to verify clearing.
 This checks alert evaluation only. Never mark real records sent manually.
+
+## Phase 9.6 verified baseline
+
+Dev 20482d3, CI 53052841878: SQL restore 0.411 s, ready 0.483 s,
+first fresh write 1.172 s, snapshot age 0.064 s, dump 180027 bytes,
+customer_restore=1, drift=0. One post-snapshot freeze lost as designed.
+Hot pair: 4 clients, 100 one-VND writes, zero errors, p50 5.700538 ms,
+p95 10.609618 ms, p99 23.413152 ms, 583.22 TPS. Single hosted sample,
+not sustained capacity, SLO attainment or a disaster recovery guarantee.

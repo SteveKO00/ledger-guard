@@ -82,3 +82,14 @@ exact credential in the read transaction; no role elevation on registration.
 Browser mode uses an HttpOnly SameSite Strict cookie with an exact
 loopback origin and custom header for writes. Secure is always set; HTTP cookie use requires browser support for the
 localhost exception. The HTTP server is a local lab only. No CORS or proxy trust is added.
+
+## Integrated business workflows (#39–#47)
+
+Simulated clearing and investigation controls retain independent approval,
+append-only decisions and transactional audit. Risk rules and reconciliation
+run in bounded worker lanes; external delivery stays outside posting.
+Admin and customer projections recheck credentials and audit reads; browser
+pages use external same-origin scripts. Customer retry references survive
+reload in local storage and nonqueued Web Locks reject same-origin overlap.
+Storage deletion and cross-device operations remain outside this guarantee.
+See ADRs 010–014 and the final validation matrix.
