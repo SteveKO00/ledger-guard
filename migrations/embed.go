@@ -31,3 +31,6 @@ var Reconciliation string
 
 //go:embed 010.sql
 var Operations string
+
+//go:embed 011.sql
+var Customer string

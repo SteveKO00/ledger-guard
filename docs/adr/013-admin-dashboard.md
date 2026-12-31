@@ -22,3 +22,6 @@ CI 52912267836 verified operations_restore=1, drift=0. Added mandatory real
 browser gate covering clearing, risk, investigation, auditor read-only,
 CSP and credential revocation. Actual execution pending. Use runner Chrome
 and driver plus distro Selenium; rollback retains earlier evidence.
+
+Accepted for synthetic lab at e670e28; dev CI 52920712890 passed real
+browser and operations_restore=1, drift=0.

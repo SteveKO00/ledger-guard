@@ -67,3 +67,13 @@ clear in-memory access on authorization denial, retain backend checks.
 
 #45: use real headless Chrome and distro Selenium in isolated CI fixture;
 no mock API, no browser download manager, no bypass on missing dependencies.
+
+#47: reuse existing secure cookie and origin checks, audited owner-only
+projection and existing financial commands. No new frontend framework.
+
+#47: preserve opaque retry IDs and payload fingerprints across reload;
+fail closed on changed payload and require explicit acknowledgement to clear.
+
+#47: nonqueued Web Locks serialize same-wallet operation and acknowledgement;
+fail closed without browser support; hash wallet scope, retain unresolved IDs
+until verified success or explicit acknowledgement after investigation.

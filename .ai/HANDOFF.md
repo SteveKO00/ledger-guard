@@ -186,3 +186,55 @@ independent investigation freeze, overview drift, inline CSP and revoked key
 clear. Guard stale authorization responses against newer login generations.
 New CI pending; browser dependencies on runner and actual execution unverified.
 No merge before exact-head gates. Local execution/independent review unavailable.
+
+Phase 9.5 complete: #46 merged e670e2819c30cbf79a8b712341189eb7fc6dda14;
+dev CI 52920712890 passed ledger 163839845202 and infra 163839844847.
+Browser admin_browser=1 clearing=1 risk=1 investigation=1 auditor_readonly=1
+csp=1 credential_clear=1 drift=0. Recovery SQL 0.652s ready 0.731s fresh
+write 1.624s snapshot age 0.079s operations_restore=1. #45 closed.
+Phase 9.6 #47 feature/47-customer-wallet: embedded responsive wallet,
+owner-scoped audited projection, existing cookie/CSRF commands, transfer,
+clearing, outgoing history and password rotation UI. New CI pending.
+Next add real browser E2E, cookie/CSRF and recovery checks; verify replay
+across network loss and document refresh boundary. No real funds.
+
+CI 52977173247 PASS at 31a1b71: ledger 164027193493, infra 164027193441.
+Added mandatory customer browser scenario: mobile viewport, registration,
+secure cookie, CSRF denial, owner isolation, independent funding approval,
+transfer, committed response loss and reload replay, withdrawal, history,
+password rotation and logout. Retry IDs and payload SHA256 fingerprints
+persist by source wallet and operation in localStorage; no credentials or
+raw payloads. Explicit user acknowledgement required to discard unresolved
+references. Shared browser metadata and multi-tab race remain limitations.
+Recovery drill checks restored owner projection and revoked token denial.
+New exact-head CI pending; actual browser execution and final review open.
+
+CI 52982896626 FAIL at a32e1d3: ledger 164046158596 reached customer
+mobile width assertion after registration, cookie, CSRF, deposit, lost
+response/reload replay, withdrawal and 800 VND balance assertions. Admin
+browser passed. Password rotation/logout and customer restore not reached.
+Infra 164046158172 initial Argo sync timed out with Redis Pending and blank
+application status; exact Redis scheduling/image cause unconfirmed. Added
+Redis readiness prerequisite and allowlisted failure diagnostics; preserve
+all existing convergence checks. Fixed intrinsic grid/select widths and
+long text wrapping; use explicit 390px mobile emulation and width assertion
+with non-sensitive diagnostics. New CI pending. Cross-tab retry review open.
+
+CI 52987843287 FAIL at d5e7d27: ledger 164062682685 reached password
+rotation and cookie removal after passing exact 390px mobile assertions,
+then timed out on re-login after reload. Likely missing username in newly
+loaded form; explicitly re-enter it and wait for enabled controls. Infra
+164062682442 confirmed Redis ImagePullBackOff. Preload exact image from
+checksum-verified Argo manifest with bounded host pull retries, no image
+substitution; keep all readiness/sync gates. Registry failure class not yet
+confirmed. New exact-head CI required; cross-tab hardening remains open.
+
+CI 52992475410 PASS at c47d287: ledger 164078284599 and infra 164078285169.
+All customer browser markers passed incl mobile/relogin/logout; customer_restore=1,
+SQL 0.820s ready 0.901s fresh write 1.844s snapshot age 0.091s drift=0.
+Added Web Locks around complete intent lifecycle and manual acknowledgement;
+nonqueued overlap rejection, ownership recheck, hashed storage scope with
+legacy migration, exact success code validation and matching reference removal.
+Real second-tab lock regression and hashed storage assertion added. New CI
+pending. Residual: browser storage loss, sequential intentional payments,
+shared-origin metadata and cross-device retries not solved; lab only.

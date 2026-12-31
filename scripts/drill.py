@@ -203,10 +203,15 @@ with api():
     assert ops["role"] == "admin" and ops["items"][0]["drift"] == 0
     assert ops["items"][0]["wallets"] == 3
     auth("GET", "/v1/admin/operations/overview", 403, token=fresh_token)
+    customer = auth("GET", "/v1/wallets", 200, token=fresh_token)
+    assert len(customer["wallets"]) == 1
+    assert customer["wallets"][0]["id"] == registered["account_id"]
+    assert customer["wallets"][0]["balance_vnd"] == "0"
+    auth("GET", "/v1/wallets", 401, token=old_token)
     assert post(str(uuid4()), 1, 201)["transfer_id"] != first["transfer_id"]
     recovered = monotonic()
     assert sql("ledger", "SELECT count(*) FROM drift") == "0"
     assert sql("ledger", "SELECT count(*) FROM transfers") == "2"
     assert sql("ledger", "SELECT string_agg(balance::text, ',' ORDER BY balance) FROM accounts") == "0,300001,799999"
 print(f"SQL={verified-incident:.3f}s ready={ready-incident:.3f}s fresh_write={recovered-incident:.3f}s "
-      f"snapshot_age_at_fault={incident-cutoff:.3f}s lost=1_freeze restored_sessions_revoked=1 clearing_reversal_replay=1 risk_review_replay=1 reconciliation_restore=1 reconciliation_retry_resume=1 operations_restore=1 bytes={path.stat().st_size} drift=0")
+      f"snapshot_age_at_fault={incident-cutoff:.3f}s lost=1_freeze restored_sessions_revoked=1 clearing_reversal_replay=1 risk_review_replay=1 reconciliation_restore=1 reconciliation_retry_resume=1 operations_restore=1 customer_restore=1 bytes={path.stat().st_size} drift=0")

@@ -182,6 +182,15 @@ paths:
         '401': {description: Invalid credential}
         '403': {description: Forbidden}
         '503': {description: Unavailable}
+  /v1/wallets:
+    get:
+      summary: Audited owner-only wallet balances and recent clearing requests
+      responses:
+        '200': {description: Up to 20 owned wallets with exact decimal VND balances and 20 recent own clearing requests each}
+        '400': {description: Unexpected input}
+        '401': {description: Invalid credential}
+        '403': {description: Forbidden role}
+        '503': {description: Unavailable}
   /v1/admin/summary:
     get:
       summary: Admin or auditor summary
