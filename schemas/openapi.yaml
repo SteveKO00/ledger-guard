@@ -170,6 +170,18 @@ paths:
         '403': {description: Forbidden}
         '409': {description: Conflicting link}
         '503': {description: Unavailable}
+  /v1/admin/operations/{section}:
+    get:
+      summary: Audited admin or auditor operations projection
+      parameters:
+        - {in: path, name: section, required: true, schema: {type: string, enum: [overview, clients, wallets, transfers, wallet_controls, clearing, investigations, audit]}}
+        - {in: query, name: cursor, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Role and up to 20 projected records; VND amounts are decimal strings}
+        '400': {description: Invalid section or query}
+        '401': {description: Invalid credential}
+        '403': {description: Forbidden}
+        '503': {description: Unavailable}
   /v1/admin/summary:
     get:
       summary: Admin or auditor summary

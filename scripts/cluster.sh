@@ -115,11 +115,18 @@ wait_for_marker(){
   if [[ $(kubectl -n ledger-demo get configmap ledger-marker -o jsonpath='{.data.mode}:{.data.version}' 2>/dev/null) == "lab:$1" && $(kubectl -n argocd get application ledger -o jsonpath='{.status.sync.revision}:{.status.sync.status}' 2>/dev/null) == "$2:Synced" ]];then return;fi
   sleep 3
  done
- kubectl -n argocd get application ledger -o jsonpath='{.status.conditions[*].type}'
+ echo "Argo CD marker convergence timeout: expected version=$1 revision=$2"
+ # Only allowlisted status fields; do not print raw manifests or logs.
+ kubectl -n argocd get application ledger -o jsonpath='sync={.status.sync.status} revision={.status.sync.revision} health={.status.health.status} operation={.status.operationState.phase} reconciled={.status.reconciledAt}{"\n"}' || true
+ kubectl -n ledger-demo get configmap ledger-marker -o jsonpath='marker_mode={.data.mode} marker_version={.data.version}{"\n"}' || true
+ kubectl -n argocd get pods -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,READY:.status.containerStatuses[*].ready,RESTARTS:.status.containerStatuses[*].restartCount || true
+ kubectl -n argocd get application ledger -o jsonpath='{.status.conditions[*].type}{"\n"}' || true
  kubectl -n argocd get application ledger -o jsonpath='{.status.conditions[*].message}' | grep -Eio 'connection refused|no such host|unsupported protocol|authentication required|permission denied|not found|failed to fetch|failed to list refs|deadline exceeded|restricted|not permitted|unable to resolve|repository inaccessible|failed to generate manifest|certificate|redirect|unknown revision' || true
  return 1
 }
+echo 'Checking initial Argo CD sync'
 wait_for_marker 2 "$revision"
+echo 'Initial Argo CD sync verified; testing self-heal'
 kubectl -n ledger-demo patch configmap ledger-marker --type merge -p '{"data":{"mode":"drill"}}'
 wait_for_marker 2 "$revision"
 echo 'Argo CD sync and self-healing verified'

@@ -28,3 +28,6 @@ var Risk string
 
 //go:embed 009.sql
 var Reconciliation string
+
+//go:embed 010.sql
+var Operations string

@@ -251,3 +251,42 @@ revisit, older late events require explicit check, no automatic repair.
 Cancellation or audit failure may prevent retry evidence but leaves cursor
 unchanged; large day query cost unmeasured. Local and independent review
 unavailable. Final merge review after exact-head CI.
+
+Phase 9.4 complete: #44 merged at 88287aae1ef716532e0fa0e26d966c6c67295641;
+dev CI 52672884843 passed ledger 163008144645 and infra 163008144276.
+Recovery SQL 0.636s, ready 0.712s, fresh write 1.488s, snapshot age 0.075s,
+reconciliation_restore=1, reconciliation_retry_resume=1, drift=0. #43 closed.
+Phase 9.5 #45 begins on feature/45-admin-dashboard. Migration 010 audited
+role-scoped projections, embedded operations console with real API reads and
+existing command actions, contract and projection regression. New CI pending.
+Next verify browser security, full pagination, action permissions, health
+and recovery. #9 open. No production claims.
+
+CI 52674356804 FAIL at c3f4b99: ledger 163012958085 passed; infrastructure
+163012957826 failed after Argo CD Application creation, before initial
+marker convergence. Kind readiness, Pod Security and Terraform passed.
+Existing diagnostics emitted no condition classes; underlying controller
+cause is unconfirmed. Added allowlisted sync/health/revision, marker and
+pod readiness diagnostics plus stage markers, preserving timeout and
+all checks. New exact-head CI required; do not waive infra failure.
+Next if green: browser/action/RBAC pagination, CSP and credential lifecycle,
+health and recovery. If red: use new diagnostic fields to isolate failure.
+
+CI 52909568262 PASS at 7b55d3d: ledger 163803475885, infra 163803475566.
+Prior Argo timeout did not recur; underlying cause remains unconfirmed.
+Externalized console script, strict same-origin script CSP, no-store/nosniff,
+credential clear on 401/403, expired request action suppression, wallet
+pagination and auditor denial/admin approval/disabled credential regression.
+Restore drill now checks live operations overview and operator denial.
+New CI pending. Actual browser execution, additional action paths and
+health validation remain open; no merge before acceptance.
+
+CI 52912267836 PASS at ecffd46: ledger 163812321453, infra 163812321607.
+Recovery SQL 0.655s, ready 0.738s, fresh write 1.766s, snapshot age 0.097s,
+operations_restore=1, reconciliation_retry_resume=1, drift=0.
+Added mandatory real Chrome/Selenium CI exercise on disposable PG and real
+loopback API: auditor clearing view, admin clearing approval, risk escalation,
+independent investigation freeze, overview drift, inline CSP and revoked key
+clear. Guard stale authorization responses against newer login generations.
+New CI pending; browser dependencies on runner and actual execution unverified.
+No merge before exact-head gates. Local execution/independent review unavailable.

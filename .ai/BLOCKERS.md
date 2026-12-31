@@ -66,3 +66,15 @@ not reached. Exact-head CI required after baseline-count correction.
 
 Initial restore passed at 8989dd2; new retry-resume and replica/pagination
 regressions pending CI. Large-day query cost and local execution unverified.
+
+#45 initial console pending CI; browser execution and independent review
+unverified. Audit pagination is live, not a fixed snapshot.
+
+#45 infra marker convergence failure on 52674356804; cause beyond timeout
+unconfirmed. New diagnostic commit pending CI. Ledger passed; no merge.
+
+Infrastructure passed on 52909568262; new console hardening needs CI.
+Actual browser execution remains unverified.
+
+Operations restore verified at ecffd46; mandatory real browser gate added,
+execution pending hosted CI. Chrome/driver compatibility unverified.

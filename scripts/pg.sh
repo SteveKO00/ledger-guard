@@ -37,4 +37,5 @@ psql -Xq -v ON_ERROR_STOP=1 -f migrations/006.sql
 psql -Xq -v ON_ERROR_STOP=1 -f migrations/007.sql
 psql -Xq -v ON_ERROR_STOP=1 -f migrations/008.sql
 psql -Xq -v ON_ERROR_STOP=1 -f migrations/009.sql
+psql -Xq -v ON_ERROR_STOP=1 -f migrations/010.sql
 "$@"

@@ -27,6 +27,7 @@ type Server struct {
 func (s *Server) Mux() http.Handler {
 	m := http.NewServeMux()
 	m.HandleFunc("GET /admin", s.dashboard)
+	m.HandleFunc("GET /admin/console.js", s.dashboardScript)
 	m.HandleFunc("POST /v1/auth/register", s.identityHTTP)
 	m.HandleFunc("POST /v1/auth/login", s.identityHTTP)
 	m.HandleFunc("POST /v1/auth/logout", s.identityHTTP)
@@ -35,6 +36,7 @@ func (s *Server) Mux() http.Handler {
 	m.HandleFunc("POST /v1/admin/identities/{client}/{command}", s.identityLifecycle)
 	m.HandleFunc("POST /v1/wallets/{wallet}/{action}/{request}/{decision}", s.control)
 	m.HandleFunc("GET /v1/admin/summary", s.summary)
+	m.HandleFunc("GET /v1/admin/operations/{section}", s.operations)
 	m.HandleFunc("GET /v1/admin/risk", s.risk)
 	m.HandleFunc("GET /v1/admin/reconciliation", s.reconciliation)
 	m.HandleFunc("POST /v1/admin/risk/{alert}/investigation/{request}/{decision}", s.risk)

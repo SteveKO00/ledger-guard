@@ -59,3 +59,6 @@ rendered make recipes before publishing.
 
 #43: shared append-only scheduler evidence requires baseline-relative exact
 counts; do not delete prior observations or relax the expected delta.
+
+#45: convergence timeout must report stage and allowlisted status fields
+before cleanup; absent condition messages are insufficient for root cause.
