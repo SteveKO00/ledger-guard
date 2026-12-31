@@ -18,3 +18,7 @@ uncertain errors; explicit acknowledgement after outcome inspection can
 clear. Storage deletion, shared browser metadata and simultaneous tabs are
 residual risks; not a production recovery protocol. Added actual browser
 scenario and customer restore assertions; execution pending hosted CI.
+
+Initial browser run 52982896626 reached mobile overflow assertion after
+successful 800 VND balance and reload replay. Added responsive intrinsic
+width constraints and explicit 390px viewport assertion. CI pending.

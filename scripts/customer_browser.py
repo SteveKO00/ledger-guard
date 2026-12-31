@@ -68,6 +68,7 @@ with subprocess.Popen([root / "browser-api", "--lab-defaults"], env=env) as api:
         opts.add_argument("--headless=new")
         opts.add_argument("--disable-dev-shm-usage")
         opts.add_argument("--window-size=390,844")
+        opts.add_experimental_option("mobileEmulation", {"deviceMetrics": {"width": 390, "height": 844, "pixelRatio": 2}})
         with webdriver.Chrome(service=Service(os.environ["CHROMEDRIVER"]), options=opts) as driver:
             wait = WebDriverWait(driver, 20)
             def element(name):
@@ -136,7 +137,9 @@ with subprocess.Popen([root / "browser-api", "--lab-defaults"], env=env) as api:
             element("refresh").click()
             status("Live wallet data")
             assert "800 VND" in element("balances").text
-            assert driver.execute_script("return document.documentElement.scrollWidth<=window.innerWidth")
+            dimensions = driver.execute_script("""return {viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,inner:window.innerWidth,overflow:Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>document.documentElement.clientWidth+1).map(e=>e.tagName).slice(0,12)}""")
+            assert dimensions["viewport"] == 390, dimensions
+            assert dimensions["scroll"] <= dimensions["viewport"] and dimensions["inner"] == dimensions["viewport"], dimensions
             fill("old", password)
             fill("new", new_password)
             submit("rotate")

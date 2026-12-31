@@ -85,3 +85,6 @@ browser execution, recovery and network-loss/reload behavior unverified.
 #47 initial CI passed; new customer browser and restore evidence pending.
 Retry metadata shared within browser origin; cross-tab concurrency, storage
 loss and ambiguous denial handling need final review.
+
+#47 mobile overflow and Argo Redis Pending blocked CI 52982896626.
+New layout and Redis readiness fixes pending; no customer restore evidence.

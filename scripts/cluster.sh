@@ -69,6 +69,14 @@ echo 'Pod Security denied privileged pod'
 kubectl apply --server-side -n argocd -f "$work/argo.yaml" > /dev/null
 kubectl rollout status -n argocd statefulset/argocd-application-controller --timeout=300s
 kubectl rollout status -n argocd deployment/argocd-repo-server --timeout=300s
+# A ready controller is not sufficient when its Redis dependency is unavailable.
+# Fail before submitting the application if Redis cannot become ready.
+if ! kubectl rollout status -n argocd deployment/argocd-redis --timeout=300s; then
+ kubectl -n argocd get pods -l app.kubernetes.io/name=argocd-redis -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,READY:.status.containerStatuses[*].ready,WAITING:.status.containerStatuses[*].state.waiting.reason || true
+ kubectl -n argocd get events --field-selector involvedObject.kind=Pod -o custom-columns=REASON:.reason,TYPE:.type | sort | uniq -c || true
+ exit 1
+fi
+echo 'Argo CD Redis rollout verified'
 # Serve only two synthetic marker revisions on the repo-server loopback.
 repo="$work/markers"
 git init -q -b lab "$repo"

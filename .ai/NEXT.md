@@ -312,3 +312,14 @@ raw payloads. Explicit user acknowledgement required to discard unresolved
 references. Shared browser metadata and multi-tab race remain limitations.
 Recovery drill checks restored owner projection and revoked token denial.
 New exact-head CI pending; actual browser execution and final review open.
+
+CI 52982896626 FAIL at a32e1d3: ledger 164046158596 reached customer
+mobile width assertion after registration, cookie, CSRF, deposit, lost
+response/reload replay, withdrawal and 800 VND balance assertions. Admin
+browser passed. Password rotation/logout and customer restore not reached.
+Infra 164046158172 initial Argo sync timed out with Redis Pending and blank
+application status; exact Redis scheduling/image cause unconfirmed. Added
+Redis readiness prerequisite and allowlisted failure diagnostics; preserve
+all existing convergence checks. Fixed intrinsic grid/select widths and
+long text wrapping; use explicit 390px mobile emulation and width assertion
+with non-sensitive diagnostics. New CI pending. Cross-tab retry review open.

@@ -1,6 +1,12 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ledger Guard · Wallet</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:clamp(16px,4vw,48px);max-width:1000px;font:16px system-ui;background:#f3f6f4;color:#18362e}header{color:#08735d;font-weight:700;letter-spacing:.1em}h1{font-size:clamp(2rem,5vw,3rem)}section{background:white;border:1px solid #cedbd4;border-radius:14px;padding:20px;margin:16px 0}form{display:grid;gap:10px;margin:12px 0}label{display:grid;gap:5px}input,select,button{font:inherit;padding:12px;border:1px solid #aabdb4;border-radius:8px;min-width:0}button{background:#075d4c;color:white;cursor:pointer}button:disabled{opacity:.5}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}.amount{font-size:2rem;font-weight:700}small{color:#52665e}[hidden]{display:none!important}
+/* Prevent intrinsic grid/select widths and long UUID/JSON values from expanding the viewport. */
+main,section,.grid,.grid>section,form,label{min-width:0;max-width:100%}
+form,label{grid-template-columns:minmax(0,1fr)}
+input,select{width:100%;max-width:100%}
+button,p,header,h1,h2{overflow-wrap:anywhere}
+button{max-width:100%;white-space:normal}
 </style><header>LEDGER GUARD / SYNTHETIC LAB</header><h1>Customer wallet</h1><p>Simulated VND only. No real funds. Deposits and withdrawals require independent approval.</p>
 <output id="status" role="status">Checking session…</output>
 <section id="auth" hidden><h2>Access wallet</h2><form id="credentials"><label>Username<input id="username" required pattern="[a-z0-9_]{3,64}" autocomplete="username"></label><label>Password<input id="password" type="password" required minlength="15" autocomplete="current-password"></label><button id="login">Sign in</button><button type="button" id="register">Register</button><button type="button" id="reset">Reset session</button></form></section>

@@ -62,3 +62,6 @@ counts; do not delete prior observations or relax the expected delta.
 
 #45: convergence timeout must report stage and allowlisted status fields
 before cleanup; absent condition messages are insufficient for root cause.
+
+#47: use explicit mobile viewport emulation, constrain intrinsic grid
+tracks and UUID text; require Redis readiness before Argo application sync.
