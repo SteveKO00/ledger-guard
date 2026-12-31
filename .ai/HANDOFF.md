@@ -167,3 +167,12 @@ pod readiness diagnostics plus stage markers, preserving timeout and
 all checks. New exact-head CI required; do not waive infra failure.
 Next if green: browser/action/RBAC pagination, CSP and credential lifecycle,
 health and recovery. If red: use new diagnostic fields to isolate failure.
+
+CI 52909568262 PASS at 7b55d3d: ledger 163803475885, infra 163803475566.
+Prior Argo timeout did not recur; underlying cause remains unconfirmed.
+Externalized console script, strict same-origin script CSP, no-store/nosniff,
+credential clear on 401/403, expired request action suppression, wallet
+pagination and auditor denial/admin approval/disabled credential regression.
+Restore drill now checks live operations overview and operator denial.
+New CI pending. Actual browser execution, additional action paths and
+health validation remain open; no merge before acceptance.

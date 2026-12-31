@@ -61,3 +61,6 @@ snapshot restore; preserve all earlier immutable observations.
 
 #45: extend embedded console, fixed database projections and existing
 command APIs; do not create parallel mutation authority.
+
+#45: external same-origin script replaces inline script CSP allowance;
+clear in-memory access on authorization denial, retain backend checks.

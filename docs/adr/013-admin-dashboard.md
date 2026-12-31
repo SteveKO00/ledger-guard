@@ -12,3 +12,8 @@ inserts can appear before a cursor; refresh to see new data. Audit reads add
 audit records, so a live audit pagination session is not a fixed snapshot.
 Rollback reverts console and route, retains evidence. Browser execution,
 pagination, action paths and least privilege need further hosted regression.
+
+CI 52909568262 passed both jobs. Console script now served separately under
+script-src self, no-store and nosniff; authorization denial clears access.
+Added HTTP security, wallet pagination, approval/denial and restore tests.
+Actual browser execution remains required; new CI pending.

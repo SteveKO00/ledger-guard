@@ -72,3 +72,6 @@ unverified. Audit pagination is live, not a fixed snapshot.
 
 #45 infra marker convergence failure on 52674356804; cause beyond timeout
 unconfirmed. New diagnostic commit pending CI. Ledger passed; no merge.
+
+Infrastructure passed on 52909568262; new console hardening needs CI.
+Actual browser execution remains unverified.
