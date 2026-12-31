@@ -27,6 +27,9 @@ type Server struct {
 func (s *Server) Mux() http.Handler {
 	m := http.NewServeMux()
 	m.HandleFunc("GET /admin", s.dashboard)
+	m.HandleFunc("GET /wallet", s.walletPage)
+	m.HandleFunc("GET /wallet/app.js", s.walletScript)
+	m.HandleFunc("GET /v1/wallets", s.customerWallet)
 	m.HandleFunc("GET /admin/console.js", s.dashboardScript)
 	m.HandleFunc("POST /v1/auth/register", s.identityHTTP)
 	m.HandleFunc("POST /v1/auth/login", s.identityHTTP)

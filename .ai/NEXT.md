@@ -290,3 +290,14 @@ independent investigation freeze, overview drift, inline CSP and revoked key
 clear. Guard stale authorization responses against newer login generations.
 New CI pending; browser dependencies on runner and actual execution unverified.
 No merge before exact-head gates. Local execution/independent review unavailable.
+
+Phase 9.5 complete: #46 merged e670e2819c30cbf79a8b712341189eb7fc6dda14;
+dev CI 52920712890 passed ledger 163839845202 and infra 163839844847.
+Browser admin_browser=1 clearing=1 risk=1 investigation=1 auditor_readonly=1
+csp=1 credential_clear=1 drift=0. Recovery SQL 0.652s ready 0.731s fresh
+write 1.624s snapshot age 0.079s operations_restore=1. #45 closed.
+Phase 9.6 #47 feature/47-customer-wallet: embedded responsive wallet,
+owner-scoped audited projection, existing cookie/CSRF commands, transfer,
+clearing, outgoing history and password rotation UI. New CI pending.
+Next add real browser E2E, cookie/CSRF and recovery checks; verify replay
+across network loss and document refresh boundary. No real funds.

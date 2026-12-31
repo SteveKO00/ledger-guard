@@ -78,3 +78,6 @@ Actual browser execution remains unverified.
 
 Operations restore verified at ecffd46; mandatory real browser gate added,
 execution pending hosted CI. Chrome/driver compatibility unverified.
+
+#47 initial customer UI and projection pending hosted CI. Real customer
+browser execution, recovery and network-loss/reload behavior unverified.
