@@ -197,3 +197,14 @@ owner-scoped audited projection, existing cookie/CSRF commands, transfer,
 clearing, outgoing history and password rotation UI. New CI pending.
 Next add real browser E2E, cookie/CSRF and recovery checks; verify replay
 across network loss and document refresh boundary. No real funds.
+
+CI 52977173247 PASS at 31a1b71: ledger 164027193493, infra 164027193441.
+Added mandatory customer browser scenario: mobile viewport, registration,
+secure cookie, CSRF denial, owner isolation, independent funding approval,
+transfer, committed response loss and reload replay, withdrawal, history,
+password rotation and logout. Retry IDs and payload SHA256 fingerprints
+persist by source wallet and operation in localStorage; no credentials or
+raw payloads. Explicit user acknowledgement required to discard unresolved
+references. Shared browser metadata and multi-tab race remain limitations.
+Recovery drill checks restored owner projection and revoked token denial.
+New exact-head CI pending; actual browser execution and final review open.

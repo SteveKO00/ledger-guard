@@ -70,3 +70,6 @@ no mock API, no browser download manager, no bypass on missing dependencies.
 
 #47: reuse existing secure cookie and origin checks, audited owner-only
 projection and existing financial commands. No new frontend framework.
+
+#47: preserve opaque retry IDs and payload fingerprints across reload;
+fail closed on changed payload and require explicit acknowledgement to clear.

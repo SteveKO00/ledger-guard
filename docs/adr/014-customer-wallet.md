@@ -10,3 +10,11 @@ same-payload retries; reload or logout loses them, so inspect history before
 resubmitting uncertain outcomes. No persistent credentials or real money.
 Rollback removes routes/page, retains evidence. Browser E2E, recovery and
 network loss regression remain required before acceptance.
+
+CI 52977173247 passed initial implementation. Supersede memory-only retry:
+store opaque IDs and SHA256 fingerprints scoped by source wallet/operation
+in localStorage, never raw payment fields or credentials. Retain after
+uncertain errors; explicit acknowledgement after outcome inspection can
+clear. Storage deletion, shared browser metadata and simultaneous tabs are
+residual risks; not a production recovery protocol. Added actual browser
+scenario and customer restore assertions; execution pending hosted CI.

@@ -1,8 +1,8 @@
 'use strict';
 const el=id=>document.getElementById(id);
-let busy=false, cursor='', pending={};
+let busy=false, cursor='';
 function message(s){el('status').textContent=s}
-function clear(){el('wallet').hidden=true;el('auth').hidden=false;for(const id of ['balances','requests','history','source'])el(id).replaceChildren();for(const id of ['password','old','new','destination','amount','funding'])el(id).value='';pending={};cursor='';el('next').disabled=true}
+function clear(){el('wallet').hidden=true;el('auth').hidden=false;for(const id of ['balances','requests','history','source'])el(id).replaceChildren();for(const id of ['password','old','new','destination','amount','funding'])el(id).value='';cursor='';el('next').disabled=true}
 async function api(path,method='GET',body,id){
  const headers={'X-LG-Browser':'1'};
  if(body!==undefined)headers['Content-Type']='application/json';
@@ -37,8 +37,42 @@ el('register').onclick=()=>run(async()=>{await api('/v1/auth/register','POST',cr
 el('reset').onclick=()=>run(async()=>{await api('/v1/auth/reset','POST');clear();message('Session reset')});
 el('logout').onclick=()=>run(async()=>{await api('/v1/auth/logout','POST');clear();message('Signed out')});
 el('refresh').onclick=()=>run(refresh);el('next').onclick=()=>run(()=>history(cursor));
-function intent(kind,payload){const fingerprint=JSON.stringify(payload);if(pending[kind]&&pending[kind].fingerprint!==fingerprint)throw Error('Retry the original unresolved request before changing its fields.');return pending[kind]||=( {fingerprint,id:crypto.randomUUID()} )}
-el('transfer').onsubmit=e=>{e.preventDefault();run(async()=>{const raw=el('amount').value;const n=Number(raw);if(!Number.isSafeInteger(n)||n<=0||String(n)!==raw)throw Error('Enter a positive whole VND amount within the safe integer range.');const body={source_account_id:el('source').value,destination_account_id:el('destination').value,amount_vnd:n,currency:'VND'};const op=intent('transfer',body);try{await api('/v1/transfers','POST',body,op.id)}catch(e){if(e.status&&e.status<500)delete pending.transfer;throw e}delete pending.transfer;await refresh();message('Transfer posted')})};
-el('clearing').onsubmit=e=>{e.preventDefault();run(async()=>{const wallet=el('source').value,body={direction:el('direction').value,amount_vnd:el('funding').value};const op=intent('clearing',{wallet,body});try{await api('/v1/clearing/'+encodeURIComponent(wallet)+'/'+op.id+'/request','POST',body)}catch(e){if(e.status&&e.status<500)delete pending.clearing;throw e}delete pending.clearing;await refresh();message('Request submitted for independent approval')})};
+// Keep unresolved IDs across reloads. Never store credentials or raw payment fields.
+async function intent(kind,wallet,payload){
+ const storageKey='lg.intent.v1.'+wallet+'.'+kind;
+ const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload)))),b=>b.toString(16).padStart(2,'0')).join('');
+ const raw=localStorage.getItem(storageKey);
+ if(raw){
+  const saved=JSON.parse(raw);
+  if(!/^[0-9a-f-]{36}$/.test(saved.id)||saved.fingerprint!==fingerprint)throw Error('Unresolved request: re-enter the original fields before retrying.');
+  return {id:saved.id,storageKey}
+ }
+ const id=crypto.randomUUID();
+ localStorage.setItem(storageKey,JSON.stringify({id,fingerprint}));
+ return {id,storageKey}
+}
+function complete(op){localStorage.removeItem(op.storageKey)}
+// A definite non-authorization business denial can be acknowledged after inspection.
+// Never discard automatically after an ambiguous transport or server error.
+async function acknowledge(kind){
+ const wallet=el('source').value,k='lg.intent.v1.'+wallet+'.'+kind;
+ if(localStorage.getItem(k)&&confirm('Only clear this retry reference after checking the original outcome in history or with the lab operator. Clearing it may allow a duplicate posting. Continue?')){localStorage.removeItem(k);message('Retry reference cleared by user')}
+}
+el('clear-transfer').onclick=()=>run(()=>acknowledge('transfer'));
+el('clear-clearing').onclick=()=>run(()=>acknowledge('clearing'));
+el('transfer').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const raw=el('amount').value,n=Number(raw);
+ if(!Number.isSafeInteger(n)||n<=0||String(n)!==raw)throw Error('Enter a positive whole VND amount within the safe integer range.');
+ const body={source_account_id:el('source').value,destination_account_id:el('destination').value,amount_vnd:n,currency:'VND'};
+ const op=await intent('transfer',body.source_account_id,body);
+ await api('/v1/transfers','POST',body,op.id);
+ complete(op);await refresh();message('Transfer posted')
+})};
+el('clearing').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const wallet=el('source').value,body={direction:el('direction').value,amount_vnd:el('funding').value};
+ const op=await intent('clearing',wallet,{wallet,body});
+ await api('/v1/clearing/'+encodeURIComponent(wallet)+'/'+op.id+'/request','POST',body);
+ complete(op);await refresh();message('Request submitted for independent approval')
+})};
 el('rotate').onsubmit=e=>{e.preventDefault();run(async()=>{const body={old_password:el('old').value,new_password:el('new').value};el('old').value='';el('new').value='';await api('/v1/auth/password','POST',body);clear();message('Password changed. Sign in again.')})};
 window.addEventListener('pagehide',clear);window.addEventListener('pageshow',()=>run(refresh));

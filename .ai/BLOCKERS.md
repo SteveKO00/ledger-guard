@@ -81,3 +81,7 @@ execution pending hosted CI. Chrome/driver compatibility unverified.
 
 #47 initial customer UI and projection pending hosted CI. Real customer
 browser execution, recovery and network-loss/reload behavior unverified.
+
+#47 initial CI passed; new customer browser and restore evidence pending.
+Retry metadata shared within browser origin; cross-tab concurrency, storage
+loss and ambiguous denial handling need final review.
