@@ -66,6 +66,19 @@ kubectl label namespace ledger-demo pod-security.kubernetes.io/enforce=restricte
 if kubectl run prohibited -n ledger-demo --image=registry.k8s.io/pause:3.10 --overrides='{"spec":{"containers":[{"name":"prohibited","image":"registry.k8s.io/pause:3.10","securityContext":{"privileged":true}}]}}' --dry-run=server 2>"$work/denied";then exit 1;fi
 grep -q 'violates PodSecurity' "$work/denied"
 echo 'Pod Security denied privileged pod'
+# Preload the exact Redis image from the checksum-verified upstream manifest.
+# Host pull retries avoid transient node registry failures; no image substitution.
+redis_image=$(awk '/^[[:space:]]+image: .*redis:/ {print $2}' "$work/argo.yaml" | sort -u)
+[[ $(printf '%s\n' "$redis_image" | wc -l) == 1 && -n "$redis_image" ]]
+for attempt in 1 2 3; do
+ if docker pull "$redis_image" >"$work/redis-pull.log" 2>&1; then break; fi
+ if [[ $attempt == 3 ]]; then
+   grep -Eio 'toomanyrequests|rate limit|unauthorized|denied|manifest unknown|not found|timeout|connection reset|no such host|certificate|no space left' "$work/redis-pull.log" | sort | uniq -c || true
+   exit 1
+ fi
+ sleep "$((attempt*5))"
+done
+kind load docker-image "$redis_image" --name "$name"
 kubectl apply --server-side -n argocd -f "$work/argo.yaml" > /dev/null
 kubectl rollout status -n argocd statefulset/argocd-application-controller --timeout=300s
 kubectl rollout status -n argocd deployment/argocd-repo-server --timeout=300s

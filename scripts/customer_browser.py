@@ -74,7 +74,7 @@ with subprocess.Popen([root / "browser-api", "--lab-defaults"], env=env) as api:
             def element(name):
                 return driver.find_element(By.ID, name)
             def status(text):
-                wait.until(lambda d: text in element("status").text)
+                wait.until(lambda d: text in element("status").text and element("login").is_enabled(), message="Expected wallet state: " + text)
             def fill(name, value):
                 element(name).clear()
                 element(name).send_keys(value)
@@ -145,6 +145,7 @@ with subprocess.Popen([root / "browser-api", "--lab-defaults"], env=env) as api:
             submit("rotate")
             status("Password changed.")
             assert driver.get_cookie("lg_session") is None
+            fill("username", username)
             fill("password", new_password)
             element("login").click()
             status("Live wallet data")

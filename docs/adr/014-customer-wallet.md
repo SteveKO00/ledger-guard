@@ -22,3 +22,6 @@ scenario and customer restore assertions; execution pending hosted CI.
 Initial browser run 52982896626 reached mobile overflow assertion after
 successful 800 VND balance and reload replay. Added responsive intrinsic
 width constraints and explicit 390px viewport assertion. CI pending.
+
+CI 52987843287 passed mobile and rotation assertions but failed re-login;
+explicit username refill and control readiness added. CI pending.

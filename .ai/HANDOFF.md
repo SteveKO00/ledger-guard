@@ -219,3 +219,12 @@ Redis readiness prerequisite and allowlisted failure diagnostics; preserve
 all existing convergence checks. Fixed intrinsic grid/select widths and
 long text wrapping; use explicit 390px mobile emulation and width assertion
 with non-sensitive diagnostics. New CI pending. Cross-tab retry review open.
+
+CI 52987843287 FAIL at d5e7d27: ledger 164062682685 reached password
+rotation and cookie removal after passing exact 390px mobile assertions,
+then timed out on re-login after reload. Likely missing username in newly
+loaded form; explicitly re-enter it and wait for enabled controls. Infra
+164062682442 confirmed Redis ImagePullBackOff. Preload exact image from
+checksum-verified Argo manifest with bounded host pull retries, no image
+substitution; keep all readiness/sync gates. Registry failure class not yet
+confirmed. New exact-head CI required; cross-tab hardening remains open.

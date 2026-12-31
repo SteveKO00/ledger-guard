@@ -88,3 +88,6 @@ loss and ambiguous denial handling need final review.
 
 #47 mobile overflow and Argo Redis Pending blocked CI 52982896626.
 New layout and Redis readiness fixes pending; no customer restore evidence.
+
+#47 CI 52987843287 failed re-login and Redis ImagePullBackOff; fixes pending.
+Mobile width passed; customer restore not reached. Cross-tab review open.
