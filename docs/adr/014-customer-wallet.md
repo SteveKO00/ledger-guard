@@ -25,3 +25,11 @@ width constraints and explicit 390px viewport assertion. CI pending.
 
 CI 52987843287 passed mobile and rotation assertions but failed re-login;
 explicit username refill and control readiness added. CI pending.
+
+CI 52992475410 verified customer browser and recovery. Web Locks now protect
+full same-wallet operation lifecycle including acknowledgement. Nonqueued
+lock acquisition rejects overlap. Hashed wallet scope reduces plaintext
+metadata, not anonymity; old unresolved keys migrate under lock. Explicit
+success validation precedes reference removal. Storage loss, stale old
+page versions, sequential duplicates and cross-device operations remain
+outside this browser-only protection. Actual second-tab regression pending.

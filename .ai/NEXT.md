@@ -332,3 +332,13 @@ loaded form; explicitly re-enter it and wait for enabled controls. Infra
 checksum-verified Argo manifest with bounded host pull retries, no image
 substitution; keep all readiness/sync gates. Registry failure class not yet
 confirmed. New exact-head CI required; cross-tab hardening remains open.
+
+CI 52992475410 PASS at c47d287: ledger 164078284599 and infra 164078285169.
+All customer browser markers passed incl mobile/relogin/logout; customer_restore=1,
+SQL 0.820s ready 0.901s fresh write 1.844s snapshot age 0.091s drift=0.
+Added Web Locks around complete intent lifecycle and manual acknowledgement;
+nonqueued overlap rejection, ownership recheck, hashed storage scope with
+legacy migration, exact success code validation and matching reference removal.
+Real second-tab lock regression and hashed storage assertion added. New CI
+pending. Residual: browser storage loss, sequential intentional payments,
+shared-origin metadata and cross-device retries not solved; lab only.

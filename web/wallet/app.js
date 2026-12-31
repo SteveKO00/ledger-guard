@@ -37,9 +37,30 @@ el('register').onclick=()=>run(async()=>{await api('/v1/auth/register','POST',cr
 el('reset').onclick=()=>run(async()=>{await api('/v1/auth/reset','POST');clear();message('Session reset')});
 el('logout').onclick=()=>run(async()=>{await api('/v1/auth/logout','POST');clear();message('Signed out')});
 el('refresh').onclick=()=>run(refresh);el('next').onclick=()=>run(()=>history(cursor));
+// Serialize the complete operation lifecycle across same-origin tabs.
+// Never queue a second click: after the first completes it could become a new payment.
+async function exclusive(wallet,kind,fn){
+ if(!navigator.locks||!crypto.subtle)throw Error('Safe payment retry is unavailable in this browser.');
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(wallet))throw Error('Select an owned wallet.');
+ const scope=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(wallet+':'+kind));
+ const key='lg.intent.v1.'+Array.from(new Uint8Array(scope),b=>b.toString(16).padStart(2,'0')).join('');
+ return navigator.locks.request(key,{ifAvailable:true},async lock=>{
+  if(!lock)throw Error('Another tab is processing this wallet operation. Check its result before retrying.');
+  // Verify ownership again after acquiring the lock; the cookie may have changed in another tab.
+  const current=await api('/v1/wallets');
+  if(!current.wallets.some(w=>w.id===wallet))throw Error('Wallet access changed. Refresh before retrying.');
+  // Migrate existing unresolved references without discarding them.
+  const legacy='lg.intent.v1.'+wallet+'.'+kind;
+  const old=localStorage.getItem(legacy),saved=localStorage.getItem(key);
+  if(old!==null){
+   if(saved!==null&&saved!==old)throw Error('Conflicting retry references. Contact the lab operator.');
+   localStorage.setItem(key,old);localStorage.removeItem(legacy);
+  }
+  return fn(key)
+ })
+}
 // Keep unresolved IDs across reloads. Never store credentials or raw payment fields.
-async function intent(kind,wallet,payload){
- const storageKey='lg.intent.v1.'+wallet+'.'+kind;
+async function intent(storageKey,payload){
  const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload)))),b=>b.toString(16).padStart(2,'0')).join('');
  const raw=localStorage.getItem(storageKey);
  if(raw){
@@ -51,12 +72,18 @@ async function intent(kind,wallet,payload){
  localStorage.setItem(storageKey,JSON.stringify({id,fingerprint}));
  return {id,storageKey}
 }
-function complete(op){localStorage.removeItem(op.storageKey)}
+function complete(op){
+ const saved=JSON.parse(localStorage.getItem(op.storageKey)||'null');
+ if(!saved||saved.id!==op.id)throw Error('Retry reference changed; inspect the original outcome before retrying.');
+ localStorage.removeItem(op.storageKey)
+}
 // A definite non-authorization business denial can be acknowledged after inspection.
 // Never discard automatically after an ambiguous transport or server error.
 async function acknowledge(kind){
- const wallet=el('source').value,k='lg.intent.v1.'+wallet+'.'+kind;
- if(localStorage.getItem(k)&&confirm('Only clear this retry reference after checking the original outcome in history or with the lab operator. Clearing it may allow a duplicate posting. Continue?')){localStorage.removeItem(k);message('Retry reference cleared by user')}
+ const wallet=el('source').value;
+ await exclusive(wallet,kind,async k=>{
+  if(localStorage.getItem(k)&&confirm('Only clear this retry reference after checking the original outcome in history or with the lab operator. Clearing it may allow a duplicate posting. Continue?')){localStorage.removeItem(k);message('Retry reference cleared by user')}
+ })
 }
 el('clear-transfer').onclick=()=>run(()=>acknowledge('transfer'));
 el('clear-clearing').onclick=()=>run(()=>acknowledge('clearing'));
@@ -64,15 +91,21 @@ el('transfer').onsubmit=e=>{e.preventDefault();run(async()=>{
  const raw=el('amount').value,n=Number(raw);
  if(!Number.isSafeInteger(n)||n<=0||String(n)!==raw)throw Error('Enter a positive whole VND amount within the safe integer range.');
  const body={source_account_id:el('source').value,destination_account_id:el('destination').value,amount_vnd:n,currency:'VND'};
- const op=await intent('transfer',body.source_account_id,body);
- await api('/v1/transfers','POST',body,op.id);
- complete(op);await refresh();message('Transfer posted')
+ await exclusive(body.source_account_id,'transfer',async key=>{
+  const op=await intent(key,body);
+  const result=await api('/v1/transfers','POST',body,op.id);
+  if(result.code!=='POSTED'||!result.transfer_id)throw Error('Uncertain transfer result. Retry with the same fields.');
+  complete(op)
+ });await refresh();message('Transfer posted')
 })};
 el('clearing').onsubmit=e=>{e.preventDefault();run(async()=>{
  const wallet=el('source').value,body={direction:el('direction').value,amount_vnd:el('funding').value};
- const op=await intent('clearing',wallet,{wallet,body});
- await api('/v1/clearing/'+encodeURIComponent(wallet)+'/'+op.id+'/request','POST',body);
- complete(op);await refresh();message('Request submitted for independent approval')
+ await exclusive(wallet,'clearing',async key=>{
+  const op=await intent(key,{wallet,body});
+  const result=await api('/v1/clearing/'+encodeURIComponent(wallet)+'/'+op.id+'/request','POST',body);
+  if(!['PENDING','POSTED','REJECTED'].includes(result.code))throw Error('Uncertain funding result. Retry with the same fields.');
+  complete(op)
+ });await refresh();message('Request submitted for independent approval')
 })};
 el('rotate').onsubmit=e=>{e.preventDefault();run(async()=>{const body={old_password:el('old').value,new_password:el('new').value};el('old').value='';el('new').value='';await api('/v1/auth/password','POST',body);clear();message('Password changed. Sign in again.')})};
 window.addEventListener('pagehide',clear);window.addEventListener('pageshow',()=>run(refresh));

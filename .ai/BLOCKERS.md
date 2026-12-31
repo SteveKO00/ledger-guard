@@ -91,3 +91,7 @@ New layout and Redis readiness fixes pending; no customer restore evidence.
 
 #47 CI 52987843287 failed re-login and Redis ImagePullBackOff; fixes pending.
 Mobile width passed; customer restore not reached. Cross-tab review open.
+
+#47 c47d287 customer browser and restore PASS; cross-tab hardening pending CI.
+Local execution and independent review unavailable; storage loss/cross-device
+remain lab limitations. No merge before exact-head verification.

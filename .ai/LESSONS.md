@@ -68,3 +68,6 @@ tracks and UUID text; require Redis readiness before Argo application sync.
 
 #47: explicitly refill username after page reload and wait for enabled
 controls; preload verified manifest image before cluster rollout.
+
+#47: a queued cross-tab click can become a new payment after completion;
+reject overlap instead and require explicit new submission.

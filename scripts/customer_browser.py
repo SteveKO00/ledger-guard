@@ -110,6 +110,23 @@ with subprocess.Popen([root / "browser-api", "--lab-defaults"], env=env) as api:
             element("refresh").click()
             status("Live wallet data")
             assert "1000 VND" in element("balances").text
+            # A real second tab holds the exact operation lock while the first submits.
+            first_tab = driver.current_window_handle
+            driver.switch_to.new_window("tab")
+            driver.get(url + "/wallet")
+            status("Live wallet data")
+            driver.execute_async_script("""const wallet=arguments[0],done=arguments[1];crypto.subtle.digest('SHA-256',new TextEncoder().encode(wallet+':transfer')).then(hash=>{const key='lg.intent.v1.'+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');navigator.locks.request(key,()=>new Promise(resolve=>{window.releaseWalletLock=resolve;done(true)}))})""", wallet)
+            second_tab = driver.current_window_handle
+            driver.switch_to.window(first_tab)
+            fill("destination", fixture["B"])
+            fill("amount", "125")
+            submit("transfer")
+            status("Another tab is processing")
+            assert sql(f"SELECT count(*) FROM transfers WHERE source='{wallet}'") == "0"
+            driver.switch_to.window(second_tab)
+            driver.execute_script("window.releaseWalletLock()")
+            driver.close()
+            driver.switch_to.window(first_tab)
             # Simulate a committed request whose response never reached the UI:
             # intercept only the response in browser JS, keep the real API call.
             driver.execute_script("""const original=window.fetch;window.fetch=async(...args)=>{const r=await original(...args);if(args[0]==='/v1/transfers'&&args[1].method==='POST'){await r.text();throw Error('Synthetic lost response')}return r}""")
@@ -118,6 +135,7 @@ with subprocess.Popen([root / "browser-api", "--lab-defaults"], env=env) as api:
             submit("transfer")
             status("Synthetic lost response")
             assert sql(f"SELECT count(*) FROM transfers WHERE source='{wallet}'") == "1"
+            assert driver.execute_script("return Object.keys(localStorage).length===1 && !Object.keys(localStorage)[0].includes(arguments[0])", wallet)
             driver.refresh()
             status("Live wallet data")
             fill("destination", fixture["B"])
@@ -154,7 +172,7 @@ with subprocess.Popen([root / "browser-api", "--lab-defaults"], env=env) as api:
             assert driver.get_cookie("lg_session") is None
             assert not element("wallet").is_displayed()
             assert sql("SELECT count(*) FROM drift") == "0"
-            print("customer_browser=1 registration=1 secure_cookie=1 csrf_denial=1 ownership=1 deposit=1 transfer=1 reload_replay=1 withdrawal=1 history=1 password_rotation=1 logout=1 mobile=1 drift=0")
+            print("customer_browser=1 registration=1 secure_cookie=1 csrf_denial=1 ownership=1 deposit=1 transfer=1 reload_replay=1 cross_tab_lock=1 hashed_retry_scope=1 withdrawal=1 history=1 password_rotation=1 logout=1 mobile=1 drift=0")
     finally:
         api.terminate()
         api.wait(timeout=5)
