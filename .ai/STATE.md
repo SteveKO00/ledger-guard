@@ -275,3 +275,13 @@ pagination and auditor denial/admin approval/disabled credential regression.
 Restore drill now checks live operations overview and operator denial.
 New CI pending. Actual browser execution, additional action paths and
 health validation remain open; no merge before acceptance.
+
+CI 52912267836 PASS at ecffd46: ledger 163812321453, infra 163812321607.
+Recovery SQL 0.655s, ready 0.738s, fresh write 1.766s, snapshot age 0.097s,
+operations_restore=1, reconciliation_retry_resume=1, drift=0.
+Added mandatory real Chrome/Selenium CI exercise on disposable PG and real
+loopback API: auditor clearing view, admin clearing approval, risk escalation,
+independent investigation freeze, overview drift, inline CSP and revoked key
+clear. Guard stale authorization responses against newer login generations.
+New CI pending; browser dependencies on runner and actual execution unverified.
+No merge before exact-head gates. Local execution/independent review unavailable.

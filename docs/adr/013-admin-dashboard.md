@@ -17,3 +17,8 @@ CI 52909568262 passed both jobs. Console script now served separately under
 script-src self, no-store and nosniff; authorization denial clears access.
 Added HTTP security, wallet pagination, approval/denial and restore tests.
 Actual browser execution remains required; new CI pending.
+
+CI 52912267836 verified operations_restore=1, drift=0. Added mandatory real
+browser gate covering clearing, risk, investigation, auditor read-only,
+CSP and credential revocation. Actual execution pending. Use runner Chrome
+and driver plus distro Selenium; rollback retains earlier evidence.

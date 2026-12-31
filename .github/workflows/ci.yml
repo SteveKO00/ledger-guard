@@ -24,6 +24,12 @@ jobs:
       - run: test -z "$(gofmt -l .)" && go vet ./...
       - run: /usr/bin/python3 scripts/check_contract.py
       - run: make demo && make test
+      - name: Real browser operations regression
+        run: |
+          sudo apt-get install -y python3-selenium
+          export CHROMEDRIVER="$(command -v chromedriver)"
+          test -x "$CHROMEDRIVER"
+          scripts/pg.sh /usr/bin/python3 scripts/admin_browser.py
       - run: make emulator && make chaos && make reconcile
       - run: make tools && make security
       - run: make drill && make load && make observe-test

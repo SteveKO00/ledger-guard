@@ -4,9 +4,10 @@ const sections=['overview','clients','wallets','transfers','wallet_controls','cl
 let key='',role='',section='overview',cursor='',generation=0;
 function reset(){generation++;key='';role='';cursor='';el('key').value='';el('records').replaceChildren();el('next').disabled=true;el('nav').replaceChildren();el('status').textContent='Access cleared'}
 async function request(path,method='GET',body){
+ const requestGeneration=generation;
  const options={method,headers:{'X-API-Key':key},cache:'no-store',redirect:'error',credentials:'omit'};
  if(body!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
- const r=await fetch(path,options);if(!r.ok){if(r.status===401||r.status===403)reset();throw Error('Request failed: HTTP '+r.status)}return r.json()
+ const r=await fetch(path,options);if(!r.ok){if(requestGeneration===generation&&(r.status===401||r.status===403))reset();throw Error('Request failed: HTTP '+r.status)}return r.json()
 }
 function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b}
 async function act(path,body){if(role!=='admin'||!key||!confirm('Submit '+path+'?'))return;const g=generation;try{const data=await request(path,'POST',body);if(g!==generation)return;el('status').textContent=data.code;await load()}catch(e){if(g===generation)el('status').textContent=e.message}}
@@ -40,5 +41,5 @@ async function load(next=''){
    el('status').textContent='Live data · '+role+' · '+new Date().toLocaleTimeString()
  }catch(e){if(g===generation){el('status').textContent=e.message;el('records').replaceChildren()}}
 }
-el('login').onsubmit=async e=>{e.preventDefault();const supplied=el('key').value;reset();key=supplied;section='overview';await load();if(!role){reset();el('status').textContent='Access denied or unavailable';return}for(const s of sections)el('nav').append(button(s.replaceAll('_',' '),()=>{section=s;load()}))};
+el('login').onsubmit=async e=>{e.preventDefault();const supplied=el('key').value;reset();key=supplied;section='overview';const expected=generation+1;await load();if(expected!==generation)return;if(!role){reset();el('status').textContent='Access denied or unavailable';return}for(const s of sections)el('nav').append(button(s.replaceAll('_',' '),()=>{section=s;load()}))};
 el('logout').onclick=reset;el('next').onclick=()=>load(cursor);window.addEventListener('pagehide',reset);

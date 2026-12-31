@@ -75,3 +75,6 @@ unconfirmed. New diagnostic commit pending CI. Ledger passed; no merge.
 
 Infrastructure passed on 52909568262; new console hardening needs CI.
 Actual browser execution remains unverified.
+
+Operations restore verified at ecffd46; mandatory real browser gate added,
+execution pending hosted CI. Chrome/driver compatibility unverified.
