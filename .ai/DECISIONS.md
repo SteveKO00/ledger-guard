@@ -80,3 +80,7 @@ until verified success or explicit acknowledgement after investigation.
 
 #49: reuse existing hosted gates, add cross-command contention and atomic
 failure/retry evidence rather than another infrastructure stack.
+
+#49: paced mixed workload uses real clearing admission, independent
+checkers, exact counts and balance assertions; report logical operations
+separately from HTTP writes. No capacity claim from a short sample.

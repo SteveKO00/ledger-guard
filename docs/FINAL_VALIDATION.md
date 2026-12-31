@@ -25,3 +25,24 @@ Remaining: verify new exact-head tests, examine sustained mixed workload,
 supply-chain and telemetry gaps, review all changes, record exact evidence,
 merge only if gates pass and verify dev again before closing #49 or #9.
 Local execution and independent review unavailable. No production claims.
+
+## Exact-head evidence: 41a3ea1
+
+CI 53055293259, ledger 164287067627 and infrastructure 164287067957 passed.
+`mixed_financial=1 atomic_failure_retry=1 drift=0`, admin and customer browser
+markers passed, including cross-tab and reload replay. Security gate passed
+Gitleaks, Gosec, OPA, non-root runtime, SBOM, Trivy and local attestation;
+altered manifest rejected. Observability gate passed metric delta 0 to 1,
+LedgerDeliveryStalled firing 1 then clearing 0, Loki query and collector
+span presence. These are presence/lifecycle checks, not full trace correlation.
+
+Hot pair 100 writes, 4 clients: 406.82 TPS, p50 7.982706 ms, p95 17.893245 ms,
+p99 27.210939 ms, zero errors. SQL restore 0.681 s, ready 0.761 s, fresh write
+1.693 s, snapshot age 0.087 s, 180019 bytes, drift=0; one newer freeze lost.
+
+New `make mixed-load` gate: 4 independent maker/checker pairs, 100 logical
+operations each at 200 ms intervals, 320 transfers and 80 two-request clearing
+operations (480 HTTP writes). Expected exact balances and zero drift; measured
+results pending. A roughly 20-second paced workload is not long-duration soak
+or saturation capacity. No independent review or external attestation trust.
+Issue #8 remains open until verified lab tag can be created without replacement.

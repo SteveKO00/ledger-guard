@@ -7,3 +7,7 @@ Record exact run evidence separately from targets; do not weaken gates.
 Rollback removes new test targets and documentation only; financial evidence
 and prior migration history remain intact. Sustained mixed load and final
 security/observability review remain open. No production claim.
+
+Initial candidate CI 53055293259 passed mixed regression and existing gates.
+Add paced mixed load with actual clearing quota and per-maker independent
+checker; report logical operations and HTTP counts separately. CI pending.

@@ -86,3 +86,9 @@ customer_restore=1, drift=0. One post-snapshot freeze lost as designed.
 Hot pair: 4 clients, 100 one-VND writes, zero errors, p50 5.700538 ms,
 p95 10.609618 ms, p99 23.413152 ms, 583.22 TPS. Single hosted sample,
 not sustained capacity, SLO attainment or a disaster recovery guarantee.
+
+Phase 9.7 initial candidate 41a3ea1, CI 53055293259: hot pair 406.82 TPS,
+p50 7.982706 ms, p95 17.893245 ms, p99 27.210939 ms, zero errors. Recovery
+0.681 s SQL, 0.761 s ready, 1.693 s fresh write; drift zero. Variability
+across hosted runs is expected. `make mixed-load` measures a paced 20-second
+mixed scenario; new results pending.

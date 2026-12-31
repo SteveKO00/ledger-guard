@@ -98,3 +98,8 @@ remain lab limitations. No merge before exact-head verification.
 
 #47 verified on dev; #49 new regression pending CI. Independent review,
 local execution, sustained mixed load and external provenance unverified.
+
+#49 initial mixed regression passed; new paced mixed load pending CI.
+No tag creation action available for #8; leave open. Independent review,
+local execution, externally trusted provenance and long-duration capacity
+remain unverified.

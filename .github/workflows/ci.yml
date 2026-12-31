@@ -30,7 +30,7 @@ jobs:
           export CHROMEDRIVER="$(command -v chromedriver)"
           test -x "$CHROMEDRIVER"
           make browser-test
-      - run: make final-regression
+      - run: make final-regression && make mixed-load
       - run: make emulator && make chaos && make reconcile
       - run: make tools && make security
       - run: make drill && make load && make observe-test
