@@ -391,3 +391,13 @@ Documentation-only #51 feature/51-final-handoff pending exact-head CI.
 unverified. #25 remains isolated draft; never merge. No main or release changes.
 Local execution, independent review, PITR, external trust, long soak and
 full trace correlation remain unverified. Synthetic lab only.
+
+## #37 follow-up · Identity test deadlines
+
+Base dev 0143a06 includes #52. The feature branch splits the ordinary
+identity HTTP check from the full race run. See ADR 016 for tradeoffs
+and rollback. Local stock Go 1.26.12, PostgreSQL 17.12, GOMAXPROCS=4:
+make demo, make test, go vet and OpenAPI checks passed. The ordinary
+integration subset took 5.380 s and the full instrumented integration
+package took 133.168 s. These are observations on one host.
+Hosted checks and independent review remain required. No merge or tag.

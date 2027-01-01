@@ -10,13 +10,12 @@ import (
 	"github.com/SteveKO00/ledger-guard/internal/ledger"
 	"io"
 	"net/http"
-	"time"
 )
 
 var adminIdentitySlots = make(chan struct{}, 4)
 
 func (s *Server) identityLifecycle(w http.ResponseWriter, r *http.Request) {
-	ctx, cancel := context.WithTimeout(audit.WithRequest(r.Context()), 4*time.Second)
+	ctx, cancel := context.WithTimeout(audit.WithRequest(r.Context()), identityTimeout(r.URL.Path))
 	defer cancel()
 	ref := audit.RequestID(ctx)
 	w.Header().Set("X-Request-ID", ref)
