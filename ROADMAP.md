@@ -58,7 +58,7 @@ dev push CI 52208444349 passed. #8 lab tag remains open.
 |9.3 Fraud and risk|P1|#41 closed; dev d064e74 verified|Explainable rules, velocity, review queue, freeze workflow and false-positive tests|
 |9.4 Automated reconciliation|P1|#43 closed; dev 88287aa verified|UTC cutoff, late commits, retry, immutable observations and escalation|
 |9.5 Admin dashboard|P1|#45 closed; dev e670e28 verified|Role-scoped approvals, risk, audit, reconciliation and health|
-|9.6 Customer wallet|P1|#47 WIP|Responsive browser workflows backed by actual lab API and PostgreSQL|
-|9.7 End-to-end validation|P0|Pending|Security, concurrency, recovery, financial integrity, supply chain and reproducible demo|
+|9.6 Customer wallet|P1|#47 closed; dev 20482d3 verified|Responsive browser workflows backed by actual lab API and PostgreSQL|
+|9.7 End-to-end validation|P0|#49 WIP|Security, concurrency, recovery, financial integrity, supply chain and reproducible demo|
 
 No production claims. No new infrastructure without measured need.

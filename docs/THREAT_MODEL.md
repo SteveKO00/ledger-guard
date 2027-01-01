@@ -47,3 +47,17 @@ and maker-version evidence. No production readiness or compliance claim.
 Login name admission adds eight attempts/minute per fixed hash bucket before
 KDF; TestIdentityNameBudget covers quota, isolation and direct reset denial.
 Bucket collisions and boundary bursts remain residual risks.
+
+## Integrated workflows (#49 review)
+
+|Risk|Control|Verified baseline evidence|Residual exposure|
+|---|---|---|---|
+|Duplicate clearing/transfer|Database locks, idempotency, balanced legs, independent approval|Customer/admin browser, clearing tests, dev 53052841878|Cross-device new keys and sequential duplicates|
+|Browser session abuse|Exact origin, custom header, secure cookies, revocation, external script CSP|customer_browser, admin_browser|Trusted loopback host, stale tabs, stolen active cookie|
+|Retry metadata leakage|Opaque IDs, hashed scope and payload fingerprint, Web Locks|cross_tab_lock, hashed_retry_scope|Shared origin storage, guessing low-entropy metadata, deletion|
+|Unauthorized dashboard reads|Owner/role scoped audited projections|Customer wallet and operations tests|Unbounded audit retention, aggregate query cost|
+|False fraud alerts or missed late transactions|Explainable rules, manual review, immutable reconciliation|Risk/reconciliation regressions and restore|Full history scan costs, older late commits require manual review|
+|Restored stale authority|Revoke restored sessions and inspect post-snapshot decisions|customer_restore, operations_restore, lost=1_freeze|Snapshot cannot restore later decisions; no PITR or multi-host failover|
+|Supply-chain compromise|Pinned workflow actions, checksummed tools, SBOM, local attestation, vulnerability gates|make security on dev 53052841878|No externally trusted signature or complete reproducibility|
+
+No claim of comprehensive penetration testing or independent review.

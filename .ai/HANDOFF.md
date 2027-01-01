@@ -238,3 +238,25 @@ legacy migration, exact success code validation and matching reference removal.
 Real second-tab lock regression and hashed storage assertion added. New CI
 pending. Residual: browser storage loss, sequential intentional payments,
 shared-origin metadata and cross-device retries not solved; lab only.
+
+Phase 9.6 complete: PR #48 merged 20482d3ef63da9166ed411b3a534a712901f97dd.
+Dev CI 53052841878 passed ledger 164279090137 infra 164279090456.
+customer_browser=1 cross_tab_lock=1 hashed_retry_scope=1 reload_replay=1
+customer_restore=1 drift=0; SQL 0.411s ready 0.483s fresh write 1.172s
+snapshot age 0.064s. Hot pair 100 writes/4 clients, 583.22 TPS, p95
+10.609618ms p99 23.413152ms zero errors. #47 closed.
+Phase 9.7 #49 feature/49-final-validation begins: mixed financial concurrency
+and audit failure retry regression, reproducible browser target, baseline
+validation matrix and updated threat/portfolio/operations docs. New CI pending.
+Next verify mixed regression, inspect supply chain and telemetry evidence,
+expand mixed load and failure coverage, final review and dev CI. #9 open.
+
+CI 53055293259 PASS at 41a3ea1: ledger 164287067627, infra 164287067957.
+Mixed financial and atomic failure retry, both browsers, recovery, security,
+local attestation and alert firing/clearing verified. Hot pair 406.82 TPS,
+p50 7.982706ms p95 17.893245ms p99 27.210939ms, 100 writes zero errors.
+SQL 0.681s ready 0.761s fresh write 1.693s snapshot age 0.087s drift=0.
+Added mandatory paced mixed load: 4 makers/checkers, 400 logical operations,
+320 transfers, 80 clearing approvals, 480 HTTP writes, ~20s, real quota,
+exact balances/counts and drift. New CI pending. #8 tag capability unavailable;
+leave open. #25 isolated. Final exact-head and dev verification still required.

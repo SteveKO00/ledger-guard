@@ -56,3 +56,15 @@ delivery: bootstrap
 .PHONY: walkthrough
 walkthrough:
 	@bash scripts/walkthrough.sh
+
+.PHONY: browser-test final-regression
+browser-test: bootstrap
+	@test -n "$$CHROMEDRIVER" && test -x "$$CHROMEDRIVER"
+	@scripts/pg.sh /usr/bin/python3 scripts/admin_browser.py
+	@scripts/pg.sh /usr/bin/python3 scripts/customer_browser.py
+final-regression: bootstrap
+	@scripts/pg.sh go test -race -count=1 -v -timeout 90s ./tests -run '^TestMixedFinancialWorkflow$$'
+
+.PHONY: mixed-load
+mixed-load: bootstrap
+	@scripts/pg.sh env LG_MIXED_LOAD=1 go test -count=1 -v -timeout 90s ./tests -run '^TestMixedLoad$$'

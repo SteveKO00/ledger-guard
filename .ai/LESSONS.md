@@ -71,3 +71,9 @@ controls; preload verified manifest image before cluster rollout.
 
 #47: a queued cross-tab click can become a new payment after completion;
 reject overlap instead and require explicit new submission.
+
+#49: distinguish measured single-run latency from sustained capacity and
+same-host snapshot recovery from disaster recovery objectives.
+
+#49: compare mixed logical latency including request and approval, not
+individual transfer TPS; retain observed variability across CI runs.

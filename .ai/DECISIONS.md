@@ -77,3 +77,10 @@ fail closed on changed payload and require explicit acknowledgement to clear.
 #47: nonqueued Web Locks serialize same-wallet operation and acknowledgement;
 fail closed without browser support; hash wallet scope, retain unresolved IDs
 until verified success or explicit acknowledgement after investigation.
+
+#49: reuse existing hosted gates, add cross-command contention and atomic
+failure/retry evidence rather than another infrastructure stack.
+
+#49: paced mixed workload uses real clearing admission, independent
+checkers, exact counts and balance assertions; report logical operations
+separately from HTTP writes. No capacity claim from a short sample.
