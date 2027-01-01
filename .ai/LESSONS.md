@@ -77,3 +77,6 @@ same-host snapshot recovery from disaster recovery objectives.
 
 #49: compare mixed logical latency including request and approval, not
 individual transfer TPS; retain observed variability across CI runs.
+
+#49/#51: distinguish acceptance of bounded lab workflows from production
+certification; retain exact run IDs and close only after post-merge CI.

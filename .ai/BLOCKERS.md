@@ -103,3 +103,11 @@ local execution, sustained mixed load and external provenance unverified.
 No tag creation action available for #8; leave open. Independent review,
 local execution, externally trusted provenance and long-duration capacity
 remain unverified.
+
+## Current status (supersedes historical pending gates)
+
+Phase 9 functional and final CI gates passed; #49/#9 closed. #51 docs-only
+PR pending CI. #8 tag creation unavailable and separate timed demo not
+verified. Local checkout, independent review, externally trusted provenance,
+PITR, long soak and complete trace correlation remain limitations, not
+claims of production readiness. #25 remains isolated.

@@ -84,3 +84,7 @@ failure/retry evidence rather than another infrastructure stack.
 #49: paced mixed workload uses real clearing admission, independent
 checkers, exact counts and balance assertions; report logical operations
 separately from HTTP writes. No capacity claim from a short sample.
+
+#51: close verified business scope, synchronize documentation via separate
+PR to dev, preserve historical evidence and record remaining lab boundaries.
+No release, no experimental merge, no tag replacement.

@@ -92,3 +92,22 @@ p50 7.982706 ms, p95 17.893245 ms, p99 27.210939 ms, zero errors. Recovery
 0.681 s SQL, 0.761 s ready, 1.693 s fresh write; drift zero. Variability
 across hosted runs is expected. `make mixed-load` measures a paced 20-second
 mixed scenario; new results pending.
+
+## Final Phase 9 verified dev sample
+
+Phase 9 business scope complete: PR #50 merged b8fcff47e737cca1c01cc4f5be46b7ae9207bedc.
+Dev CI 53066615131 passed ledger 164324052905 and infra 164324053337.
+#49 and parent #9 closed after recording actual evidence.
+Mixed load: 400 logical operations, 320 transfers, 80 clearing, 480 HTTP
+writes, 19.804178679s, 20.20 ops/s, p50 3.353333ms p95 4.219609ms
+p99 6.754397ms, errors=0 drift=0. Hot pair: 100 writes, 4 clients,
+591.89 TPS, p50 5.610066ms p95 11.624219ms p99 21.684524ms, zero errors.
+Recovery SQL 0.433s ready 0.505s fresh write 1.192s snapshot age 0.065s,
+180007 bytes; one later freeze lost; all restore/replay markers passed.
+Admin/customer browser, mixed_financial, atomic_failure_retry, cross_tab_lock,
+hashed_retry_scope, reload_replay, security, alert lifecycle and GitOps passed.
+Documentation-only #51 feature/51-final-handoff pending exact-head CI.
+#8 remains open: no tag creation capability, separate timed demo acceptance
+unverified. #25 remains isolated draft; never merge. No main or release changes.
+Local execution, independent review, PITR, external trust, long soak and
+full trace correlation remain unverified. Synthetic lab only.
