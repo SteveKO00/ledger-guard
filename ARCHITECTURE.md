@@ -66,7 +66,7 @@ retain evidence for rollback.
 
 Wallet state changes require a second identity. See [ADR 008](docs/adr/008-wallet-controls.md).
 
-## Identity authorization (#37, WIP)
+## Identity authorization (#37)
 
 Transfer and reversal handlers accept one explicit API key or Bearer token.
 Session digest is namespaced internally and checked after wallet locks.

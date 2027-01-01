@@ -54,8 +54,8 @@ off screen. Run `make walkthrough` on a private Linux host.
 ## Scope still open
 
 [Business backlog](https://github.com/SteveKO00/ledger-guard/issues/9)
-tracks account lifecycle, simulated funding, maker-checker, history,
-anomaly handling and daily cutoff controls. No production availability,
+was closed after verified account lifecycle, simulated funding, maker-checker,
+history, anomaly handling and daily cutoff controls. No production availability,
 external identity provider, certified compliance or real funds are implied.
 
 ## Integrated browser demonstration
@@ -67,3 +67,11 @@ loses response, reloads and replays once, withdraws 75, sees 800 balance,
 rotates password and signs out. Separate admin exercise escalates risk
 and approves investigation freeze using two admins. Explain zero drift,
 not a claim that all possible failures are covered. See FINAL_VALIDATION.md.
+
+## Final evidence
+
+See [final validation](FINAL_VALIDATION.md) and dev CI 53066615131 at
+b8fcff4. All seven business milestones verified; #8 tag and separate timed
+walkthrough acceptance remain open. Use `make browser-test`, `make final-regression`,
+`make mixed-load`, `make drill` and `make observe-test` for repeatable evidence.
+No production claims; describe the snapshot loss and browser retry boundaries.

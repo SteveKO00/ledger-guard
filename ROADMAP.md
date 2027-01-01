@@ -48,7 +48,7 @@ Third #9 slice: #35 maker-checker for wallet controls, see [ADR 008](docs/adr/00
 
 ## Phase 9 · Fintech business completion
 
-Parent #9 remains open. Baseline: #35 closed, #36 merged at ca9d64f,
+Parent #9 closed after verified Phase 9 completion. Historical baseline: #35 closed, #36 merged at ca9d64f,
 dev push CI 52208444349 passed. #8 lab tag remains open.
 
 |Phase|Priority|Issue|Gate|
@@ -59,6 +59,10 @@ dev push CI 52208444349 passed. #8 lab tag remains open.
 |9.4 Automated reconciliation|P1|#43 closed; dev 88287aa verified|UTC cutoff, late commits, retry, immutable observations and escalation|
 |9.5 Admin dashboard|P1|#45 closed; dev e670e28 verified|Role-scoped approvals, risk, audit, reconciliation and health|
 |9.6 Customer wallet|P1|#47 closed; dev 20482d3 verified|Responsive browser workflows backed by actual lab API and PostgreSQL|
-|9.7 End-to-end validation|P0|#49 WIP|Security, concurrency, recovery, financial integrity, supply chain and reproducible demo|
+|9.7 End-to-end validation|P0|#49 closed; dev b8fcff4 verified|Security, concurrency, recovery, financial integrity, supply chain and reproducible demo|
 
 No production claims. No new infrastructure without measured need.
+
+Final business acceptance: PR #50, dev b8fcff4, CI 53066615131.
+#51 synchronizes final evidence; #8 remains open for its separate tag and
+demo gates. #25 remains isolated. See [final validation](docs/FINAL_VALIDATION.md).

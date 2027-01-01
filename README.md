@@ -85,3 +85,10 @@ and ChromeDriver, export CHROMEDRIVER to the executable, run `make browser-test`
 Run `make final-regression` for mixed transfer/clearing contention and audit
 failure recovery. See [validation matrix](docs/FINAL_VALIDATION.md) and
 [portfolio](docs/PORTFOLIO.md). No production or compliance claims.
+
+## Verified business completion
+
+Phase 9.1–9.7 passed on dev b8fcff4, CI 53066615131. See
+[final validation](docs/FINAL_VALIDATION.md) for measured results and limitations.
+`make mixed-load` runs the paced mixed workload. #8 verified tag remains open;
+no production deployment or release is implied.
