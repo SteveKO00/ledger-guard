@@ -77,3 +77,13 @@ readiness now uses existing Python HTTP client with explicit loopback/200.
 No CVE exclusions or weakened scanner. Debian unfixed findings may remain;
 public promotion stays BLOCKED until full scan passes. New CI required.
 No provider resources created; no main/dev or #25 changes.
+
+### Hosted cutover retest
+
+Render rejected both initial boots at step 1535. No ledger roles or version
+table remained in the target. An isolated Neon QA branch accepted the eleven
+schema versions with roles prepared separately (zero drift, synthetic fixture).
+This does not prove live activation. CI 53292813900 reported 107 HIGH and
+3 CRITICAL findings on Debian. Try a digest-pinned Alpine 3.23 runtime with
+PostgreSQL 17 and no scanner exceptions. Require a clean image scan, hosted
+readiness and cross-instance replay before publishing a persistence claim.

@@ -70,12 +70,12 @@ DO $$ BEGIN
 END $$;
 SET LOCAL search_path=public;
 SET LOCAL password_encryption='scram-sha-256';
-CREATE ROLE lg_api LOGIN;
-\password lg_api
+CREATE ROLE lg_api NOLOGIN;
 CREATE ROLE lg_worker NOLOGIN;
 """ + migrations + f"""
 REVOKE CREATE ON SCHEMA public FROM {','.join(roles)};
 CREATE TABLE public.lg_demo_config (
+ activation_pending boolean NOT NULL DEFAULT true,
  singleton boolean PRIMARY KEY CHECK(singleton), version text NOT NULL,
  recipient uuid NOT NULL REFERENCES accounts, reviewer uuid NOT NULL REFERENCES clients
 );
@@ -86,7 +86,7 @@ BEGIN
    (sink,encode(sha256(convert_to(gen_random_uuid()::text,'UTF8')),'hex'),'operator'),
    (reviewer,'{digest}','admin');
  INSERT INTO accounts(id,owner_id,balance) VALUES(dest,sink,0);
- INSERT INTO lg_demo_config VALUES(true,'{version}',dest,reviewer);
+ INSERT INTO lg_demo_config(singleton,version,recipient,reviewer) VALUES(true,'{version}',dest,reviewer);
 END $$;
 """ + r"""
 \endif
@@ -108,11 +108,37 @@ DO $$ BEGIN
 END $$;
 SELECT 'recipient=' || recipient FROM lg_demo_config;
 COMMIT;
+""" + r"""
+-- Keep role creation and password changes in different provider commits.
+-- A failed activation leaves a sealed NOLOGIN role. Serialize retries and
+-- never re-enable a deliberately disabled, previously active account.
+BEGIN;
+SET LOCAL search_path=pg_catalog,public;
+SET LOCAL lock_timeout='10s';
+SET LOCAL password_encryption='scram-sha-256';
+SELECT pg_advisory_xact_lock(81243802);
+SELECT COALESCE((to_jsonb(c)->>'activation_pending')::boolean,false) AS activate
+ FROM public.lg_demo_config c FOR UPDATE \gset
+\if :activate
+DO $$ BEGIN
+ IF (SELECT rolcanlogin FROM pg_roles WHERE rolname='lg_api')
+ THEN RAISE EXCEPTION 'unexpected login'; END IF;
+END $$;
+\password lg_api
+ALTER ROLE lg_api LOGIN;
+UPDATE public.lg_demo_config SET activation_pending=false;
+\else
+DO $$ BEGIN
+ IF NOT (SELECT rolcanlogin FROM pg_roles WHERE rolname='lg_api')
+ THEN RAISE EXCEPTION 'disabled account'; END IF;
+END $$;
+\endif
+COMMIT;
 """
     path = directory / "init.sql"
     path.write_text(script)
     try:
-        result = subprocess.run(["psql", "-XqAtw", "-v", "ON_ERROR_STOP=1", "-f", str(path)],
+        result = subprocess.run(["psql", "-XqAtw", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose", "-f", str(path)],
                                 env={**{k: v for k, v in os.environ.items() if not k.startswith("PG")},
                                      **pg, "PGCONNECT_TIMEOUT": "12"},
                                 input=(password + "\n") * 2, capture_output=True, text=True, timeout=90)
@@ -121,7 +147,9 @@ COMMIT;
     if result.returncode:
         # Never surface SQL text, addresses or credential material.
         match = re.search(r"init.sql:(\d+):", result.stderr)
-        raise RuntimeError("bootstrap refused at step " + (match[1] if match else "connect"))
+        state = re.search(r"(?:ERROR|FATAL): +([0-9A-Z]{5}):", result.stderr)
+        raise RuntimeError("bootstrap refused at step " + (match[1] if match else "connect")
+                           + " SQLSTATE " + (state[1] if state else "unknown"))
     recipient = re.findall(r"^recipient=([0-9a-f-]{36})$", result.stdout, re.M)
     if len(recipient) != 1:
         raise ValueError("missing fixture")

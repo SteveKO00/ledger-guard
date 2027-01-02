@@ -13,10 +13,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 python3
 COPY schemas schemas
 RUN curl --fail --silent --show-error --retry 2 https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-5.36.0.tgz -o /tmp/ui.tgz && python3 deploy/render/swagger_build.py /tmp/ui.tgz /reference && rm /tmp/ui.tgz
 
-FROM postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
-# Apply available distribution security updates. The inherited gosu binary
-# is unnecessary: this image starts directly as postgres, never as root.
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends python3 openssl ca-certificates && rm -f /usr/local/bin/gosu && rm -rf /var/lib/apt/lists/*
+FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
+RUN apk upgrade --no-cache && apk add --no-cache bash python3 openssl ca-certificates postgresql17 postgresql17-client
+ENV PATH="/usr/libexec/postgresql17:/usr/lib/postgresql17/bin:${PATH}"
 WORKDIR /app
 COPY --from=build /api /edge /lg /app/
 COPY --from=build /reference /app/reference

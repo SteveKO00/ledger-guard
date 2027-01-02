@@ -85,8 +85,16 @@ sql("CREATE TABLE unrelated(id int)")
 refused()
 assert sql("SELECT count(*) FROM pg_roles WHERE rolname='lg_api'")=="0"
 sql("DROP TABLE unrelated")
+boot.provision(Path(tempfile.mkdtemp(dir=root)),pg)
+assert sql("SELECT activation_pending FROM lg_demo_config")=="f"
+sql("ALTER ROLE lg_api NOLOGIN")
+refused()
+assert sql("SELECT rolcanlogin FROM pg_roles WHERE rolname='lg_api'")=="f"
+# Simulate a lost connection between migration and first activation.
+sql("UPDATE lg_demo_config SET activation_pending=true")
 servers = start()
 try:
+    assert sql("SELECT activation_pending FROM lg_demo_config")=="f"
     manual,guest = {},{}
     login = dict(username="qa_"+secrets.token_hex(8),password=secrets.token_hex(20))
     dest = call(manual,"/v1/auth/register",201,login)["account_id"]

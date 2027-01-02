@@ -73,3 +73,13 @@ readiness now uses existing Python HTTP client with explicit loopback/200.
 No CVE exclusions or weakened scanner. Debian unfixed findings may remain;
 public promotion stays BLOCKED until full scan passes. New CI required.
 No provider resources created; no main/dev or #25 changes.
+
+### Neon activation recovery
+
+Two hosted starts stopped at COMMIT (step 1535). The first schema transaction
+now creates a NOLOGIN API role. A second serialized transaction installs the
+SCRAM verifier, enables login and clears the private activation marker together.
+Retry only a pending activation. A previously disabled account stays disabled.
+Older completed databases have no marker and cannot trigger activation.
+On error, expose only step and SQLSTATE. Do not reset data or fall back to
+local storage. Preserve the original database and repair forward if pending.

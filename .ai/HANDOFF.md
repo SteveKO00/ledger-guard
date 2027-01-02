@@ -320,3 +320,8 @@ readiness now uses existing Python HTTP client with explicit loopback/200.
 No CVE exclusions or weakened scanner. Debian unfixed findings may remain;
 public promotion stays BLOCKED until full scan passes. New CI required.
 No provider resources created; no main/dev or #25 changes.
+
+#8 Neon project reachable. Both managed boots failed at COMMIT; temporary
+service remains active. Check the runtime scan, pending activation retry,
+disabled-login refusal and hosted instance replacement before promotion.
+Keep the QA branch isolated. Never reuse its fixture or share credentials.
