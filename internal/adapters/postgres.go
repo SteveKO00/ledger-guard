@@ -11,9 +11,11 @@ import (
 	"github.com/SteveKO00/ledger-guard/internal/policy"
 	"github.com/lib/pq"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync/atomic"
+	"time"
 )
 
 type Store struct {
@@ -43,6 +45,22 @@ func Open(user string) (*sql.DB, error) {
 	pwd, err := root.ReadFile("password")
 	if err != nil {
 		return nil, err
+	}
+	if os.Getenv("LG_STORAGE") == "neon" {
+		host, name := os.Getenv("LG_DB_HOST"), os.Getenv("LG_DB_NAME")
+		if user != "lg_api" || !regexp.MustCompile(`^ep-[a-z0-9-]+([.][a-z0-9-]+)+[.]neon[.]tech$`).MatchString(host) ||
+			strings.HasSuffix(strings.Split(host, ".")[0], "-pooler") ||
+			!regexp.MustCompile(`^[a-zA-Z0-9_]+$`).MatchString(name) ||
+			!regexp.MustCompile(`^[0-9a-f]{64}$`).Match(pwd) {
+			return nil, errors.New("invalid managed connection")
+		}
+		db, err := sql.Open("postgres", fmt.Sprintf("host=%s port=5432 dbname=%s user=lg_api password=%s sslmode=verify-full connect_timeout=5", host, name, pwd))
+		if err == nil {
+			db.SetMaxOpenConns(8)
+			db.SetMaxIdleConns(2)
+			db.SetConnMaxIdleTime(2 * time.Minute)
+		}
+		return db, err
 	}
 	port, err := strconv.ParseUint(os.Getenv("PGPORT"), 10, 16)
 	if err != nil {

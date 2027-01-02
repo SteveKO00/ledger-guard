@@ -9,12 +9,15 @@ COPY deploy/render deploy/render
 RUN CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /api ./cmd/api && CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /lg ./cmd/lg && CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /edge ./deploy/render
 
 FROM postgres:17-bookworm
-RUN apt-get update && apt-get install -y --no-install-recommends python3 openssl curl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends python3 openssl curl ca-certificates python3-yaml && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /api /edge /lg /app/
+COPY schemas schemas
+COPY deploy/render/swagger_build.py ./
+RUN curl --fail --silent --show-error --retry 2 https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-5.36.0.tgz -o /tmp/ui.tgz && python3 swagger_build.py /tmp/ui.tgz reference && rm /tmp/ui.tgz
 COPY migrations migrations
 COPY scripts/pg.sh scripts/pg.sh
-COPY deploy/render/run.sh run.sh
+COPY deploy/render/run.sh deploy/render/boot.py ./
 USER postgres
 ENV PORT=10000
-ENTRYPOINT ["bash","scripts/pg.sh","bash","run.sh"]
+ENTRYPOINT ["python3","boot.py"]

@@ -66,3 +66,8 @@ No production claims. No new infrastructure without measured need.
 Final business acceptance: PR #50, dev b8fcff4, CI 53066615131.
 #51 synchronizes final evidence; #8 remains open for its separate tag and
 demo gates. #25 remains isolated. See [final validation](docs/FINAL_VALIDATION.md).
+
+## Phase 10 · isolated portfolio
+
+Follow the [P0/P1 plan and cutover gates](docs/PHASE_10.md) for #8.
+No production claim. The hosted durability gate requires a real instance replacement.

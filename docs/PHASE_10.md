@@ -1,0 +1,34 @@
+# Phase 10 · Interview portfolio (#8)
+
+Use one public link, synthetic VND, the existing free service and a dedicated free
+PostgreSQL database. The demo overlay stays on feature/8-render-wallet-demo.
+Never use an existing customer database. Keep full admin, metrics and workers private.
+
+|Priority|Task|Acceptance|
+|---|---|---|
+|P0 10.1|Landing page|Root links to a working tour, manual wallet, source and evidence on mobile.|
+|P0 10.2|Wallet|Register, sign in, see actual balances and history. Explain retention by active storage mode.|
+|P0 10.3|Scoped reviewer|Reject a foreign session or ID. Real global admin stays private.|
+|P0 10.4|Clearing and transfer|100000 pending leaves zero, approval credits once, send 25000, replay leaves 75000 and one transfer.|
+|P0 10.5|Durable PostgreSQL|Validate private bootstrap twice, reject drift, restart API and edge, then restart DB and repeat login, balance, history, replay and revocation checks. Repeat on Render before declaring persistence live.|
+|P0 10.12|Recruiter tour|No credentials required. Continue the same live session across instance replacement. Respect one-hour sessions and 15-minute clearing expiry.|
+|P1 10.6|Monitoring|Report actual readiness, active storage mode and browser request time without exposing metrics or user data.|
+|P1 10.7|API reference|Expose a read-only, scoped OpenAPI reference without credentials or an arbitrary request console.|
+|P1 10.8|Architecture|Navigate from each component to the actual source.|
+|P1 10.9|Performance and faults|Separate measured runs from production claims. Include replay, rollback, load and recovery evidence.|
+|P1 10.10|Interview guide|Offer short Vietnamese and English explanations plus a demo script.|
+|P1 10.11|Deployment|Automate release verification and gate promotion. Keep rollback explicit, compatible with the active DB and independent of the CI runner.|
+
+## Cutover gates
+
+1. Check the free plan and quota. Create a dedicated empty PostgreSQL 17 database
+   near the Render service. Do not store credentials in this repo, chat or logs.
+2. Verify the application on an isolated cluster with a non-superuser migration
+   account. Rehearse credential, schema, drift and interrupted-start failures.
+3. Set the private database secret in Render. Never push a credential in a blueprint.
+   Deploy one reviewed SHA. Confirm storage mode before writing synthetic fixtures.
+4. Use a separate QA account and guest session. Verify IDs, balances and replay
+   after Render instance replacement. Run the two-session boundary test.
+5. Do not roll back to the disposable entrypoint after cutover. Keep the DB intact,
+   suspend writes if necessary and redeploy the last compatible image.
+   Hosted durability, disaster recovery and backups are distinct gates.

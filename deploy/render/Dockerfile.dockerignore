@@ -14,3 +14,6 @@
 !deploy/
 !deploy/render/
 !deploy/render/**
+!schemas/
+!schemas/openapi.yaml
+!schemas/transfer.v1.json

@@ -1,4 +1,4 @@
-// Public portfolio edge for an ephemeral Render HTTPS service.
+// Public portfolio edge for an isolated Render HTTPS service.
 package main
 
 import (
@@ -48,6 +48,14 @@ func edge(host string, backend *url.URL, demo *sandbox) http.Handler {
 		if p.In.Method == "POST" {
 			p.Out.Header.Set("Origin", backend.Scheme+"://"+backend.Host)
 		}
+	}, ModifyResponse: func(r *http.Response) error {
+		if r.StatusCode == 200 {
+			switch r.Request.URL.Path {
+			case "/v1/auth/logout", "/v1/auth/reset", "/v1/auth/password":
+				r.Header.Add("Set-Cookie", tourCookie("", -1).String())
+			}
+		}
+		return nil
 	}, ErrorLog: log.New(io.Discard, "", 0)}
 	// Global bounded admission prevents unbounded work or per-IP state.
 	slots := make(chan struct{}, 12)
@@ -74,7 +82,7 @@ func edge(host string, backend *url.URL, demo *sandbox) http.Handler {
 			return
 		}
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		if r.Method == "GET" && servePage(w, r.URL.Path) {
+		if r.Method == "GET" && servePage(w, r) {
 			return
 		}
 		if !allowed(r.Method, r.URL.Path) {
@@ -118,12 +126,14 @@ func main() {
 		log.Fatal("Render hostname required")
 	}
 	backend, _ := url.Parse("http://127.0.0.1:8080")
-	key, err := io.ReadAll(io.LimitReader(os.Stdin, 65))
+	key, err := io.ReadAll(io.LimitReader(os.Stdin, 129))
 	recipient := os.Getenv("DEMO_RECIPIENT")
-	if err != nil || !regexp.MustCompile("^[0-9a-f]{64}$").Match(key) || !ledger.ValidID(recipient) {
+	if err != nil || !regexp.MustCompile("^[0-9a-f]{128}$").Match(key) || !ledger.ValidID(recipient) {
 		log.Fatal("invalid lab fixture")
 	}
-	demo := newSandbox(backend.String(), string(key), recipient)
+	demo := newSandbox(backend.String(), string(key[:64]), recipient)
+	demo.tourKey = key[64:]
+	demo.managed = os.Getenv("LG_STORAGE") == "neon"
 	s := http.Server{Addr: "0.0.0.0:" + os.Getenv("PORT"), Handler: edge(host, backend, demo), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 6 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 16384}
 	log.Fatal(s.ListenAndServe())
 }

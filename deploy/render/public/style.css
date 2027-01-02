@@ -105,3 +105,16 @@ input,select{font:inherit;padding:12px;width:100%;min-width:0;border-radius:8px;
  #health{width:100%}
  .manual header .link{max-width:120px;text-align:right}
 }
+
+.monitor{font-size:15px;border-top:0;padding-bottom:0}
+.monitor summary{color:var(--blue)}
+.docs .swagger-ui .wrapper{padding:0}
+.docs .swagger-ui .info{margin:30px 0}
+.docs .swagger-ui .info .title{font-size:clamp(24px,4vw,40px)}
+.docs .swagger-ui .opblock .opblock-summary-path{overflow-wrap:anywhere;min-width:0}
+@media(max-width:620px){
+ .docs .swagger-ui .opblock .opblock-summary-description{display:none}
+ .docs .swagger-ui .opblock .opblock-summary-method{min-width:52px}
+ .docs .swagger-ui .opblock .opblock-summary-path{font-size:12px}
+ .docs .swagger-ui .opblock-body{overflow:auto}
+}

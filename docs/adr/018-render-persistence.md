@@ -1,0 +1,48 @@
+# 018 · Dedicated PostgreSQL for the portfolio
+
+This supersedes the in-memory visit and storage portions of ADR 017. Keep
+the API and monitoring listeners on loopback. The optional external DB is
+a dedicated Neon Free database with synthetic data only. Local lab profiles
+remain disposable. No auth relaxation, external worker or real payment.
+
+## Bootstrap and failure handling
+
+On the managed path, only the initializer receives the direct owner URL.
+It rejects unexpected hosts, pooler addresses and unsafe options. It uses
+verified TLS and SCRAM channel binding with psql. A transaction-scoped
+advisory lock serializes initializers. Run migrations 001–011 once in one
+transaction. Grant the initializer membership in newly created definer
+roles so a non-superuser can transfer ownership. Temporary schema CREATE
+rights are revoked before commit. The worker is NOLOGIN. Refuse a foreign
+schema, incompatible migration bundle, wrong seed, unsafe API privileges
+or balance drift. No destructive reinitialization. No fallback on failure.
+
+The bootstrap uses separate HMAC labels on a random provider password
+for the app password, review credential and visit signing key. psql sends
+a verifier via its password command. The database stores a reviewer digest.
+The owner secret is removed before exec. Go accepts only lg_api over
+verify-full TLS against a direct Neon host with a bounded pool. The edge
+keeps the reviewer and signing keys and receives no DB URL. Processes
+share one OS identity. Render operators and the build pipeline must be
+trusted. Rotating the database owner password requires a coordinated
+maintenance window and rekeying lg_api and the reviewer digest. An
+uncoordinated change blocks startup and invalidates previous visit receipts.
+
+Use an HttpOnly Secure SameSite=Strict host-only signed receipt for guided
+request IDs, bound to the API session. The receipt alone grants no access.
+The API checks expiry, revocation and ownership from PostgreSQL. The
+one-hour session limit and 15-minute approval expiry still apply. Manual
+users can sign back in. Guided accounts are intentionally unrecoverable
+after logout. Synthetic evidence is retained, not silently pruned. The
+shared request budget bounds identity creation. Monitor database usage and
+suspend before exceeding the Free quota. A full DB or exhausted compute
+budget can interrupt the demo. No keepalive or paid fallback.
+
+## Verification and rollback
+
+Run the isolated restart test and the hosted cutover in docs/PHASE_10.md.
+Free persistence is not a durable backup strategy. Previous temporary
+container data cannot be recovered after the container has been replaced.
+Only new data written after cutover is covered. Roll back only to a verified
+deployment with a compatible bootstrap and migrations. Preserve all DB
+records and secrets. If none exists, suspend and fix forward.

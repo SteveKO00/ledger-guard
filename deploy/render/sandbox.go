@@ -3,11 +3,16 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
 	"embed"
+	"encoding/base64"
 	"encoding/json"
 	"io"
 	"net/http"
-	"sync"
+	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/SteveKO00/ledger-guard/internal/ledger"
@@ -23,13 +28,33 @@ func page(w http.ResponseWriter, name, media string) {
 		return
 	}
 	w.Header().Set("Content-Type", media+"; charset=utf-8")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+	if name == "docs.html" {
+		w.Header().Set("Content-Security-Policy", "sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+	} else {
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+	}
 	_, _ = w.Write(data)
 }
-func servePage(w http.ResponseWriter, path string) bool {
+func servePage(w http.ResponseWriter, r *http.Request) bool {
+	path := r.URL.Path
 	switch path {
 	case "/":
 		page(w, "index.html", "text/html")
+	case "/docs":
+		page(w, "docs.html", "text/html")
+	case "/openapi.json", "/reference/swagger-ui-bundle.js", "/reference/swagger-ui.css", "/reference/init.js", "/reference/licenses.txt":
+		file, err := os.Open("reference/" + filepath.Base(path))
+		if err != nil {
+			w.WriteHeader(404)
+			return true
+		}
+		defer file.Close()
+		info, err := file.Stat()
+		if err != nil {
+			w.WriteHeader(503)
+			return true
+		}
+		http.ServeContent(w, r, info.Name(), info.ModTime(), file)
 	case "/demo":
 		page(w, "demo.html", "text/html")
 	case "/wallet":
@@ -51,17 +76,16 @@ type visit struct {
 	Request   string `json:"request"`
 	Transfer  string `json:"transfer"`
 	Recipient string `json:"recipient"`
-	expires   time.Time
 }
 type sandbox struct {
 	api, checker, recipient string
 	client                  *http.Client
-	mu                      sync.Mutex
-	visits                  map[string]visit
+	tourKey                 []byte
+	managed                 bool
 }
 
 func newSandbox(api, key, dest string) *sandbox {
-	return &sandbox{api: api, checker: key, recipient: dest, visits: make(map[string]visit),
+	return &sandbox{api: api, checker: key, recipient: dest, tourKey: []byte(ledger.Secret()),
 		client: &http.Client{Timeout: 4 * time.Second, Transport: &http.Transport{MaxIdleConnsPerHost: 4, IdleConnTimeout: 30 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
 
@@ -137,21 +161,9 @@ func (s *sandbox) start(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(503)
 		return
 	}
-	v := visit{user.ID, ledger.ID(), ledger.ID(), s.recipient, time.Now().Add(time.Hour)}
-	s.mu.Lock()
-	for id, old := range s.visits {
-		if time.Now().After(old.expires) {
-			delete(s.visits, id)
-		}
-	}
-	if len(s.visits) >= 1000 {
-		s.mu.Unlock()
-		w.WriteHeader(429)
-		return
-	}
-	s.visits[ledger.Digest(c.Value)] = v
-	s.mu.Unlock()
+	v := visit{user.ID, ledger.ID(), ledger.ID(), s.recipient}
 	http.SetCookie(w, c)
+	http.SetCookie(w, tourCookie(s.seal(c.Value, v), 3600))
 	w.WriteHeader(201)
 	_ = json.NewEncoder(w).Encode(v)
 }
@@ -185,7 +197,11 @@ func (s *sandbox) handle(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(503)
 			return
 		}
-		_, _ = io.WriteString(w, `{"ready":true}`)
+		mode := "temporary"
+		if s.managed {
+			mode = "neon"
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"ready": true, "storage": mode})
 		return
 	case "/demo/start":
 		s.start(w, r)
@@ -196,10 +212,13 @@ func (s *sandbox) handle(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(401)
 		return
 	}
-	s.mu.Lock()
-	v, ok := s.visits[ledger.Digest(cookies[0].Value)]
-	s.mu.Unlock()
-	if !ok || !time.Now().Before(v.expires) {
+	tours := r.CookiesNamed(tourName)
+	if len(tours) != 1 {
+		w.WriteHeader(403)
+		return
+	}
+	v, ok := s.openVisit(cookies[0].Value, tours[0].Value)
+	if !ok {
 		w.WriteHeader(403)
 		return
 	}
@@ -255,4 +274,35 @@ func (s *sandbox) handle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(409)
+}
+
+// This receipt holds only synthetic references. The API remains responsible
+// for absolute expiry, revocation and ownership on every access.
+const tourName = "__Host-lg_tour"
+
+func tourCookie(value string, age int) *http.Cookie {
+	return &http.Cookie{Name: tourName, Value: value, Path: "/", HttpOnly: true, Secure: true, SameSite: http.SameSiteStrictMode, MaxAge: age}
+}
+func (s *sandbox) signature(token, payload string) []byte {
+	mac := hmac.New(sha256.New, s.tourKey)
+	_, _ = io.WriteString(mac, "lg-visit-v1/"+ledger.Digest(token)+"/"+payload)
+	return mac.Sum(nil)
+}
+func (s *sandbox) seal(token string, v visit) string {
+	data, _ := json.Marshal(v)
+	value := base64.RawURLEncoding.EncodeToString(data)
+	return value + "." + base64.RawURLEncoding.EncodeToString(s.signature(token, value))
+}
+func (s *sandbox) openVisit(token, value string) (visit, bool) {
+	var v visit
+	data, sig, ok := strings.Cut(value, ".")
+	if !ok || len(value) > 512 {
+		return v, false
+	}
+	tag, err := base64.RawURLEncoding.Strict().DecodeString(sig)
+	if err != nil || !hmac.Equal(tag, s.signature(token, data)) {
+		return v, false
+	}
+	b, err := base64.RawURLEncoding.DecodeString(data)
+	return v, err == nil && json.Unmarshal(b, &v) == nil && v.Recipient == s.recipient
 }

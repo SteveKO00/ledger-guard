@@ -37,3 +37,33 @@ The global budget can cause 429 responses. Retry later using the same
 visit. No SLA, external workers, durable audit or production isolation.
 Never enter real credentials or personal information. Render sleep,
 restart or redeployment can discard everything. Use a fresh guided visit.
+
+## Managed profile (supersedes temporary-only storage notes)
+
+Use a dedicated empty Neon Free project, PostgreSQL 17+, direct endpoint,
+preferably in the service region. Set LG_STORAGE to neon and LG_NEON_URL
+to the direct database owner URL as private Render service variables,
+outside the Blueprint. Omission from the Blueprint preserves those keys.
+Never include the URL in build arguments, a deployment command, output,
+a ticket or source. The owner must be able to create roles. Do not use
+a shared project. See ADR 018 for key rotation and failure behavior.
+Without either variable, the original disposable mode is used. Supplying
+only LG_STORAGE=neon must block startup. Check the storage field at
+/demo/health. A valid response is a readiness sample, not a restart test.
+
+Run from repository root with Go, Python 3 and PostgreSQL 17 on PATH.
+
+    bash scripts/render-restart.sh
+    python3 scripts/render-rollout.py verify --storage neon
+
+The optional operator CLI uses RENDER_SERVICE_ID and RENDER_API_KEY
+from a protected environment. Use deploy --storage neon for an exact-SHA
+deploy with local gates. Use rollback --storage neon --target DEPLOY_ID
+only for an explicitly selected previous compatible image. A rollback
+never resets data. Keep branch autodeploy off. On the first managed
+deployment there is no compatible rollback until a second version passes.
+Use Render Events if any action returns an ambiguous status.
+
+Swagger UI is built from an integrity-pinned package and the repository
+contract. It is served under a sandbox CSP with no API request console.
+Only synthetic browser wallet operations appear. Raw metrics stay internal.

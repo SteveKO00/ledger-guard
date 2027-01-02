@@ -410,3 +410,13 @@ A local API check observed 100000 synthetic VND funded, 25000 transferred,
 75000 remaining and one outgoing row after replay. See ADR 017 for scope.
 Persistent storage, production readiness and independent review remain
 unverified. No release or main change.
+
+## #8 · Phase 10 persistence preparation
+
+See docs/PHASE_10.md and ADR 018. On a disposable PostgreSQL 17 cluster,
+a non-superuser provisioned the schema, retained one pending request
+across an app restart and one posted transfer across a DB restart.
+Replay preserved 75000/25000 and one outgoing row, drift zero. Revoked
+access, foreign schema and incompatible version were rejected. Chromium
+at 375 px exercised the guide and read-only Swagger UI. Hosted persistence
+requires separate evidence of cutover and instance replacement.

@@ -9,7 +9,10 @@ if(admin) {
  el('listtitle').textContent='Chi tiết yêu cầu mẫu';
 }
 function show(id,visible=true){el(id).hidden=!visible}
-function message(text){el('status').textContent=text}
+function message(text){
+ el('status').textContent=text;
+ if(el('status').getBoundingClientRect().bottom<0)el('status').scrollIntoView({block:'center'});
+}
 async function api(path,body,headers={}){
  const post=body!==undefined;
  const r=await fetch(path,{method:post?'POST':'GET',cache:'no-store',redirect:'error',
@@ -50,11 +53,11 @@ async function load(v){
    step(2,'Nạp 100.000 ₫','Đối chiếu mã yêu cầu bên dưới. Duyệt để ghi sổ hoặc từ chối để giữ nguyên số dư.','approve','reject');
   else step(2,q?.status==='POSTED'?'Đã ghi sổ':'Không có yêu cầu chờ duyệt','Quay lại ví để xem kết quả.','back');
  }else{
-  message('Tiền mô phỏng · Dữ liệu sẽ mất khi máy chủ khởi động lại.');
+  message('VND mô phỏng · Phiên hướng dẫn tối đa 1 giờ.');
   if(!q)step(1,'Nạp tiền mẫu','Số dư sẽ giữ nguyên cho tới khi yêu cầu được duyệt.','fund');
   else if(q.status==='PENDING')step(2,'Chờ phê duyệt','Chuyển sang vai người duyệt để xử lý khoản nạp trong vòng 15 phút.','review');
   else if(q.status!=='POSTED')step(2,'Yêu cầu đã đóng','Kết thúc phiên để thử với ví mới.');
-  else if(!items.length)step(3,'Chuyển tới ví mẫu','Ví nhận '+v.recipient.slice(0,8)+'… sẽ nhận 25.000 ₫. Ví gửi được trừ đúng số tiền này.','send');
+  else if(!items.some(t=>t.destination_account_id===v.recipient&&t.amount_vnd===25000))step(3,'Chuyển tới ví mẫu','Ví nhận '+v.recipient.slice(0,8)+'… sẽ nhận 25.000 ₫. Ví gửi được trừ đúng số tiền này.','send');
   else step(4,'Thử gửi lại','Dùng cùng khóa chống trùng như lần đầu. So sánh số dư, mã giao dịch và số dòng lịch sử trước và sau.','replay');
  }
  show('intro',false);show('session');show('reset',false);
