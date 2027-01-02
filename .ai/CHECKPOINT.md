@@ -457,3 +457,15 @@ using existing checksum-locked tools; no ignore-unfixed or bypass.
 New CI pending. Shared rate budget, same OS identity, synthetic evidence
 retention, provider credentials and real hosted TLS/replacement remain
 risks. No deployment or new cloud resources. #54 stays draft.
+
+CI 53290499598 at 216f16c: ledger 165033599283 and infrastructure
+165033599010 passed; render-overlay 165033599299 failed strict Trivy scan.
+Debian 12.15 runtime: 117 HIGH, 3 CRITICAL; inherited gosu built with
+Go 1.24.6: 29 HIGH, 1 CRITICAL; app/api, app/edge and app/lg: zero findings.
+Removed unused gosu from actual runtime filesystem (direct non-root entry),
+moved Swagger build/download tools into build stage, eliminated explicit
+runtime curl/yaml dependencies and applied available apt upgrades. Local
+readiness now uses existing Python HTTP client with explicit loopback/200.
+No CVE exclusions or weakened scanner. Debian unfixed findings may remain;
+public promotion stays BLOCKED until full scan passes. New CI required.
+No provider resources created; no main/dev or #25 changes.

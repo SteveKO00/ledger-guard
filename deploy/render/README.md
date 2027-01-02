@@ -116,3 +116,15 @@ risks. No deployment or new cloud resources. #54 stays draft.
 
 Account-specific free quota, public access and actual provider compatibility
 cannot be inferred from local CI. No provider action performed by this PR.
+
+CI 53290499598 at 216f16c: ledger 165033599283 and infrastructure
+165033599010 passed; render-overlay 165033599299 failed strict Trivy scan.
+Debian 12.15 runtime: 117 HIGH, 3 CRITICAL; inherited gosu built with
+Go 1.24.6: 29 HIGH, 1 CRITICAL; app/api, app/edge and app/lg: zero findings.
+Removed unused gosu from actual runtime filesystem (direct non-root entry),
+moved Swagger build/download tools into build stage, eliminated explicit
+runtime curl/yaml dependencies and applied available apt upgrades. Local
+readiness now uses existing Python HTTP client with explicit loopback/200.
+No CVE exclusions or weakened scanner. Debian unfixed findings may remain;
+public promotion stays BLOCKED until full scan passes. New CI required.
+No provider resources created; no main/dev or #25 changes.
