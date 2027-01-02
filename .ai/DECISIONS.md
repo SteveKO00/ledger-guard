@@ -88,3 +88,44 @@ separately from HTTP writes. No capacity claim from a short sample.
 #51: close verified business scope, synchronize documentation via separate
 PR to dev, preserve historical evidence and record remaining lab boundaries.
 No release, no experimental merge, no tag replacement.
+
+PR #54 exact head 399109f CI 53277665384 PASS: ledger 164992849161,
+infrastructure 164992849166, render-overlay 164992848880. Docker build,
+restart step and container smoke passed; scoped_funding=1 foreign_origin_denied=1
+cross_session_denied=1 replay=1 balance=75000. Recovery SQL 0.409s ready
+0.480s fresh write 1.160s drift=0. Pin runtime PG to digest observed in CI.
+Added loopback TLS Chromium gate with ephemeral certificate SPKI trust and
+unchanged browser Host/Origin. New execution pending. Hosted TLS, provider
+quota/compatibility, overlay-specific vulnerability review and public
+cutover remain blocked. No paid infrastructure, no main or #25 changes.
+
+CI 53288065790 at 8aacd65: infrastructure 165025947107 passed,
+render-overlay 165025947571 failed at first balance wait with IndexError
+on empty text; container build and all HTTP smoke markers passed.
+Ledger 165025947398 was still running at inspection. Fix wait predicate to
+handle empty text without changing expected balance or timeout. Actual TLS
+browser workflow remains unverified. Overlay scan and hosted gates pending.
+No public deploy, no paid infrastructure, no main or experiment changes.
+
+Exact head 523f89c CI 53288657280 passed ledger 165027799142,
+infrastructure 165027798844, render-overlay 165027799139. Actual Chrome
+loopback TLS: render_https_browser=1 secure_context=1 scoped_funding=1
+reload_replay=1 mobile=1 csp=1 logout=1 balance=75000. Local restart
+pending/posted/replay/history/revoked passed, balances 75000/25000 drift=0.
+Added fail-closed HIGH/CRITICAL Trivy scan of the exact built overlay image
+using existing checksum-locked tools; no ignore-unfixed or bypass.
+New CI pending. Shared rate budget, same OS identity, synthetic evidence
+retention, provider credentials and real hosted TLS/replacement remain
+risks. No deployment or new cloud resources. #54 stays draft.
+
+CI 53290499598 at 216f16c: ledger 165033599283 and infrastructure
+165033599010 passed; render-overlay 165033599299 failed strict Trivy scan.
+Debian 12.15 runtime: 117 HIGH, 3 CRITICAL; inherited gosu built with
+Go 1.24.6: 29 HIGH, 1 CRITICAL; app/api, app/edge and app/lg: zero findings.
+Removed unused gosu from actual runtime filesystem (direct non-root entry),
+moved Swagger build/download tools into build stage, eliminated explicit
+runtime curl/yaml dependencies and applied available apt upgrades. Local
+readiness now uses existing Python HTTP client with explicit loopback/200.
+No CVE exclusions or weakened scanner. Debian unfixed findings may remain;
+public promotion stays BLOCKED until full scan passes. New CI required.
+No provider resources created; no main/dev or #25 changes.

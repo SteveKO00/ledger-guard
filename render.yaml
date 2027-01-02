@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: ledger-guard-wallet-demo
+    runtime: docker
+    plan: free
+    branch: feature/8-render-wallet-demo
+    autoDeployTrigger: "off"
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .

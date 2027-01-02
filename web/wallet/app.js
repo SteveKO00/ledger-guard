@@ -8,14 +8,14 @@ async function api(path,method='GET',body,id){
  if(body!==undefined)headers['Content-Type']='application/json';
  if(id)headers['Idempotency-Key']=id;
  const r=await fetch(path,{method,headers,credentials:'same-origin',cache:'no-store',redirect:'error',body:body===undefined?undefined:JSON.stringify(body)});
- const data=await r.json();
+ const data=r.ok?await r.json():await r.json().catch(()=>({}));
  if(!r.ok){if(r.status===401)clear();const e=Error(data.code||'HTTP '+r.status);e.status=r.status;throw e}
  return data
 }
 function line(parent,text){const p=document.createElement('p');p.textContent=text;parent.append(p)}
 async function history(next=''){
  const data=await api('/v1/transfers'+(next?'?cursor='+encodeURIComponent(next):''));
- el('history').replaceChildren();for(const row of data.items)line(el('history'),JSON.stringify(row));
+ el('history').replaceChildren();for(const row of data.items)line(el('history'),document.documentElement.lang==='vi'?new Date(row.created_at).toLocaleString('vi-VN')+' · '+BigInt(row.amount_vnd).toLocaleString('vi-VN')+' ₫ → '+row.destination_account_id+' · ID '+row.transfer_id:JSON.stringify(row));
  if(!data.items.length)line(el('history'),'No outgoing transfers');
  cursor=data.next_cursor||'';el('next').disabled=!cursor
 }
@@ -108,4 +108,9 @@ el('clearing').onsubmit=e=>{e.preventDefault();run(async()=>{
  });await refresh();message('Request submitted for independent approval')
 })};
 el('rotate').onsubmit=e=>{e.preventDefault();run(async()=>{const body={old_password:el('old').value,new_password:el('new').value};el('old').value='';el('new').value='';await api('/v1/auth/password','POST',body);clear();message('Password changed. Sign in again.')})};
-window.addEventListener('pagehide',clear);window.addEventListener('pageshow',()=>run(refresh));
+window.addEventListener('pagehide',clear);window.addEventListener('pageshow',()=>run(async()=>{
+ try{await refresh()}catch(e){
+  if(e.status!==401||document.documentElement.lang!=='vi')throw e;
+  message('Đăng nhập hoặc đăng ký để mở ví.');
+ }
+}));
