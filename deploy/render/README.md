@@ -85,3 +85,34 @@ bandwidth and database storage quota, disable paid fallback/autodeploy,
 set no real credentials or data, review overlay image vulnerability scan,
 verify hosted certificate and browser behavior and suspend on abuse.
 Do not create a new service or database in this CI workflow.
+
+Exact head 523f89c CI 53288657280 passed ledger 165027799142,
+infrastructure 165027798844, render-overlay 165027799139. Actual Chrome
+loopback TLS: render_https_browser=1 secure_context=1 scoped_funding=1
+reload_replay=1 mobile=1 csp=1 logout=1 balance=75000. Local restart
+pending/posted/replay/history/revoked passed, balances 75000/25000 drift=0.
+Added fail-closed HIGH/CRITICAL Trivy scan of the exact built overlay image
+using existing checksum-locked tools; no ignore-unfixed or bypass.
+New CI pending. Shared rate budget, same OS identity, synthetic evidence
+retention, provider credentials and real hosted TLS/replacement remain
+risks. No deployment or new cloud resources. #54 stays draft.
+
+## Manual promotion checklist (all gates mandatory)
+
+- [ ] Verify exact PR head and all three CI jobs including overlay scan.
+- [ ] Confirm existing Render service plan is Free and auto deploy is off;
+  review remaining compute, bandwidth and any billing/overage settings.
+- [ ] Confirm dedicated empty Neon Free database, direct endpoint, compatible
+  PostgreSQL and role permissions; check remaining storage/compute quota.
+- [ ] Do not create paid resources or enable automatic paid fallback.
+- [ ] Independently review public abuse limits and synthetic-only retention;
+  suspend service if quota, isolation or integrity cannot be assured.
+- [ ] Only after authorization, configure private LG_STORAGE and LG_NEON_URL
+  in provider dashboard, never in git/chat/logs; deploy exact reviewed SHA.
+- [ ] Validate real provider TLS and two independent browser sessions, private
+  route denial, balance/replay, logout and storage mode.
+- [ ] Verify replacement of the hosted instance and repeat history/replay;
+  suspend if incompatible and retain the database. No destructive rollback.
+
+Account-specific free quota, public access and actual provider compatibility
+cannot be inferred from local CI. No provider action performed by this PR.

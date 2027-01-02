@@ -50,3 +50,14 @@ records and secrets. If none exists, suspend and fix forward.
 CI 53277665384 passed isolated restart and temporary container smoke.
 The new runtime image digest and local TLS browser gate require fresh CI.
 Provider TLS, free quota and actual instance replacement remain separate.
+
+Exact head 523f89c CI 53288657280 passed ledger 165027799142,
+infrastructure 165027798844, render-overlay 165027799139. Actual Chrome
+loopback TLS: render_https_browser=1 secure_context=1 scoped_funding=1
+reload_replay=1 mobile=1 csp=1 logout=1 balance=75000. Local restart
+pending/posted/replay/history/revoked passed, balances 75000/25000 drift=0.
+Added fail-closed HIGH/CRITICAL Trivy scan of the exact built overlay image
+using existing checksum-locked tools; no ignore-unfixed or bypass.
+New CI pending. Shared rate budget, same OS identity, synthetic evidence
+retention, provider credentials and real hosted TLS/replacement remain
+risks. No deployment or new cloud resources. #54 stays draft.
