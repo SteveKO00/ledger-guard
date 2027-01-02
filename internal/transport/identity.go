@@ -14,7 +14,6 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
-	"time"
 	"unicode/utf8"
 )
 
@@ -61,7 +60,7 @@ func parseCredentials(w http.ResponseWriter, r *http.Request) (name, password st
 }
 
 func (s *Server) identityHTTP(w http.ResponseWriter, r *http.Request) {
-	ctx, cancel := context.WithTimeout(audit.WithRequest(r.Context()), 4*time.Second)
+	ctx, cancel := context.WithTimeout(audit.WithRequest(r.Context()), identityTimeout(r.URL.Path))
 	defer cancel()
 	ref := audit.RequestID(ctx)
 	w.Header().Set("X-Request-ID", ref)

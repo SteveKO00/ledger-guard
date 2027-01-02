@@ -1,10 +1,14 @@
 package main
 
 import (
+	"github.com/SteveKO00/ledger-guard/internal/ledger"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func TestWalletBoundary(t *testing.T) {
@@ -17,7 +21,7 @@ func TestWalletBoundary(t *testing.T) {
 	}))
 	defer up.Close()
 	backend, _ := url.Parse(up.URL)
-	h := edge(host, backend)
+	h := edge(host, backend, newSandbox(up.URL, "", ""))
 	for _, tt := range []struct {
 		path, origin, header string
 		want                 int
@@ -37,5 +41,74 @@ func TestWalletBoundary(t *testing.T) {
 		if w.Code != tt.want {
 			t.Errorf("%s got %d want %d", tt.path, w.Code, tt.want)
 		}
+	}
+}
+
+func TestScopedReviewer(t *testing.T) {
+	const host = "demo.onrender.com"
+	const path = "/v1/clearing/wallet/request/approve"
+	var checks atomic.Int32
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/wallets":
+			if r.Header.Get("X-API-Key") != "" {
+				t.Error("review credential in wallet read")
+			}
+			switch r.Header.Get("Cookie") {
+			case "lg_session=first":
+				_, _ = io.WriteString(w, `{"wallets":[{"id":"wallet","clearing":[{"id":"request","amount_vnd":"100000","direction":"deposit","status":"PENDING"}]}]}`)
+			case "lg_session=second":
+				_, _ = io.WriteString(w, `{"wallets":[{"id":"other","clearing":[]}]}`)
+			default:
+				w.WriteHeader(401)
+			}
+		case path:
+			checks.Add(1)
+			if r.Header.Get("X-API-Key") != "fixture" || r.Header.Get("Cookie") != "" {
+				t.Error("mixed principals")
+			}
+			_, _ = io.WriteString(w, `{"code":"POSTED"}`)
+		default:
+			t.Error("unexpected path")
+			w.WriteHeader(404)
+		}
+	}))
+	defer up.Close()
+	backend, _ := url.Parse(up.URL)
+	demo := newSandbox(up.URL, "fixture", "")
+	for _, name := range []string{"first", "second", "revoked"} {
+		demo.visits[ledger.Digest(name)] = visit{Wallet: "wallet", Request: "request", expires: time.Now().Add(time.Minute)}
+	}
+	h := edge(host, backend, demo)
+	for _, tt := range []struct {
+		method, path, cookie, id string
+		want                     int
+	}{
+		{"GET", "/admin", "", "", 401},
+		{"GET", "/admin", "ordinary", "", 403},
+		{"GET", "/admin", "first", "", 200},
+		{"POST", "/demo/approve", "first", "wrong", 409},
+		{"POST", "/demo/approve", "second", "request", 401},
+		{"POST", "/demo/approve", "revoked", "request", 401},
+		{"POST", "/demo/approve?wallet=other", "first", "request", 400},
+		{"POST", path, "first", "request", 404},
+		{"POST", "/demo/approve", "first", "request", 200},
+	} {
+		req := httptest.NewRequest(tt.method, tt.path, nil)
+		req.Host = host
+		if tt.cookie != "" {
+			req.AddCookie(&http.Cookie{Name: "lg_session", Value: tt.cookie})
+		}
+		req.Header.Set("Origin", "https://"+host)
+		req.Header.Set("X-LG-Browser", "1")
+		req.Header.Set("X-LG-Request", tt.id)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		if w.Code != tt.want {
+			t.Errorf("%s got %d want %d", tt.path, w.Code, tt.want)
+		}
+	}
+	if checks.Load() != 1 {
+		t.Error("unexpected number of reviewer calls")
 	}
 }

@@ -6,12 +6,12 @@ COPY cmd cmd
 COPY internal internal
 COPY web web
 COPY deploy/render deploy/render
-RUN CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /api ./cmd/api && CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /edge ./deploy/render
+RUN CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /api ./cmd/api && CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /lg ./cmd/lg && CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /edge ./deploy/render
 
 FROM postgres:17-bookworm
 RUN apt-get update && apt-get install -y --no-install-recommends python3 openssl curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY --from=build /api /edge /app/
+COPY --from=build /api /edge /lg /app/
 COPY migrations migrations
 COPY scripts/pg.sh scripts/pg.sh
 COPY deploy/render/run.sh run.sh

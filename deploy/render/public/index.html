@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledger Guard — Portfolio Backend &amp; DevOps</title>
+<meta name="description" content="Thử chuyển tiền mô phỏng trên Go và PostgreSQL. Xem cơ chế chống ghi trùng, kiến trúc và kết quả kiểm thử.">
+<link rel="stylesheet" href="/style.css"><script defer src="/home.js"></script></head>
+<body>
+<header><a class="brand" href="/"><i></i>Ledger Guard</a>
+<nav><a href="#architecture">Kiến trúc</a><a href="#engineering">Kiểm thử</a><a href="#docs">API</a></nav>
+<a class="link" href="https://github.com/SteveKO00/ledger-guard/tree/feature/8-render-wallet-demo">GitHub →</a></header>
+<main>
+<section class="hero">
+<div><div class="label">SteveKO00　/　Backend &amp; DevOps</div>
+<h1>Một giao dịch.<br><em>Hai bút toán.</em></h1>
+<p class="lead">Điều gì xảy ra nếu mạng mất ngay khi bạn chuyển tiền? Thử gửi lại cùng một lệnh và kiểm tra xem ví có bị trừ hai lần.</p>
+<div class="buttons"><a class="button" href="/demo">Thử demo 90 giây　→</a><a class="link" href="/wallet">Mở ví thủ công</a></div>
+<p class="note">Không cần đăng ký · Tiền mô phỏng · Ví tạm</p></div>
+<figure><div class="bar"><span>LEDGER / 01</span><span>VND • MẪU</span></div>
+<img src="/ledger.svg" width="520" height="290" alt="Một giao dịch ghi hai bút toán đối ứng, giảm 25.000 ở ví gửi và tăng 25.000 ở ví nhận.">
+<figcaption><span>Ví gửi <b>−25.000</b></span><span>Ví nhận <b>+25.000</b></span><span>Chênh lệch <b>0 ₫</b></span></figcaption></figure>
+</section>
+<div class="strip" id="monitoring"><span id="health" role="status">Đang kiểm tra dịch vụ…</span><span>Go 1.26</span><span>PostgreSQL 17</span><span>Docker</span><span>Render Free</span></div>
+<section id="architecture" class="block">
+<div class="label">01　/　Kiến trúc</div><h2>Từ thao tác đến sổ cái</h2>
+<div class="steps" aria-label="Chọn một lớp để xem chi tiết">
+<button aria-pressed="true" data-part="edge">01　Trình duyệt</button><button aria-pressed="false" data-part="go">02　Go API</button><button aria-pressed="false" data-part="pg">03　PostgreSQL</button><button aria-pressed="false" data-part="box">04　Outbox</button></div>
+<article class="explain" aria-live="polite"><div><h3 id="part">Phiên đăng nhập và nguồn yêu cầu</h3>
+<p id="detail">Render nhận HTTPS. Cổng Go kiểm tra chính xác Host, Origin và tiêu đề chống CSRF trước khi chuyển tiếp tới API nội bộ. JavaScript không đọc được cookie phiên.</p></div>
+<a class="link" id="file" href="https://github.com/SteveKO00/ledger-guard/blob/feature/8-render-wallet-demo/deploy/render/main.go">Xem mã →</a></article>
+</section>
+<section class="block" id="engineering"><div class="label">02　/　Bằng chứng kỹ thuật</div><h2>Số liệu từ bài kiểm thử</h2>
+<p>GitHub Actions · Phase 9 · 400 thao tác gồm 320 lần chuyển và 80 lần xử lý nạp/rút. Đây là mẫu đo trong phòng thử nghiệm, không phản ánh tốc độ bản web này.</p>
+<div class="stats"><article><strong>4,22 <small>ms</small></strong>Độ trễ p95</article><article><strong>480</strong>Yêu cầu ghi HTTP</article><article><strong>0</strong>Lỗi ghi nhận</article><article><strong>0</strong>Sai lệch đối soát</article></div>
+<details><summary>Nếu mất kết nối sau khi ghi sổ thì sao?</summary><p>Gửi lại đúng khóa và nội dung. Máy chủ kiểm tra lại quyền, đối chiếu dấu vân tay của yêu cầu và trả kết quả cũ. Đổi nội dung trên cùng khóa sẽ tạo xung đột. Thử ngay ở bước cuối của demo.</p></details>
+<details><summary>Mất dữ liệu khi khôi phục có thể xảy ra không?</summary><p>Có. Bài thử khôi phục SQL cùng máy ghi nhận 0,433 giây để nạp bản sao và 1,192 giây tới lần ghi mới. Một lệnh đóng băng ví sau thời điểm sao lưu đã mất. Chưa xác minh khôi phục tới từng thời điểm (PITR).</p></details>
+<details><summary>Phạm vi của bản demo công khai</summary><p>Máy chủ dùng một PostgreSQL tạm thời. Khi dịch vụ ngủ hoặc khởi động lại, hãy tạo phiên mới. Hai danh tính trong demo do cùng một người điều khiển. Trang duyệt chỉ xem được khoản nạp mẫu của phiên đó. Các thao tác quản trị toàn cục, hệ thống giám sát nội bộ và dịch vụ chuyển tiếp sự kiện không được công khai.</p></details>
+<div class="buttons"><a class="link" href="https://github.com/SteveKO00/ledger-guard/actions/runs/53066615131">Xem lần chạy CI →</a><a class="link" href="https://github.com/SteveKO00/ledger-guard/blob/dev/docs/FINAL_VALIDATION.md">Báo cáo kiểm thử →</a><a class="link" href="https://github.com/SteveKO00/ledger-guard/blob/dev/docs/THREAT_MODEL.md">Rủi ro bảo mật →</a></div>
+</section>
+<section class="block" id="docs"><div class="label">03　/　Tài liệu</div><h2>API dùng trong demo</h2>
+<div class="routes"><p><code>GET /v1/wallets</code> Số dư và yêu cầu nạp/rút của chủ ví.</p><p><code>POST /v1/clearing/{wallet}/{id}/request</code> Tạo yêu cầu chờ duyệt. Số dư giữ nguyên.</p><p><code>POST /v1/transfers</code> Chuyển VND nguyên với Idempotency-Key.</p><p><code>GET /v1/transfers</code> Lịch sử chuyển đi, tối đa 20 mục mỗi trang.</p></div>
+<div class="buttons"><a class="link" href="https://github.com/SteveKO00/ledger-guard/blob/dev/schemas/openapi.yaml">OpenAPI của dự án →</a><a class="link" href="https://github.com/SteveKO00/ledger-guard/blob/dev/ARCHITECTURE.md">Kiến trúc chi tiết →</a></div>
+</section>
+<section class="block"><div class="label">04　/　Interview brief</div>
+<h2>Ledger Guard in 30 seconds</h2>
+<p lang="en">Ledger Guard is a synthetic wallet built with Go and PostgreSQL. It records both sides of a transfer in one transaction. In the guided demo, approve a test deposit, send 25,000 VND and replay the request. Check the transfer ID and balance to see how a lost response can be retried safely.</p><a class="button" href="/demo">Bắt đầu demo　→</a></section>
+</main><footer>Ledger Guard　/　SteveKO00 <a href="#">Về đầu trang ↑</a></footer></body></html>

@@ -1,7 +1,8 @@
-// Public wallet-only edge for an ephemeral Render HTTPS service.
+// Public portfolio edge for an ephemeral Render HTTPS service.
 package main
 
 import (
+	"github.com/SteveKO00/ledger-guard/internal/ledger"
 	"io"
 	"log"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"strings"
 	"time"
 )
 
@@ -18,10 +20,10 @@ var clearing = regexp.MustCompile(`^/v1/clearing/[a-f0-9-]{36}/[a-f0-9-]{36}/req
 func allowed(method, path string) bool {
 	switch method {
 	case "GET":
-		return path == "/wallet" || path == "/wallet/app.js" || path == "/v1/wallets" || path == "/v1/transfers"
+		return path == "/demo/session" || path == "/admin" || path == "/demo/health" || path == "/wallet/app.js" || path == "/v1/wallets" || path == "/v1/transfers"
 	case "POST":
 		switch path {
-		case "/v1/auth/register", "/v1/auth/login", "/v1/auth/reset", "/v1/auth/password", "/v1/auth/logout", "/v1/transfers":
+		case "/demo/start", "/demo/approve", "/demo/reject", "/v1/auth/register", "/v1/auth/login", "/v1/auth/reset", "/v1/auth/password", "/v1/auth/logout", "/v1/transfers":
 			return true
 		}
 		return clearing.MatchString(path)
@@ -29,7 +31,7 @@ func allowed(method, path string) bool {
 	return false
 }
 
-func edge(host string, backend *url.URL) http.Handler {
+func edge(host string, backend *url.URL, demo *sandbox) http.Handler {
 	// Rebuild only the headers used by the wallet after external validation.
 	proxy := &httputil.ReverseProxy{Rewrite: func(p *httputil.ProxyRequest) {
 		p.SetURL(backend)
@@ -71,8 +73,8 @@ func edge(host string, backend *url.URL) http.Handler {
 			w.WriteHeader(403)
 			return
 		}
-		if r.Method == "GET" && r.URL.Path == "/" {
-			http.Redirect(w, r, "/wallet", 302)
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		if r.Method == "GET" && servePage(w, r.URL.Path) {
 			return
 		}
 		if !allowed(r.Method, r.URL.Path) {
@@ -102,6 +104,10 @@ func edge(host string, backend *url.URL) http.Handler {
 			w.WriteHeader(429)
 			return
 		}
+		if r.URL.Path == "/admin" || strings.HasPrefix(r.URL.Path, "/demo/") {
+			demo.handle(w, r)
+			return
+		}
 		proxy.ServeHTTP(w, r)
 	})
 }
@@ -112,6 +118,12 @@ func main() {
 		log.Fatal("Render hostname required")
 	}
 	backend, _ := url.Parse("http://127.0.0.1:8080")
-	s := http.Server{Addr: "0.0.0.0:" + os.Getenv("PORT"), Handler: edge(host, backend), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 6 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 16384}
+	key, err := io.ReadAll(io.LimitReader(os.Stdin, 65))
+	recipient := os.Getenv("DEMO_RECIPIENT")
+	if err != nil || !regexp.MustCompile("^[0-9a-f]{64}$").Match(key) || !ledger.ValidID(recipient) {
+		log.Fatal("invalid lab fixture")
+	}
+	demo := newSandbox(backend.String(), string(key), recipient)
+	s := http.Server{Addr: "0.0.0.0:" + os.Getenv("PORT"), Handler: edge(host, backend, demo), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 6 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 16384}
 	log.Fatal(s.ListenAndServe())
 }

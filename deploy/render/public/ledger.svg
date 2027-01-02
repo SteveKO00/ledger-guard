@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 290" fill="none">
+<defs>
+<pattern id="grid" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 0L40 20M0 20L40 0" stroke="#a3b7ec" stroke-width=".5" opacity=".21"/></pattern>
+<radialGradient id="glow"><stop stop-color="#4552b8"/><stop offset="1" stop-color="#14193a"/></radialGradient>
+<linearGradient id="slab"><stop stop-color="#c2caff"/><stop offset="1" stop-color="#7286ff"/></linearGradient>
+<g id="tile" stroke-linejoin="round" stroke="#aeb9ff" stroke-width="1.5"><path fill="#434db9" d="M124 106v14l136 68 136-68v-14"/><path fill="#313992" d="M260 174v14l136-68v-14"/><path d="M124 106l136-68 136 68-136 68Z"/></g>
+</defs>
+<path fill="url(#glow)" d="M0 0h520v290H0z"/><path fill="url(#grid)" d="M0 0h520v290H0z"/>
+<use href="#tile" y="70" fill="#262e76"/><use href="#tile" y="35" fill="#5662d9"/><use href="#tile" fill="url(#slab)"/>
+<path d="M199 110l61-31 61 31-61 30Z" stroke="#222955" stroke-width="3"/><path d="M217 100l61 31m-42-41 61 31m-76 0 61-31" stroke="#222955" stroke-width="3"/>
+<g stroke="#caff76" stroke-width="2"><path d="M70 125v42l66 33m314-75v42l-66 33" stroke-dasharray="4 4"/><circle cx="70" cy="105" r="22" fill="#14193a"/><circle cx="450" cy="105" r="22" fill="#caff76"/><path d="M60 105h20"/><path d="M440 105h20m-10-10v20" stroke="#14193a"/><circle cx="136" cy="200" r="4" fill="#caff76"/><circle cx="384" cy="200" r="4" fill="#caff76"/></g>
+</svg>

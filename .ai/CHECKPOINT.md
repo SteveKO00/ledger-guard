@@ -391,3 +391,22 @@ Documentation-only #51 feature/51-final-handoff pending exact-head CI.
 unverified. #25 remains isolated draft; never merge. No main or release changes.
 Local execution, independent review, PITR, external trust, long soak and
 full trace correlation remain unverified. Synthetic lab only.
+
+## #37 follow-up · Identity test deadlines
+
+Base dev 0143a06 includes #52. The feature branch splits the ordinary
+identity HTTP check from the full race run. See ADR 016 for tradeoffs
+and rollback. Local stock Go 1.26.12, PostgreSQL 17.12, GOMAXPROCS=4:
+make demo, make test, go vet and OpenAPI checks passed. The ordinary
+integration subset took 5.380 s and the full instrumented integration
+package took 133.168 s. These are observations on one host.
+Hosted checks and independent review remain required. No merge or tag.
+
+## #8 · Phase 10 interview overlay
+
+Demo branch only. Integrates the dev identity timeout fix. Local Chromium
+at 375 px exercised the guided flow through reload and idempotent replay.
+A local API check observed 100000 synthetic VND funded, 25000 transferred,
+75000 remaining and one outgoing row after replay. See ADR 017 for scope.
+Persistent storage, production readiness and independent review remain
+unverified. No release or main change.

@@ -7,7 +7,8 @@ demo: bootstrap
 	@scripts/pg.sh go test -count=1 -timeout 45s -v ./tests -run '^TestRiskScanProfile$$'
 test: bootstrap
 	@scripts/pg.sh rehearse
-	@scripts/pg.sh go test -race -count=1 -timeout 120s ./...
+	@scripts/pg.sh go test -count=1 -timeout 120s ./internal/transport ./tests -run '^Test(PasswordRequestDeadlines|IdentityNameBudget|IdentityHTTP|LifecycleHTTP|BrowserAuthentication)$$'
+	@scripts/pg.sh go test -race -count=1 -timeout 240s ./...
 .PHONY: chaos reconcile serve
 chaos: bootstrap
 	@scripts/pg.sh python3 scripts/chaos.py
