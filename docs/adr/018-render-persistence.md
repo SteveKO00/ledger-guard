@@ -18,8 +18,12 @@ schema, incompatible migration bundle, wrong seed, unsafe API privileges
 or balance drift. No destructive reinitialization. No fallback on failure.
 
 The bootstrap uses separate HMAC labels on a random provider password
-for the app password, review credential and visit signing key. psql sends
-a verifier via its password command. The database stores a reviewer digest.
+for the app password, review credential and visit signing key. Neon rejects precomputed
+verifiers. Send the generated credential as COPY data on stdin over verified
+TLS to a private, transaction-local temporary table. A fixed role statement
+quotes the validated 64-hex value server-side and requests SCRAM storage.
+The provider must be trusted with the credential during activation. Do not
+enable nested SQL tracing. Discard the temporary table on commit. The database stores a reviewer digest.
 The owner secret is removed before exec. Go accepts only lg_api over
 verify-full TLS against a direct Neon host with a bounded pool. The edge
 keeps the reviewer and signing keys and receives no DB URL. Processes
@@ -78,7 +82,7 @@ No provider resources created; no main/dev or #25 changes.
 
 Two hosted starts stopped at COMMIT (step 1535). The first schema transaction
 now creates a NOLOGIN API role. A second serialized transaction installs the
-SCRAM verifier, enables login and clears the private activation marker together.
+SCRAM credential, enables login and clears the private activation marker together.
 Retry only a pending activation. A previously disabled account stays disabled.
 Older completed databases have no marker and cannot trigger activation.
 On error, expose only step and SQLSTATE. Do not reset data or fall back to

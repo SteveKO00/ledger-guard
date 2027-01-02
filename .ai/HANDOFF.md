@@ -325,3 +325,8 @@ No provider resources created; no main/dev or #25 changes.
 service remains active. Check the runtime scan, pending activation retry,
 disabled-login refusal and hosted instance replacement before promotion.
 Keep the QA branch isolated. Never reuse its fixture or share credentials.
+
+CI 53293609633 passed all jobs. Hosted schema reached version 11 without
+drift. API remained NOLOGIN with activation pending at SQLSTATE XX000 on
+COMMIT. Replace unsupported prehashed input with private COPY data, then
+recheck activation, hosted readiness and instance replacement.

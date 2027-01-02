@@ -52,8 +52,8 @@ def provision(directory, pg):
         return (m.group(0) + f"\nGRANT {role} TO CURRENT_USER WITH INHERIT TRUE, SET TRUE;"
                 + f"\nGRANT CREATE ON SCHEMA public TO {role};")
     migrations = re.sub(r"^CREATE ROLE (lg_[a-z]+) NOLOGIN;", role_grants, "\n".join(parts), flags=re.M)
-    # psql's password command generates a SCRAM verifier client-side. Raw
-    # passwords never appear in the SQL script or the server's statement log.
+    # Neon rejects precomputed SCRAM verifiers. Supply the generated value as
+    # COPY data via stdin, never in argv, a script or a client SQL statement.
     script = r"""
 BEGIN;
 SET LOCAL search_path=pg_catalog,public;
@@ -124,8 +124,17 @@ DO $$ BEGIN
  IF (SELECT rolcanlogin FROM pg_roles WHERE rolname='lg_api')
  THEN RAISE EXCEPTION 'unexpected login'; END IF;
 END $$;
-\password lg_api
-ALTER ROLE lg_api LOGIN;
+CREATE TEMP TABLE lg_activation (val text NOT NULL) ON COMMIT DROP;
+\copy pg_temp.lg_activation(val) FROM pstdin
+DO $activate$
+DECLARE secret text;
+BEGIN
+ SELECT val INTO STRICT secret FROM pg_temp.lg_activation;
+ IF secret !~ '^[0-9a-f]{64}$' THEN RAISE EXCEPTION 'invalid activation'; END IF;
+ EXECUTE format('ALTER ROLE lg_api LOGIN PASSWORD %L',secret);
+EXCEPTION WHEN OTHERS THEN
+ RAISE EXCEPTION 'API activation failed' USING ERRCODE=SQLSTATE;
+END $activate$;
 UPDATE public.lg_demo_config SET activation_pending=false;
 \else
 DO $$ BEGIN
@@ -141,7 +150,7 @@ COMMIT;
         result = subprocess.run(["psql", "-XqAtw", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose", "-f", str(path)],
                                 env={**{k: v for k, v in os.environ.items() if not k.startswith("PG")},
                                      **pg, "PGCONNECT_TIMEOUT": "12"},
-                                input=(password + "\n") * 2, capture_output=True, text=True, timeout=90)
+                                input=password + "\n\\.\n", capture_output=True, text=True, timeout=90)
     finally:
         path.unlink(missing_ok=True)
     if result.returncode:
