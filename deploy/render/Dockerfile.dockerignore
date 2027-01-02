@@ -1,0 +1,16 @@
+**
+!cmd/
+!cmd/**
+!internal/
+!internal/**
+!web/
+!web/**
+!go.mod
+!go.sum
+!migrations/
+!migrations/**
+!scripts/
+!scripts/pg.sh
+!deploy/
+!deploy/render/
+!deploy/render/**
