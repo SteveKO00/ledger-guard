@@ -34,6 +34,29 @@ jobs:
       - run: make emulator && make chaos && make reconcile
       - run: make tools && make security
       - run: make drill && make load && make observe-test
+  render-overlay:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/8-render-wallet-demo')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: sudo apt-get update && sudo apt-get install -y postgresql postgresql-client
+      - run: go test -race -count=1 ./deploy/render
+      - run: bash scripts/render-restart.sh
+      - name: Build and exercise disposable container
+        run: |
+          docker build -f deploy/render/Dockerfile -t ledger-guard-render:ci .
+          docker run -d --name lg-render-ci -e RENDER_EXTERNAL_HOSTNAME=demo.onrender.com -p 127.0.0.1:10000:10000 ledger-guard-render:ci
+          trap 'docker rm -f lg-render-ci >/dev/null' EXIT
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors -H 'Host: demo.onrender.com' http://127.0.0.1:10000/demo/health | jq -e '.ready == true and .storage == "temporary"'
+          python3 scripts/render-container-smoke.py
   infrastructure:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

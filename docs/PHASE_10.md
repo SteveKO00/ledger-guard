@@ -32,3 +32,7 @@ Never use an existing customer database. Keep full admin, metrics and workers pr
 5. Do not roll back to the disposable entrypoint after cutover. Keep the DB intact,
    suspend writes if necessary and redeploy the last compatible image.
    Hosted durability, disaster recovery and backups are distinct gates.
+
+Draft PR adds an isolated Docker smoke and restart CI gate. Do not confuse
+HTTP requests with a synthetic HTTPS Origin on loopback with actual hosted
+TLS/browser verification. Public deployment remains blocked pending review.

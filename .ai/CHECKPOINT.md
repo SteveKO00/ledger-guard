@@ -420,3 +420,11 @@ Replay preserved 75000/25000 and one outgoing row, drift zero. Revoked
 access, foreign schema and incompatible version were rejected. Chromium
 at 375 px exercised the guide and read-only Swagger UI. Hosted persistence
 requires separate evidence of cutover and instance replacement.
+
+## Render overlay review
+
+Dev d7b4287 post-merge CI 53257626462 passed both jobs. Existing overlay
+contains guided funding and optional managed persistence. Added draft PR CI
+for Docker build, disposable container HTTP boundary and local restart;
+actual results pending. No external service or credential used. Hosted TLS,
+browser and managed DB cutover remain blocked. No public deployment.

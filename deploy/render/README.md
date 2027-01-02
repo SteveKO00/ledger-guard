@@ -67,3 +67,11 @@ Use Render Events if any action returns an ambiguous status.
 Swagger UI is built from an integrity-pinned package and the repository
 contract. It is served under a sandbox CSP with no API request console.
 Only synthetic browser wallet operations appear. Raw metrics stay internal.
+
+## Hosted CI gate (pending)
+
+The draft PR adds isolated Docker build, container HTTP smoke and PostgreSQL
+restart gates. The smoke verifies synthetic scoped funding, foreign origin
+and cross-session denial, replay and private routes. It does not establish
+actual HTTPS termination or browser behavior on Render. Do not deploy publicly
+until the gates pass and the hosted browser boundary is independently checked.

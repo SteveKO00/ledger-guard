@@ -81,6 +81,9 @@ func TestScopedReviewer(t *testing.T) {
 		want                     int
 	}{
 		{"GET", "/admin", "", "", 401},
+		{"GET", "/v1/admin/summary", "first", "", 404},
+		{"GET", "/metrics", "first", "", 404},
+		{"POST", "/demo/approve", "first", "wrong", 409},
 		{"GET", "/admin", "ordinary", "", 403},
 		{"GET", "/admin", "first", "", 200},
 		{"POST", "/demo/approve", "first", "wrong", 409},
@@ -130,5 +133,40 @@ func TestRestartBinding(t *testing.T) {
 	}
 	if _, ok := b.openVisit("first", signed+"x"); ok {
 		t.Fatal("accepted modification")
+	}
+}
+
+func TestEdgeRejectsUntrustedHeaders(t *testing.T) {
+	const host = "demo.onrender.com"
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Error("denied request reached upstream")
+		w.WriteHeader(500)
+	}))
+	defer up.Close()
+	backend, _ := url.Parse(up.URL)
+	h := edge(host, backend, newSandbox(up.URL, "", ""))
+	for _, tt := range []struct {
+		name, header, value string
+		want                int
+	}{
+		{"api key", "X-API-Key", "synthetic", 403},
+		{"bearer", "Authorization", "Bearer synthetic", 403},
+		{"foreign origin", "Origin", "https://other.invalid", 403},
+		{"duplicate origin", "Origin", "https://demo.onrender.com", 403},
+		{"duplicate browser header", "X-LG-Browser", "1", 403},
+		{"upgrade", "Upgrade", "websocket", 403},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			r := httptest.NewRequest("POST", "/v1/auth/login", nil)
+			r.Host = host
+			r.Header.Set("Origin", "https://"+host)
+			r.Header.Set("X-LG-Browser", "1")
+			r.Header.Add(tt.header, tt.value)
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			if w.Code != tt.want {
+				t.Fatalf("status %d want %d", w.Code, tt.want)
+			}
+		})
 	}
 }
