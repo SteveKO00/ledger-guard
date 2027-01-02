@@ -75,7 +75,10 @@ with tempfile.TemporaryDirectory() as tmp:
             time.sleep(1.3)
             visible(name).click()
         def balance(expected):
-            wait.until(lambda _: d.find_element(By.ID,"balance").text.split()[0].replace(".","")==expected)
+            def matches(_):
+                parts = d.find_element(By.ID, "balance").text.split()
+                return bool(parts) and parts[0].replace(".", "") == expected
+            wait.until(matches, message="Expected synthetic balance "+expected)
         d.get(URL+"/demo")
         click("start")
         balance("0")

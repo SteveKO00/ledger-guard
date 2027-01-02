@@ -121,3 +121,11 @@ Added loopback TLS Chromium gate with ephemeral certificate SPKI trust and
 unchanged browser Host/Origin. New execution pending. Hosted TLS, provider
 quota/compatibility, overlay-specific vulnerability review and public
 cutover remain blocked. No paid infrastructure, no main or #25 changes.
+
+CI 53288065790 at 8aacd65: infrastructure 165025947107 passed,
+render-overlay 165025947571 failed at first balance wait with IndexError
+on empty text; container build and all HTTP smoke markers passed.
+Ledger 165025947398 was still running at inspection. Fix wait predicate to
+handle empty text without changing expected balance or timeout. Actual TLS
+browser workflow remains unverified. Overlay scan and hosted gates pending.
+No public deploy, no paid infrastructure, no main or experiment changes.
