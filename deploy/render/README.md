@@ -75,3 +75,13 @@ restart gates. The smoke verifies synthetic scoped funding, foreign origin
 and cross-session denial, replay and private routes. It does not establish
 actual HTTPS termination or browser behavior on Render. Do not deploy publicly
 until the gates pass and the hosted browser boundary is independently checked.
+
+CI 53277665384 passed all three jobs including container smoke and local
+restart. Runtime PostgreSQL digest now pinned to the observed build digest.
+New loopback TLS Chromium test uses an ephemeral certificate pinned only
+in its browser process; not evidence of Render TLS or hosted durability.
+Before cutover confirm existing service free plan, remaining monthly compute,
+bandwidth and database storage quota, disable paid fallback/autodeploy,
+set no real credentials or data, review overlay image vulnerability scan,
+verify hosted certificate and browser behavior and suspend on abuse.
+Do not create a new service or database in this CI workflow.

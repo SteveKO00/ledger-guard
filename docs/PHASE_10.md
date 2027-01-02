@@ -36,3 +36,13 @@ Never use an existing customer database. Keep full admin, metrics and workers pr
 Draft PR adds an isolated Docker smoke and restart CI gate. Do not confuse
 HTTP requests with a synthetic HTTPS Origin on loopback with actual hosted
 TLS/browser verification. Public deployment remains blocked pending review.
+
+PR #54 exact head 399109f CI 53277665384 PASS: ledger 164992849161,
+infrastructure 164992849166, render-overlay 164992848880. Docker build,
+restart step and container smoke passed; scoped_funding=1 foreign_origin_denied=1
+cross_session_denied=1 replay=1 balance=75000. Recovery SQL 0.409s ready
+0.480s fresh write 1.160s drift=0. Pin runtime PG to digest observed in CI.
+Added loopback TLS Chromium gate with ephemeral certificate SPKI trust and
+unchanged browser Host/Origin. New execution pending. Hosted TLS, provider
+quota/compatibility, overlay-specific vulnerability review and public
+cutover remain blocked. No paid infrastructure, no main or #25 changes.

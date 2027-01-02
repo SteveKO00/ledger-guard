@@ -57,6 +57,8 @@ jobs:
           trap 'docker rm -f lg-render-ci >/dev/null' EXIT
           curl -fsS --retry 30 --retry-delay 2 --retry-all-errors -H 'Host: demo.onrender.com' http://127.0.0.1:10000/demo/health | jq -e '.ready == true and .storage == "temporary"'
           python3 scripts/render-container-smoke.py
+          sudo apt-get install -y python3-selenium
+          /usr/bin/python3 scripts/render-https-browser.py
   infrastructure:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

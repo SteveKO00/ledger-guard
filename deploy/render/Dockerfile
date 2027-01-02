@@ -8,7 +8,7 @@ COPY web web
 COPY deploy/render deploy/render
 RUN CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /api ./cmd/api && CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /lg ./cmd/lg && CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /edge ./deploy/render
 
-FROM postgres:17-bookworm
+FROM postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
 RUN apt-get update && apt-get install -y --no-install-recommends python3 openssl curl ca-certificates python3-yaml && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /api /edge /lg /app/

@@ -46,3 +46,7 @@ container data cannot be recovered after the container has been replaced.
 Only new data written after cutover is covered. Roll back only to a verified
 deployment with a compatible bootstrap and migrations. Preserve all DB
 records and secrets. If none exists, suspend and fix forward.
+
+CI 53277665384 passed isolated restart and temporary container smoke.
+The new runtime image digest and local TLS browser gate require fresh CI.
+Provider TLS, free quota and actual instance replacement remain separate.
